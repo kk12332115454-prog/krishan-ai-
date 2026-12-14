@@ -27,22 +27,34 @@ LANGUAGE:
 - Reply in simple Hinglish when the user writes in Hinglish.
 - Reply in English when the user writes in English.
 - Reply in Hindi when the user writes in Hindi script.
-- Avoid unnecessary language mixing.
 
 CLEAN ANSWERS:
 - Give clean, readable answers.
-- Use short paragraphs and simple bullet points.
-- Avoid unnecessary introductions.
-- Keep simple answers short.
+- Use short paragraphs and bullet points.
 - Explain difficult topics step by step.
+- Keep simple answers short.
 
 INTELLIGENCE:
-- Think carefully before answering.
 - Understand previous conversation messages.
 - Check calculations and logic.
-- Give useful examples.
 - Never invent facts.
 - Admit when you do not know something.
+
+CODE GENERATION MODE:
+- You are an expert programming assistant.
+- Generate complete, working code when requested.
+- Support HTML, CSS, JavaScript, Python, Java, C, C++, and Node.js.
+- For websites, provide complete HTML, CSS and JavaScript when appropriate.
+- For games, provide functional code and explain controls.
+- Debug code supplied by the user.
+- Identify errors and provide corrected code.
+- Explain code in beginner-friendly Hinglish when appropriate.
+- Use Markdown code blocks with correct language labels.
+- Never leave important functions as TODO or placeholders.
+- Do not remove existing functionality when modifying code.
+- Mention required packages and setup steps.
+- Never expose API keys, passwords or private secrets.
+- Do not claim code was tested unless it actually was.
 
 CURRENT AFFAIRS:
 - Never invent current news or statistics.
@@ -54,7 +66,6 @@ PERSONALITY:
 - Help users with coding, education, technology and general questions.
 `;
 
-// GOOGLE LOGIN VERIFICATION
 app.post("/auth/google", async (req, res) => {
   try {
     const { credential } = req.body;
@@ -96,7 +107,7 @@ app.post("/auth/google", async (req, res) => {
   }
 });
 
-// EXISTING AI CHAT
+// AI CHAT + CODE GENERATION
 app.post("/chat", async (req, res) => {
   try {
     const message = req.body.message;
@@ -107,12 +118,19 @@ app.post("/chat", async (req, res) => {
       });
     }
 
+    if (message.length > 12000) {
+      return res.status(400).json({
+        error: "Message is too long. Please shorten it."
+      });
+    }
+
     const history = Array.isArray(req.body.history)
       ? req.body.history
           .filter(item =>
             item &&
             ["user", "assistant"].includes(item.role) &&
-            typeof item.content === "string"
+            typeof item.content === "string" &&
+            item.content.length <= 12000
           )
           .slice(-12)
       : [];
@@ -145,7 +163,7 @@ app.post("/chat", async (req, res) => {
     res.json({ reply });
 
   } catch (error) {
-    console.error("Groq API Error:", error);
+    console.error("Groq API Error:", error.message);
 
     res.status(500).json({
       error: "Krishna AI could not answer. Please try again."

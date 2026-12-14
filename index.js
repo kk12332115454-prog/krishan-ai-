@@ -16,21 +16,32 @@ const client = new OpenAI({
 
 app.post("/chat", async (req, res) => {
   try {
-    const message = String(req.body.message || "").trim();
+    const message = req.body.message;
 
-    if (!message) {
+    if (!message || typeof message !== "string") {
       return res.status(400).json({
-        error: "Please type a message!"
+        error: "Please enter a message."
       });
     }
+
+    const history = Array.isArray(req.body.history)
+      ? req.body.history
+          .filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-12)
+      : [];
 
     const response = await client.chat.completions.create({
       model: "openai/gpt-oss-20b",
       messages: [
         {
           role: "system",
-          content: "You are Krishna AI. Be friendly, helpful and answer in the user's language. Use simple Hindi or English."
+          content: "You are Krishna AI, a friendly and intelligent AI assistant. Answer questions on many topics. Understand context from previous messages. Reply in the user's language, using simple Hindi or English. Be helpful and clear."
         },
+        ...history,
         {
           role: "user",
           content: message
@@ -46,7 +57,7 @@ app.post("/chat", async (req, res) => {
     console.error("Groq API Error:", error.message);
 
     res.status(500).json({
-      error: "Krishna AI error: " + error.message
+      error: "AI response failed. Please check API settings."
     });
   }
 });

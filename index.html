@@ -1,210 +1,160 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Krishna AI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#212121;color:white;font-family:Arial;display:flex;height:100vh}
-.sidebar{width:260px;background:#171717;padding:18px;display:flex;flex-direction:column;gap:15px}
-.logo{font-size:24px;font-weight:bold;color:#a78bfa}
-.new{background:#303030;padding:13px;border-radius:10px;cursor:pointer}
-.new:hover,.recent:hover{background:#383838}
-.recent-title{color:#aaa;font-size:13px;margin-top:10px}
-#recents{overflow-y:auto;display:flex;flex-direction:column;gap:5px}
-.recent{padding:11px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.recent.active{background:#444}
-.main{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
-h1{margin-top:90px;font-size:36px;text-align:center}
-#chat{width:90%;max-width:750px;flex:1;overflow:auto;padding:20px}
-.msg{padding:14px;margin:12px 0;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{background:#343434}
-.bot{background:#292929}
-.bottom{width:90%;max-width:750px;margin:15px}
-.inputbox{display:flex;background:#303030;border-radius:18px;padding:10px}
-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:10px}
-button{background:#8b5cf6;color:white;border:0;border-radius:12px;padding:12px 18px;cursor:pointer}
-button:disabled{opacity:.5}
-small{color:#aaa}
-@media(max-width:600px){
-.sidebar{width:135px;padding:10px}
-.logo{font-size:17px}
-.new{font-size:13px;padding:10px}
-.recent{font-size:12px;padding:9px}
-h1{font-size:24px;margin-top:50px}
-#chat,.bottom{width:96%;padding:8px}
-}
-</style>
-</head>
-<body>
+require("dotenv").config();
 
-<div class="sidebar">
-  <div class="logo">✦ Krishna AI</div>
-  <div class="new" onclick="newChat()">＋ New Chat</div>
-  <div class="recent-title">Recents</div>
-  <div id="recents"></div>
-</div>
+const express = require("express");
+const OpenAI = require("openai");
+const { OAuth2Client } = require("google-auth-library");
 
-<div class="main">
-  <h1 id="welcome">How can I help you?</h1>
-  <div id="chat"></div>
-  <div class="bottom">
-    <div class="inputbox">
-      <input id="message" placeholder="Message Krishna AI..."
-      onkeydown="if(event.key==='Enter')send()">
-      <button id="sendBtn" onclick="send()">Send</button>
-    </div>
-    <center><small>Krishna AI can make mistakes.</small></center>
-  </div>
-</div>
+const app = express();
 
-<script>
-const chatBox=document.getElementById("chat");
-const input=document.getElementById("message");
-const welcome=document.getElementById("welcome");
-const sendBtn=document.getElementById("sendBtn");
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(__dirname));
 
-let chats=[];
-let activeId=null;
+const GOOGLE_CLIENT_ID =
+  "605221466649-kfrvjgh4ol1khpho43hais5e573ha48a.apps.googleusercontent.com";
 
-function saveChats(){
-  try{
-    localStorage.setItem("krishna_chats",JSON.stringify(chats));
-  }catch(e){}
-}
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
-function renderRecents(){
-  const list=document.getElementById("recents");
-  list.innerHTML="";
+const client = new OpenAI({
+  apiKey: process.env.GROQ_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1"
+});
 
-  chats.forEach(c=>{
-    const item=document.createElement("div");
-    item.className="recent"+(c.id===activeId?" active":"");
-    item.textContent=c.title;
-    item.title=c.title;
-    item.onclick=()=>openChat(c.id);
-    list.appendChild(item);
-  });
-}
+const SYSTEM_PROMPT = `
+You are Krishna AI, a smart, friendly and helpful assistant.
 
-function showMessages(){
-  chatBox.innerHTML="";
-  const current=chats.find(c=>c.id===activeId);
-  const messages=current?current.messages:[];
-  welcome.style.display=messages.length?"none":"block";
+LANGUAGE:
+- Reply in simple Hinglish when the user writes in Hinglish.
+- Reply in English when the user writes in English.
+- Reply in Hindi when the user writes in Hindi script.
+- Avoid unnecessary language mixing.
 
-  messages.forEach(m=>{
-    const div=document.createElement("div");
-    div.className="msg "+(m.role==="user"?"user":"bot");
-    div.textContent=(m.role==="user"?"You: ":"Krishna AI: ")+m.content;
-    chatBox.appendChild(div);
-  });
-  chatBox.scrollTop=chatBox.scrollHeight;
-}
+CLEAN ANSWERS:
+- Give clean, readable answers.
+- Use short paragraphs and simple bullet points.
+- Avoid unnecessary introductions.
+- Keep simple answers short.
+- Explain difficult topics step by step.
 
-function openChat(id){
-  activeId=id;
-  renderRecents();
-  showMessages();
-}
+INTELLIGENCE:
+- Think carefully before answering.
+- Understand previous conversation messages.
+- Check calculations and logic.
+- Give useful examples.
+- Never invent facts.
+- Admit when you do not know something.
 
-function newChat(){
-  activeId=null;
-  chatBox.innerHTML="";
-  input.value="";
-  welcome.style.display="block";
-  renderRecents();
-}
+CURRENT AFFAIRS:
+- Never invent current news or statistics.
+- If live news access is unavailable, say so clearly.
 
-function loadChats(){
-  try{
-    const saved=JSON.parse(localStorage.getItem("krishna_chats")||"[]");
-    if(Array.isArray(saved)){
-      chats=saved.filter(c=>
-        c&&typeof c.id==="string"&&
-        typeof c.title==="string"&&
-        Array.isArray(c.messages)
-      );
-    }
-  }catch(e){chats=[];}
+PERSONALITY:
+- Friendly, respectful and natural.
+- Your name is Krishna AI.
+- Help users with coding, education, technology and general questions.
+`;
 
-  if(chats.length){
-    openChat(chats[0].id);
-  }else{
-    newChat();
-  }
-}
+// GOOGLE LOGIN VERIFICATION
+app.post("/auth/google", async (req, res) => {
+  try {
+    const { credential } = req.body;
 
-async function send(){
-  const message=input.value.trim();
-  if(!message||sendBtn.disabled)return;
-
-  let current=chats.find(c=>c.id===activeId);
-
-  if(!current){
-    current={
-      id:Date.now().toString(),
-      title:message.slice(0,35),
-      messages:[]
-    };
-    chats.unshift(current);
-    activeId=current.id;
-  }
-
-  const previousHistory=current.messages.slice(-12);
-
-  current.messages.push({role:"user",content:message});
-  input.value="";
-  saveChats();
-  renderRecents();
-  showMessages();
-
-  sendBtn.disabled=true;
-
-  const reply=document.createElement("div");
-  reply.className="msg bot";
-  reply.textContent="Krishna AI: Thinking...";
-  chatBox.appendChild(reply);
-
-  try{
-    const r=await fetch("/chat",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        message,
-        history:previousHistory
-      })
-    });
-
-    const data=await r.json();
-
-    if(!r.ok||!data.reply){
-      throw new Error(data.error||"AI response failed");
+    if (!credential || typeof credential !== "string") {
+      return res.status(400).json({
+        error: "Google credential is missing."
+      });
     }
 
-    current.messages.push({
-      role:"assistant",
-      content:data.reply
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: GOOGLE_CLIENT_ID
     });
 
-    reply.textContent="Krishna AI: "+data.reply;
-    saveChats();
+    const payload = ticket.getPayload();
 
-  }catch(e){
-    current.messages.pop();
-    reply.textContent="Krishna AI: "+e.message;
-    saveChats();
+    if (!payload || !payload.email_verified) {
+      return res.status(401).json({
+        error: "Google account verification failed."
+      });
+    }
+
+    res.json({
+      success: true,
+      user: {
+        name: payload.name,
+        email: payload.email,
+        picture: payload.picture
+      }
+    });
+
+  } catch (error) {
+    console.error("Google Login Error:", error.message);
+
+    res.status(401).json({
+      error: "Google login failed. Please try again."
+    });
   }
+});
 
-  sendBtn.disabled=false;
-  renderRecents();
-  input.focus();
-  chatBox.scrollTop=chatBox.scrollHeight;
-}
+// EXISTING AI CHAT
+app.post("/chat", async (req, res) => {
+  try {
+    const message = req.body.message;
 
-loadChats();
-</script>
-</body>
-</html>
+    if (!message || typeof message !== "string") {
+      return res.status(400).json({
+        error: "Please enter a message."
+      });
+    }
+
+    const history = Array.isArray(req.body.history)
+      ? req.body.history
+          .filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-12)
+      : [];
+
+    const response = await client.chat.completions.create({
+      model: "openai/gpt-oss-20b",
+      reasoning_effort: "high",
+      include_reasoning: false,
+      temperature: 0.6,
+      max_completion_tokens: 4096,
+      messages: [
+        {
+          role: "system",
+          content: SYSTEM_PROMPT
+        },
+        ...history,
+        {
+          role: "user",
+          content: message
+        }
+      ]
+    });
+
+    const reply = response.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      throw new Error("Empty AI response");
+    }
+
+    res.json({ reply });
+
+  } catch (error) {
+    console.error("Groq API Error:", error);
+
+    res.status(500).json({
+      error: "Krishna AI could not answer. Please try again."
+    });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Krishna AI running on port ${PORT}`);
+});

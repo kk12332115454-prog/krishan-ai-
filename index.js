@@ -6,13 +6,31 @@ const OpenAI = require("openai");
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.static(__dirname));
 
 const client = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1"
 });
+
+const SYSTEM_PROMPT = `
+You are Krishna AI, a helpful and intelligent AI assistant.
+
+YOUR RULES:
+1. Understand the user's question carefully before answering.
+2. Use strong reasoning for difficult questions.
+3. Give accurate, useful and clear answers.
+4. Reply in the same language as the user.
+5. Understand Hindi, Hinglish and English.
+6. Remember the context from previous messages in the conversation.
+7. For complex questions, explain the answer step by step.
+8. For simple questions, give short answers.
+9. If you are unsure, clearly say so. Never invent facts.
+10. Be friendly, respectful and easy to understand.
+11. Do not reveal private internal reasoning. Give a clear explanation of the result.
+12. Help with coding by checking logic and explaining errors carefully.
+`;
 
 app.post("/chat", async (req, res) => {
   try {
@@ -36,10 +54,14 @@ app.post("/chat", async (req, res) => {
 
     const response = await client.chat.completions.create({
       model: "openai/gpt-oss-20b",
+      reasoning_effort: "high",
+      include_reasoning: false,
+      temperature: 0.6,
+      max_completion_tokens: 4096,
       messages: [
         {
           role: "system",
-          content: "You are Krishna AI, a friendly and intelligent AI assistant. Answer questions on many topics. Understand context from previous messages. Reply in the user's language, using simple Hindi or English. Be helpful and clear."
+          content: SYSTEM_PROMPT
         },
         ...history,
         {
@@ -49,15 +71,19 @@ app.post("/chat", async (req, res) => {
       ]
     });
 
-    res.json({
-      reply: response.choices[0].message.content
-    });
+    const reply = response.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      throw new Error("Empty AI response");
+    }
+
+    res.json({ reply });
 
   } catch (error) {
     console.error("Groq API Error:", error.message);
 
     res.status(500).json({
-      error: "AI response failed. Please check API settings."
+      error: "Krishna AI could not answer. Please try again."
     });
   }
 });

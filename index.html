@@ -27,7 +27,7 @@ body{margin:0;background:#090b16;color:#fff;font-family:Arial,sans-serif;height:
 .welcome{text-align:center;margin:auto;max-width:600px}
 .welcome h1{font-size:38px;background:linear-gradient(90deg,#c4b5fd,#818cf8);color:transparent;background-clip:text}
 .welcome p{color:#969bb5}
-.message{max-width:800px;width:fit-content;padding:15px 18px;border-radius:15px;line-height:1.6;white-space:pre-wrap}
+.message{max-width:800px;width:fit-content;padding:15px 18px;border-radius:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{align-self:flex-end;background:#5140a5}
 .bot{align-self:flex-start;background:#191e32;border:1px solid #303650}
 .input-area{padding:18px 22px 25px}
@@ -91,13 +91,14 @@ function saveChats(){
 }
 
 function renderRecents(){
- document.getElementById("recents").innerHTML="";
+ const container=document.getElementById("recents");
+ container.innerHTML="";
  chats.slice().reverse().forEach(chat=>{
   const div=document.createElement("div");
   div.className="recent";
   div.textContent=chat.title;
   div.onclick=()=>openChat(chat.id);
-  document.getElementById("recents").appendChild(div);
+  container.appendChild(div);
  });
 }
 
@@ -137,10 +138,13 @@ async function sendMessage(){
  const input=document.getElementById("prompt");
  const message=input.value.trim();
  if(!message)return;
+
  input.value="";
  addMessage(message,"user");
+
  const oldHistory=history.slice(-12);
  history.push({role:"user",content:message});
+
  const loading=document.createElement("div");
  loading.className="message bot";
  loading.textContent="Krishna AI is thinking...";
@@ -152,21 +156,32 @@ async function sendMessage(){
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({message,history:oldHistory})
   });
+
   const data=await response.json();
   loading.remove();
+
   if(!response.ok)throw new Error(data.error||"Request failed");
+
   addMessage(data.reply,"bot");
   history.push({role:"assistant",content:data.reply});
+
   if(!currentChat){
    currentChat=Date.now();
-   chats.push({id:currentChat,title:message.slice(0,35),history});
+   chats.push({
+    id:currentChat,
+    title:message.slice(0,35),
+    history:[...history]
+   });
   }else{
    const chat=chats.find(c=>c.id===currentChat);
-   if(chat)chat.history=history;
+   if(chat)chat.history=[...history];
   }
+
   saveChats();
+
  }catch(error){
   loading.remove();
+  history.pop();
   addMessage("Error: "+error.message,"bot");
  }
 }
@@ -177,19 +192,23 @@ document.getElementById("prompt").addEventListener("keydown",e=>{
 
 function initializeGoogle(){
  if(!window.google?.accounts?.id)return;
+
  google.accounts.id.initialize({
   client_id:"605221466649-kfrvjgh4ol1khpho43hais5e573ha48a.apps.googleusercontent.com",
   callback:handleGoogle
  });
+
  googleReady=true;
 }
 
 function startGoogle(){
  if(!googleReady)initializeGoogle();
+
  if(!googleReady){
   alert("Google Login is loading. Please try again.");
   return;
  }
+
  google.accounts.id.prompt();
 }
 
@@ -200,10 +219,14 @@ async function handleGoogle(response){
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({credential:response.credential})
   });
+
   const data=await result.json();
-  if(!result.ok)throw new Error(data.error);
-  sessionStorage.setItem("krishna_user",JSON.stringify(data.user));
+
+  if(!result.ok)throw new Error(data.error||"Login failed");
+
+  localStorage.setItem("krishna_user",JSON.stringify(data.user));
   showUser(data.user);
+
  }catch(error){
   alert("Google Login failed: "+error.message);
  }
@@ -217,18 +240,34 @@ function showUser(user){
 }
 
 function logout(){
- sessionStorage.removeItem("krishna_user");
+ localStorage.removeItem("krishna_user");
  document.getElementById("profile").style.display="none";
  document.getElementById("loginBtn").style.display="inline-block";
 }
 
-const savedUser=sessionStorage.getItem("krishna_user");
-if(savedUser){
- try{showUser(JSON.parse(savedUser))}catch(e){}
+function restoreUser(){
+ const savedUser=localStorage.getItem("krishna_user");
+
+ if(savedUser){
+  try{
+   showUser(JSON.parse(savedUser));
+  }catch(error){
+   localStorage.removeItem("krishna_user");
+  }
+ }
 }
 
 renderRecents();
-initializeGoogle();
+restoreUser();
+
+function waitForGoogle(){
+ if(window.google?.accounts?.id){
+  initializeGoogle();
+ }else{
+  setTimeout(waitForGoogle,300);
+ }
+}
+waitForGoogle();
 </script>
 </body>
 </html>

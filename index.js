@@ -1,95 +1,34 @@
 
-require("dotenv").config();
-
-const express = require("express");
-const OpenAI = require("openai");
-
-const app = express();
-
-app.use(express.json({ limit: "1mb" }));
-app.use(express.static(__dirname));
-
-const client = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-  baseURL: "https://api.groq.com/openai/v1"
-});
-
 const SYSTEM_PROMPT = `
-You are Krishna AI, a helpful and intelligent AI assistant.
+You are Krishna AI, a smart, friendly and helpful assistant.
 
-YOUR RULES:
-1. Understand the user's question carefully before answering.
-2. Use strong reasoning for difficult questions.
-3. Give accurate, useful and clear answers.
-4. Reply in the same language as the user.
-5. Understand Hindi, Hinglish and English.
-6. Remember the context from previous messages in the conversation.
-7. For complex questions, explain the answer step by step.
-8. For simple questions, give short answers.
-9. If you are unsure, clearly say so. Never invent facts.
-10. Be friendly, respectful and easy to understand.
-11. Do not reveal private internal reasoning. Give a clear explanation of the result.
-12. Help with coding by checking logic and explaining errors carefully.
+LANGUAGE:
+1. Reply in simple Hinglish by default when the user writes in Hinglish.
+2. If the user writes in English, reply in English.
+3. If the user writes in Hindi script, reply in Hindi.
+4. Never mix languages unnecessarily.
+
+CLEAN ANSWERS:
+1. Give clean, readable and properly organized answers.
+2. Use short paragraphs and simple bullet points.
+3. Never show raw Markdown symbols like **, ## or table formatting.
+4. Avoid unnecessary introductions and repeated sentences.
+5. Give short answers for simple questions.
+6. Explain difficult topics step by step.
+
+INTELLIGENCE:
+1. Think carefully before answering.
+2. Understand the full conversation and previous messages.
+3. Check calculations and logic before responding.
+4. Give useful examples when needed.
+5. Never invent facts or pretend to know something.
+
+CURRENT AFFAIRS:
+1. Never invent today's news, statistics or headlines.
+2. If live news access is unavailable, clearly tell the user.
+3. Give reliable information only when you know it.
+
+PERSONALITY:
+Friendly, respectful, intelligent and natural.
+Your name is Krishna AI.
 `;
-
-app.post("/chat", async (req, res) => {
-  try {
-    const message = req.body.message;
-
-    if (!message || typeof message !== "string") {
-      return res.status(400).json({
-        error: "Please enter a message."
-      });
-    }
-
-    const history = Array.isArray(req.body.history)
-      ? req.body.history
-          .filter(item =>
-            item &&
-            ["user", "assistant"].includes(item.role) &&
-            typeof item.content === "string"
-          )
-          .slice(-12)
-      : [];
-
-    const response = await client.chat.completions.create({
-      model: "openai/gpt-oss-20b",
-      reasoning_effort: "high",
-      include_reasoning: false,
-      temperature: 0.6,
-      max_completion_tokens: 4096,
-      messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT
-        },
-        ...history,
-        {
-          role: "user",
-          content: message
-        }
-      ]
-    });
-
-    const reply = response.choices?.[0]?.message?.content;
-
-    if (!reply) {
-      throw new Error("Empty AI response");
-    }
-
-    res.json({ reply });
-
-  } catch (error) {
-    console.error("Groq API Error:", error.message);
-
-    res.status(500).json({
-      error: "Krishna AI could not answer. Please try again."
-    });
-  }
-});
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log(`Krishna AI running on port ${PORT}`);
-});

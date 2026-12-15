@@ -21,7 +21,7 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_MODEL = "llama-3.3-70b-versatile";
+const GROQ_MODEL = "openai/gpt-oss-120b";
 
 // ========================================
 // KRISHNA AI PRO SYSTEM PROMPT
@@ -192,7 +192,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function callGemini(contents, useDeepThinking = false, useWebSearch = false) {
   const maxAttempts = 3;
-  const retryableStatuses = [429, 500, 502, 503, 504];
+  const retryableStatuses = [500, 502, 503, 504];
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {

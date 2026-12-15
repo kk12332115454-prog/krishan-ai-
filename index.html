@@ -1082,7 +1082,22 @@ textarea::placeholder{color:#AAB5D6}
 <body>
 <div id="krishnaSplash" aria-label="Krishna AI loading screen">
  <div class="splash-stars"></div>
- <div class="splash-logo-orb"><div class="orb-core"></div></div>
+ <div class="key-brand-mark" aria-hidden="true">
+  <div class="floating-code code-left">{</div>
+  <svg class="brand-key" viewBox="0 0 220 150" role="presentation">
+   <defs>
+    <linearGradient id="keyMetal" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9deaff"/><stop offset="1" stop-color="#7766ff"/>
+    </linearGradient>
+    <filter id="keyGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   <g class="key-shape" filter="url(#keyGlow)" fill="none" stroke="url(#keyMetal)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="62" cy="75" r="34"/><path d="M96 75 H184 M151 75 V96 M174 75 V90"/>
+   </g>
+  </svg>
+  <div class="google-badge" aria-hidden="true"><span class="g-blue"></span><span class="g-red"></span><span class="g-yellow"></span><span class="g-green"></span><b>G</b></div>
+  <div class="floating-code code-right">}</div>
+ </div>
  <div class="splash-title splash-letters" aria-label="KRISHNA"><span>K</span><span>R</span><span>I</span><span>S</span><span>H</span><span>N</span><span>A</span></div>
  <div class="splash-subtitle">YOUR CREATIVE AI ASSISTANT</div>
  <div class="splash-loader"><i></i></div>
@@ -1697,7 +1712,7 @@ function closeKrishnaSplash(){
  splash.classList.add("hide");
  setTimeout(()=>splash.remove(),850);
 }
-window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,3200),{once:true});
+window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,4600),{once:true});
 </script>
 <style>
 /* KRISHNA LETTER-BY-LETTER LOGO */
@@ -1730,6 +1745,48 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,3200),{once:tru
 }
 @media(prefers-reduced-motion:reduce){
  .splash-letters span{opacity:1;filter:none;transform:none;animation:none}
+}
+</style>
+<style>
+/* GOOGLE KEY TO BADGE ANIMATION */
+.key-brand-mark{
+ width:240px;height:178px;position:relative;display:flex;align-items:center;justify-content:center;
+ margin-bottom:0;filter:drop-shadow(0 0 28px #567dff66);
+}
+.brand-key{position:absolute;width:220px;height:150px;z-index:2;animation:keyTurnIntoBadge 2.15s cubic-bezier(.2,.75,.2,1) forwards}
+.key-shape{transform-origin:62px 75px;animation:keyShrink 2.15s cubic-bezier(.2,.75,.2,1) forwards}
+.google-badge{
+ position:absolute;width:116px;height:116px;border-radius:30px;
+ display:grid;place-items:center;overflow:hidden;
+ background:linear-gradient(145deg,#18264c,#101a38);
+ border:1px solid #ffffff50;box-shadow:0 0 35px #4285f488,inset 0 0 25px #ffffff13;
+ opacity:0;transform:scale(.25) rotate(-35deg);animation:badgeReveal .9s 1.45s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.google-badge b{font:800 68px Arial;color:#fff;text-shadow:0 0 18px #ffffff88;z-index:2}
+.google-badge span{position:absolute;width:100%;height:100%;opacity:.9}
+.g-blue{background:linear-gradient(90deg,transparent 48%,#4285F4 49% 100%);clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
+.g-red{background:#EA4335;clip-path:polygon(0 0,100% 0,50% 50%,0 50%)}
+.g-yellow{background:#FBBC05;clip-path:polygon(0 50%,50% 50%,100% 100%,0 100%)}
+.g-green{background:#34A853;clip-path:polygon(50% 50%,100% 0,100% 100%)}
+.floating-code{
+ position:absolute;color:#83eaff;font:700 42px/1 monospace;
+ text-shadow:0 0 18px #65dfff;opacity:0;animation:codeFloat 2.5s .35s ease-out forwards;
+}
+.code-left{left:5px;top:45px}.code-right{right:5px;top:45px;animation-delay:.65s}
+@keyframes keyTurnIntoBadge{
+ 0%{opacity:0;transform:translateX(-80px) rotate(-28deg) scale(.65)}
+ 25%{opacity:1;transform:translateX(0) rotate(0) scale(1)}
+ 68%{opacity:1;transform:translateX(32px) rotate(90deg) scale(.72)}
+ 100%{opacity:0;transform:translateX(32px) rotate(180deg) scale(.25)}
+}
+@keyframes keyShrink{0%,55%{stroke-width:13}100%{stroke-width:7}}
+@keyframes badgeReveal{0%{opacity:0;transform:scale(.25) rotate(-35deg)}70%{opacity:1;transform:scale(1.1) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes codeFloat{0%{opacity:0;transform:translateY(18px) scale(.7)}35%{opacity:1}100%{opacity:.5;transform:translateY(-24px) scale(1.08)}}
+@media(max-width:600px){.key-brand-mark{transform:scale(.85);margin:-10px 0}}
+@media(prefers-reduced-motion:reduce){
+ .brand-key,.key-shape,.google-badge,.floating-code{animation:none!important}
+ .google-badge{opacity:1;transform:none}
+ .brand-key{opacity:0}
 }
 </style>
 </body>

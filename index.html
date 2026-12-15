@@ -686,6 +686,140 @@ textarea{color:#454d76}textarea::placeholder{color:#a0a5bc}
  .orb-core:before,.orb.thinking .orb-core:after,.message.thinking:after{animation:none!important}
 }
 
+
+/* ===== MAGICAL BLUE-PURPLE GLASS UI ===== */
+:root{--bg:#080b28;--purple:#a68cff;--muted:#b4b8e8}
+body{
+ color:#f4f3ff;
+ background:
+  radial-gradient(ellipse at 16% 14%,#3d48b8a8 0,transparent 36%),
+  radial-gradient(ellipse at 82% 22%,#812fbd88 0,transparent 34%),
+  radial-gradient(ellipse at 50% 100%,#1458a877 0,transparent 45%),
+  linear-gradient(145deg,#07091e,#10134b 48%,#170d3b);
+ background-size:160% 160%;animation:magicalAurora 18s ease-in-out infinite alternate;
+}
+@keyframes magicalAurora{to{background-position:100% 80%}}
+body:before{
+ opacity:.42;inset:-10%;
+ background-image:
+ radial-gradient(2px 2px at 12% 22%,#fff 45%,transparent 60%),
+ radial-gradient(1px 1px at 28% 75%,#c9c7ff 45%,transparent 60%),
+ radial-gradient(2px 2px at 62% 18%,#fff 45%,transparent 60%),
+ radial-gradient(1px 1px at 78% 62%,#b9a5ff 45%,transparent 60%),
+ radial-gradient(1px 1px at 45% 48%,#fff 45%,transparent 60%);
+ background-size:310px 270px;animation:starDrift 28s linear infinite;
+}
+body:after{display:none}
+.topbar{
+ background:linear-gradient(100deg,#090d2bdc,#19134ad9,#0b1031dc);
+ border:0;border-bottom:1px solid #a8a4ff38;
+ box-shadow:0 8px 36px #02051c70;backdrop-filter:blur(24px);
+}
+.brand{
+ background:linear-gradient(90deg,#fff,#c5b7ff,#8be6ff,#fff);
+ background-size:220% auto;color:transparent;-webkit-background-clip:text;background-clip:text;
+ text-shadow:0 0 22px #9d8cff55;
+}
+.icon-btn,.login{
+ color:#f7f5ff;background:#ffffff12;border:1px solid #b6b3ff55;
+ box-shadow:0 4px 20px #03051d55,inset 0 0 16px #b6a5ff0c;backdrop-filter:blur(16px);
+}
+.icon-btn:hover{background:#8276ff35;border-color:#9eeaff}
+.login{background:linear-gradient(110deg,#a99aff,#6e91ff,#8fcbff);color:#11163e;border:0}
+.profile{color:#f2efff}
+.drawer{
+ background:linear-gradient(160deg,#090d2bf7,#111342f7 62%,#201044f7);
+ border-right:1px solid #a99cff55;box-shadow:18px 0 60px #02041ccc;
+}
+.drawer-head,.account-info strong{color:#f4f1ff}
+.drawer:after{background:linear-gradient(transparent,#9f91ff,#77e4ff,transparent);box-shadow:0 0 18px #8c9bff}
+.side-link,.recent{color:#c8c9f2}
+.side-link span{color:#c2b5ff}
+.side-link:hover,.side-link.active,.recent:hover,.recent.selected{
+ color:#fff;background:linear-gradient(100deg,#9b8cff30,#69d7ff1a);
+ border-color:#b6a7ff44;box-shadow:inset 3px 0 #b3a1ff,0 0 22px #605aff20;
+}
+.recent-title,.projects-title,.no-projects,.show-more{color:#969bc9}
+.sidebar-account{border-top:1px solid #b3a6ff30}
+.account-info span{color:#a7add8}
+.overlay.show{background:#02041c99}
+#messages{scrollbar-color:#716bc8 transparent}
+.welcome{position:relative}
+.welcome:before{
+ content:"";position:absolute;width:min(75vw,560px);height:340px;top:0;left:50%;
+ transform:translate(-50%,-24%);z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse,#7165ff35 0, #4b62e31a 42%,transparent 72%);
+ filter:blur(12px);animation:welcomeGlow 6s ease-in-out infinite alternate;
+}
+@keyframes welcomeGlow{to{opacity:.55;transform:translate(-50%,-20%) scale(1.12)}}
+.welcome h1{color:#fff;background:none;-webkit-text-fill-color:#fff;text-shadow:0 0 30px #9e91ff70;letter-spacing:.1px}
+.welcome-subtitle{color:#c1c4ef}
+.orb{filter:drop-shadow(0 0 28px #786effaa) drop-shadow(0 0 65px #348bff66)}
+.orb-core{
+ background:radial-gradient(circle at 34% 24%,#fff 0 3%,#c9c4ff 12%,#796eff 35%,#474cbb 57%,#a45eea 78%,#72d9ff 100%);
+ box-shadow:inset -14px -18px 34px #101c67aa,inset 12px 12px 26px #ffffffd9,0 0 34px #887dffbb,0 0 75px #5c83ff66;
+}
+.orb-core:before{border-color:#ffffffc9;box-shadow:0 0 14px #fff}
+.orb-core:after{background:radial-gradient(ellipse at 35% 20%,#ffffffa8,transparent 46%);mix-blend-mode:screen}
+.quick-card{
+ color:#f5f3ff;background:linear-gradient(135deg,#ffffff1c,#b8c4ff0b);
+ border:1px solid #c3c4ff3d;box-shadow:0 12px 32px #02051c45,inset 0 0 24px #c2baff0a;
+ backdrop-filter:blur(20px);
+}
+.quick-card:hover{border-color:#9fdbff99;box-shadow:0 14px 38px #6579ff35;transform:translateY(-3px)}
+.quick-card span{color:#a9dfff}.quick-card small{color:#b8bee9}
+.message{color:#f4f3ff;box-shadow:0 12px 36px #02051c55}
+.user{
+ color:#fff;background:linear-gradient(125deg,#7966e9d9,#3e70c9d9);
+ border:1px solid #c3b9ff77;box-shadow:0 0 25px #6b73ff25,inset 0 0 18px #ffffff0b;
+}
+.bot{
+ color:#f0efff;background:linear-gradient(135deg,#22235be8,#101d43e8);
+ border:1px solid #9d9dff55;box-shadow:0 0 28px #526bff1e,inset 0 0 25px #9f9aff0c;
+}
+.bot:before{background:linear-gradient(transparent,#a99aff,#73e5ff,transparent)}
+.message.bot h1,.message.bot h2,.message.bot h3,.message.bot h4{color:#d8d1ff}
+.message.bot blockquote{background:#28285b;color:#e2e1ff;border-left-color:#a99aff}
+.message.bot a{color:#9fe4ff}
+.message.bot th{background:#34366e;color:#f3efff}
+.message.bot th,.message.bot td{border-color:#555b9a}
+.message.bot pre{background:#080d29;border-color:#555b9a}
+.message.bot pre code{color:#e8eaff}
+.message.bot :not(pre)>code{background:#29285e;color:#d8d1ff}
+.copy-code{background:#29295e;color:#fff;border-color:#7778c2}
+.input-area{
+ background:linear-gradient(135deg,#171a4be8,#111b3fe8);
+ border:1px solid #aaa4ff70;border-radius:25px;
+ box-shadow:0 0 34px #5b64ff35,0 0 75px #3b9fff18,inset 0 0 26px #b8aaff0b;
+ backdrop-filter:blur(24px);animation:magicalInputPulse 5s ease-in-out infinite;
+}
+@keyframes magicalInputPulse{50%{box-shadow:0 0 48px #6c78ff55,0 0 88px #48aaff25,inset 0 0 28px #b8aaff12}}
+.input-area:before{background:linear-gradient(90deg,transparent,#c4baff,#7ee8ff,#c4baff,transparent);background-size:200% 100%;animation:borderFlow 4s linear infinite}
+.input-area:after{background:linear-gradient(transparent,#ffffff0b,transparent);animation:scan 7s linear infinite}
+.roles{scrollbar-width:none}
+.role{color:#aeb3e2}
+.role.active{color:#fff;background:linear-gradient(110deg,#8b79ed77,#4a9edb55);border:1px solid #b8b1ff77;box-shadow:0 0 18px #7e77ff28}
+.role:hover{color:#fff;background:#7b8dff20;border-color:#7ddfff66}
+.composer{background:#080e2bd9;border:1px solid #8f9de855}
+.composer:focus-within{border-color:#80dfff;box-shadow:0 0 22px #62dfff2b,inset 0 0 15px #62dfff12}
+textarea{color:#fff}textarea::placeholder{color:#aeb5df}.attach{color:#c8c6ff}
+.send{background:linear-gradient(135deg,#b29aff,#687eff 55%,#47cce9);box-shadow:0 0 20px #8277ff88,0 0 34px #49c8ff35}
+.hint{color:#9fa9d9}
+.message.thinking{color:#fff;background:linear-gradient(120deg,#26265feF,#14234feF,#27235feF);border-color:#9ca7ff88}
+.message.thinking:after{background:linear-gradient(180deg,transparent 40%,#ffffffb8 49%,#9edfffaa 53%,transparent 62%)}
+.orb.thinking .orb-core:after{
+ inset:-5%;background:linear-gradient(180deg,transparent 25%,#ffffff12 39%,#ffffffef 49%,#9feaff55 59%,transparent 73%);
+ mix-blend-mode:screen;animation:premiumWhiteSweep 1.25s ease-in-out infinite;
+}
+@media(max-width:600px){
+ .topbar{background:#0a0e2de8}
+ .quick-card{background:linear-gradient(135deg,#ffffff1c,#b8c4ff0b)}
+ .input-area{background:linear-gradient(135deg,#171a4bf2,#111b3ff2)}
+}
+@media(prefers-reduced-motion:reduce){
+ body,.welcome:before,.input-area{animation:none!important}
+}
+
 </style>
 </head>
 
@@ -910,6 +1044,7 @@ async function sendMessage(){
  const loading=document.createElement("div");
  loading.className="message bot thinking";
  loading.textContent="Krishna AI is thinking...";
+ document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;
  if(selectedRole!=="Default"){
@@ -924,6 +1059,7 @@ async function sendMessage(){
   });
   const data=await response.json();
   loading.remove();
+  document.querySelector(".orb")?.classList.remove("thinking");
   if(!response.ok)throw new Error(data.error||"Request failed");
   addMessage(data.reply,"bot");
   history.push({role:"assistant",content:data.reply});
@@ -937,6 +1073,7 @@ async function sendMessage(){
   saveChats();
  }catch(error){
   loading.remove();
+  document.querySelector(".orb")?.classList.remove("thinking");
   history.pop();
   addMessage("Error: "+error.message,"bot");
  }

@@ -1078,6 +1078,14 @@ textarea::placeholder{color:#AAB5D6}
 
 </style>
 <style>.krishna-inline-logo{width:23px;height:20px;display:inline-block;vertical-align:-4px;margin-right:6px;fill:currentColor;filter:drop-shadow(0 0 5px #65dfff66)}.drawer-brand{display:inline-flex;align-items:center}.drawer-brand .krishna-inline-logo{width:21px;height:18px;vertical-align:middle}</style>
+<style>
+/* Compact composer controls */
+.compact-roles{display:flex;align-items:center;gap:6px;min-width:0}
+.role-select{max-width:155px;min-width:112px;height:32px;padding:0 25px 0 10px;border:1px solid #a879db66;border-radius:18px;background:linear-gradient(135deg,#25183e,#17152f);color:inherit;font-size:12px;font-weight:600;outline:none}
+.role-select option{background:#17152f;color:#fff}
+.role-add{width:30px;height:30px;border-radius:50%;border:1px solid #a879db66;background:#25183e;color:inherit;font-size:18px;cursor:pointer;flex:0 0 30px}
+@media(max-width:600px){.role-select{max-width:130px;min-width:100px;height:30px;font-size:11px}.role-add{width:28px;height:28px;flex-basis:28px}}
+</style>
 </head>
 
 <body>
@@ -1170,12 +1178,14 @@ textarea::placeholder{color:#AAB5D6}
  </div>
 
  <div class="input-area">
-  <div class="roles">
-   <button class="role active" data-role="Default" onclick="selectRole(this)">☻ Default</button>
-   <button class="role" data-role="Historian" onclick="selectRole(this)">▣ Historian</button>
-   <button class="role" data-role="Storyteller" onclick="selectRole(this)">▤ Storyteller</button>
-   <button class="role" data-role="Data Scientist" onclick="selectRole(this)">♧ Data Scientist</button>
-   <button class="role" onclick="addRole()">⊕ Add Role</button>
+  <div class="roles compact-roles">
+   <select id="roleSelect" class="role-select" aria-label="Choose AI role" onchange="selectRoleFromMenu(this)">
+    <option value="Default">☻ Default</option>
+    <option value="Historian">▣ Historian</option>
+    <option value="Storyteller">▤ Storyteller</option>
+    <option value="Data Scientist">♧ Data Scientist</option>
+   </select>
+   <button class="role-add" type="button" onclick="addRole()" title="Add custom role" aria-label="Add custom role">＋</button>
   </div>
   <div class="composer">
    <span class="attach">♧</span>
@@ -1183,7 +1193,7 @@ textarea::placeholder{color:#AAB5D6}
    <button id="voiceToggle" class="utility-toggle" type="button" onclick="startVoiceInput()" title="Voice input">🎙️</button>
    <button id="speakToggle" class="utility-toggle" type="button" onclick="toggleVoiceReplies()" aria-pressed="false" title="Read replies aloud">🔊</button>
    <textarea id="prompt" rows="1" placeholder="Ask me anything..."></textarea>
-   <button id="webToggle" class="think-toggle web-toggle" type="button" onclick="toggleWebMode()" aria-pressed="false" title="Search the web">🌐 Web</button>
+   
    <button id="thinkToggle" class="think-toggle" type="button" onclick="toggleThinkMode()" aria-pressed="false" title="Enable deeper thinking">✦ Think</button>
    <button class="send" onclick="sendMessage()">➤</button>
   </div>
@@ -1292,10 +1302,8 @@ function toggleMoreRecents(){
  showAllRecents=!showAllRecents;
  renderRecents();
 }
-function selectRole(button){
- document.querySelectorAll(".role[data-role]").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- selectedRole=button.dataset.role;
+function selectRoleFromMenu(menu){
+ selectedRole=menu.value;
 }
 function toggleThinkMode(){
  thinkMode=!thinkMode;
@@ -1337,13 +1345,17 @@ function addRole(){
  const name=prompt("Enter your custom AI role:");
  if(!name||!name.trim())return;
  const role=name.trim().slice(0,35);
- const button=document.createElement("button");
- button.className="role active";
- button.dataset.role=role;
- button.textContent="✦ "+role;
- button.onclick=()=>selectRole(button);
- document.querySelectorAll(".role[data-role]").forEach(b=>b.classList.remove("active"));
- document.querySelector(".roles").insertBefore(button,document.querySelector(".roles").lastElementChild);
+ const menu=document.getElementById("roleSelect");
+ if([...menu.options].some(option=>option.value.toLowerCase()===role.toLowerCase())){
+  menu.value=[...menu.options].find(option=>option.value.toLowerCase()===role.toLowerCase()).value;
+  selectedRole=menu.value;
+  return;
+ }
+ const option=document.createElement("option");
+ option.value=role;
+ option.textContent="✦ "+role;
+ menu.add(option);
+ menu.value=role;
  selectedRole=role;
 }
 function saveChats(){

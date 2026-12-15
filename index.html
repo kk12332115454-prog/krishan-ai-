@@ -1102,6 +1102,55 @@ textarea::placeholder{color:#AAB5D6}
 .message-action:hover{background:#a879db20;border-color:#b88ce8;color:#fff}
 @media(max-width:600px){.message-actions{margin-top:8px}.message-action{padding:6px 10px}}
 </style>
+<style id="splash-sequence-final">
+/* Text appears first, breaks apart, then the Krishna symbol is revealed — no key graphic. */
+.key-brand-mark.splash-mark-stage{
+ width:240px;height:178px;position:relative;display:flex;align-items:center;justify-content:center;
+ margin:0;opacity:1!important;filter:drop-shadow(0 0 28px #567dff66);
+ animation:none!important;transform:none!important;
+}
+.google-badge.krishna-symbol-badge{
+ position:absolute;inset:50% auto auto 50%;width:116px;height:116px;
+ transform:translate(-50%,-50%) scale(.2) rotate(-25deg);
+ opacity:0;animation:krishnaMarkReveal 1s 4.85s cubic-bezier(.2,.8,.2,1) forwards!important;
+}
+@keyframes krishnaMarkReveal{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-25deg);filter:blur(10px)}
+ 65%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(6deg);filter:blur(0)}
+ 100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);filter:blur(0)}
+}
+.splash-title.splash-letters{
+ position:relative;z-index:5;margin-top:-112px;
+ text-shadow:0 0 24px #65dfff88,0 0 48px #8065ff77;
+}
+.splash-letters span{
+ animation:krishnaLetterReveal .75s cubic-bezier(.2,.8,.2,1) forwards,
+           krishnaTextBreak .8s 4.05s cubic-bezier(.7,0,.9,.3) forwards!important;
+}
+.splash-letters span:nth-child(1){animation-delay:.35s,4.05s!important}
+.splash-letters span:nth-child(2){animation-delay:.55s,4.05s!important}
+.splash-letters span:nth-child(3){animation-delay:.75s,4.05s!important}
+.splash-letters span:nth-child(4){animation-delay:.95s,4.05s!important}
+.splash-letters span:nth-child(5){animation-delay:1.15s,4.05s!important}
+.splash-letters span:nth-child(6){animation-delay:1.35s,4.05s!important}
+.splash-letters span:nth-child(7){animation-delay:1.55s,4.05s!important}
+@keyframes krishnaTextBreak{
+  0%{opacity:1;filter:blur(0);transform:translate(0,0) rotate(0) scale(1)}
+  35%{opacity:.9;filter:blur(1px);transform:translate(var(--break-x,0),-8px) rotate(8deg) scale(1.08)}
+  100%{opacity:0;filter:blur(14px);transform:translate(var(--break-x,0),-58px) rotate(28deg) scale(.25)}
+}
+.splash-letters span:nth-child(odd){--break-x:-42px}
+.splash-letters span:nth-child(even){--break-x:42px}
+.splash-subtitle,.splash-loader{animation:splashTextOut .55s 4.05s ease-in forwards}
+@media(max-width:600px){
+ .splash-title.splash-letters{margin-top:-104px;gap:.045em;font-size:clamp(27px,9vw,40px)}
+ .key-brand-mark.splash-mark-stage{transform:scale(.9)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .google-badge.krishna-symbol-badge{animation:none!important;opacity:1;transform:translate(-50%,-50%)}
+ .splash-letters span{animation:none!important;opacity:0}
+}
+</style>
 </head>
 
 <body>
@@ -1118,18 +1167,7 @@ textarea::placeholder{color:#AAB5D6}
 </div>
 <div id="krishnaSplash" aria-label="Krishna AI loading screen">
  <div class="splash-stars"></div>
- <div class="key-brand-mark" aria-hidden="true">
-  <svg class="brand-key" viewBox="0 0 220 150" role="presentation">
-   <defs>
-    <linearGradient id="keyMetal" x1="0" y1="0" x2="1" y2="1">
-     <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9deaff"/><stop offset="1" stop-color="#7766ff"/>
-    </linearGradient>
-    <filter id="keyGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-   </defs>
-   <g class="key-shape" filter="url(#keyGlow)" fill="none" stroke="url(#keyMetal)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="62" cy="75" r="34"/><path d="M96 75 H184 M151 75 V96 M174 75 V90"/>
-   </g>
-  </svg>
+ <div class="key-brand-mark splash-mark-stage" aria-hidden="true">
   <div class="google-badge krishna-symbol-badge" aria-label="Krishna AI symbol">
    <svg class="krishna-symbol" viewBox="0 0 96 80" role="img" aria-label="White double-slash symbol">
     <path d="M18 9H78Q86 9 81 17L73 29Q71 33 65 33H13Q5 33 10 25L16 13Q17 9 18 9Z"/>

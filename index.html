@@ -1110,6 +1110,11 @@ textarea::placeholder{color:#AAB5D6}
  <div class="ambient-stars ambient-stars-two"></div>
  <div class="ambient-glow ambient-glow-one"></div>
  <div class="ambient-glow ambient-glow-two"></div>
+ <div class="meteor-field">
+  <i class="meteor meteor-one"></i><i class="meteor meteor-two"></i>
+  <i class="meteor meteor-three"></i><i class="meteor meteor-four"></i>
+  <i class="meteor meteor-five"></i><i class="meteor meteor-six"></i>
+ </div>
 </div>
 <div id="krishnaSplash" aria-label="Krishna AI loading screen">
  <div class="splash-stars"></div>
@@ -2100,6 +2105,30 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
     padding: 16px !important;
   }
 }
+</style>
+
+
+<style id="falling-meteors">
+/* Soft shooting meteors falling through the night sky */
+.meteor-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.meteor{position:absolute;top:-22vh;width:2px;height:clamp(65px,10vh,115px);border-radius:50%;
+ background:linear-gradient(to bottom,transparent 0%,#8edfff55 42%,#dff8ff 100%);
+ box-shadow:0 0 7px 1px #70caff77,0 0 18px #6d7bff55;
+ opacity:0;transform:rotate(-24deg);animation:meteorFall 8s linear infinite}
+.meteor-one{left:8%;animation-delay:0s;animation-duration:8.5s}
+.meteor-two{left:26%;animation-delay:3.2s;animation-duration:10s}
+.meteor-three{left:47%;animation-delay:6.1s;animation-duration:9s}
+.meteor-four{left:66%;animation-delay:1.8s;animation-duration:11s}
+.meteor-five{left:82%;animation-delay:4.7s;animation-duration:8s}
+.meteor-six{left:94%;animation-delay:7.4s;animation-duration:10.5s}
+@keyframes meteorFall{
+ 0%{transform:translate3d(0,-15vh,0) rotate(-24deg);opacity:0}
+ 7%{opacity:.72}
+ 75%{opacity:.55}
+ 100%{transform:translate3d(18vw,125vh,0) rotate(-24deg);opacity:0}
+}
+@media(max-width:600px){.meteor{height:72px;opacity:.65}.meteor-five,.meteor-six{display:none}}
+@media(prefers-reduced-motion:reduce){.meteor{animation:none!important;display:none!important}}
 </style>
 
 </body>

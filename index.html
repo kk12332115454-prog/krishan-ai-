@@ -1097,6 +1097,12 @@ textarea::placeholder{color:#AAB5D6}
 </head>
 
 <body>
+<div class="ambient-effects" aria-hidden="true">
+ <div class="ambient-stars"></div>
+ <div class="ambient-stars ambient-stars-two"></div>
+ <div class="ambient-glow ambient-glow-one"></div>
+ <div class="ambient-glow ambient-glow-two"></div>
+</div>
 <div id="krishnaSplash" aria-label="Krishna AI loading screen">
  <div class="splash-stars"></div>
  <div class="key-brand-mark" aria-hidden="true">
@@ -1974,6 +1980,36 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 .splash-founder strong{color:#fff;font-weight:800}
 @keyframes founderCreditIn{to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @media(max-width:600px){.splash-founder{bottom:28px;font-size:11px}}
+</style>
+
+
+<style>
+/* Animated midnight sky: twinkling stars + soft moving aurora light */
+.ambient-effects{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.ambient-stars,.ambient-stars-two{position:absolute;inset:-35%;opacity:.7;background-repeat:repeat;
+ background-image:
+ radial-gradient(1.5px 1.5px at 7% 18%,#fff 50%,transparent 75%),
+ radial-gradient(1px 1px at 19% 67%,#b9eaff 50%,transparent 75%),
+ radial-gradient(2px 2px at 33% 38%,#fff 50%,transparent 75%),
+ radial-gradient(1px 1px at 48% 82%,#c9c4ff 50%,transparent 75%),
+ radial-gradient(1.5px 1.5px at 62% 21%,#fff 50%,transparent 75%),
+ radial-gradient(1px 1px at 77% 58%,#a8eaff 50%,transparent 75%),
+ radial-gradient(2px 2px at 91% 32%,#fff 50%,transparent 75%);
+ background-size:390px 310px;animation:starFloat 46s linear infinite,starTwinkle 4.8s ease-in-out infinite alternate}
+.ambient-stars-two{opacity:.36;transform:scale(1.15);background-size:510px 420px;animation:starFloatTwo 62s linear infinite,starTwinkle 6.2s ease-in-out infinite alternate-reverse}
+.ambient-glow{position:absolute;width:58vw;height:42vw;max-width:900px;max-height:620px;border-radius:50%;filter:blur(75px);opacity:.17;mix-blend-mode:screen}
+.ambient-glow-one{left:-22%;top:-35%;background:radial-gradient(ellipse,#4e9dff 0%,#625cff55 34%,transparent 70%);animation:auroraDrift 19s ease-in-out infinite alternate}
+.ambient-glow-two{right:-25%;bottom:-42%;background:radial-gradient(ellipse,#8c63ff 0%,#3b9bff55 36%,transparent 72%);animation:auroraDriftTwo 23s ease-in-out infinite alternate}
+@keyframes starFloat{to{transform:translate3d(-90px,65px,0)}}
+@keyframes starFloatTwo{to{transform:translate3d(75px,-55px,0) scale(1.15)}}
+@keyframes starTwinkle{0%{opacity:.25}45%{opacity:.78}100%{opacity:.42}}
+@keyframes auroraDrift{0%{transform:translate3d(0,0,0) scale(.9);opacity:.12}100%{transform:translate3d(24vw,16vh,0) scale(1.25);opacity:.27}}
+@keyframes auroraDriftTwo{0%{transform:translate3d(0,0,0) scale(1);opacity:.12}100%{transform:translate3d(-20vw,-13vh,0) scale(1.2);opacity:.25}}
+/* Keep the app interface above the decorative background */
+.topbar,.main,.drawer,.overlay{position:relative;z-index:2}
+#krishnaSplash{z-index:50}
+@media(max-width:600px){.ambient-glow{filter:blur(55px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.ambient-effects *{animation:none!important}}
 </style>
 
 </body>

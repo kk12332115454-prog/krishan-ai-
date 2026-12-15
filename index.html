@@ -649,6 +649,43 @@ textarea{color:#454d76}textarea::placeholder{color:#a0a5bc}
  .orb-core:before{transition:none}
 }
 
+
+/* ===== PREMIUM FACE: NATURAL BLINK + CLEAN SILHOUETTE ===== */
+.orb:before,.orb:after{display:none!important}
+@keyframes naturalBlink{
+  0%,43%,47%,79%,83%,100%{transform:translate(var(--eye-x,0px),var(--eye-y,0px)) scaleY(1)}
+  45%,81%{transform:translate(var(--eye-x,0px),var(--eye-y,0px)) scaleY(.08)}
+}
+.orb-core:before{
+  animation:naturalBlink 5.8s ease-in-out infinite;
+  transform-origin:center;
+  transition:transform .14s ease-out;
+}
+.orb-core:after{pointer-events:none}
+.orb.thinking .orb-core:after{
+  inset:-5%;
+  background:linear-gradient(180deg,transparent 25%,#ffffff18 39%,#ffffffd9 49%,#ffffff22 59%,transparent 73%);
+  mix-blend-mode:screen;
+  animation:premiumWhiteSweep 1.25s ease-in-out infinite;
+}
+@keyframes premiumWhiteSweep{
+  from{transform:translateY(115%)}
+  to{transform:translateY(-115%)}
+}
+.message.thinking{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#ffffffed,#f1f4ffed,#ffffffed);
+}
+.message.thinking:after{
+  content:"";position:absolute;inset:-80% -30%;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent 40%,#ffffff 49%,#ffffff88 53%,transparent 62%);
+  animation:premiumWhiteSweep 1.35s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+ .orb-core:before,.orb.thinking .orb-core:after,.message.thinking:after{animation:none!important}
+}
+
 </style>
 </head>
 
@@ -871,7 +908,7 @@ async function sendMessage(){
  const oldHistory=history.slice(-12);
  history.push({role:"user",content:message});
  const loading=document.createElement("div");
- loading.className="message bot";
+ loading.className="message bot thinking";
  loading.textContent="Krishna AI is thinking...";
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;

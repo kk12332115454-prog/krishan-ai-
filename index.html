@@ -638,6 +638,17 @@ textarea{color:#454d76}textarea::placeholder{color:#a0a5bc}
 }
 @media(prefers-reduced-motion:reduce){.orb,.orb:after{animation:none!important}}
 
+
+/* AI ORB EYES: FOLLOW POINTER / TOUCH */
+.orb-core:before{
+ transform:translate(var(--eye-x,0px),var(--eye-y,0px)) !important;
+ transition:transform .14s ease-out;
+ will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+ .orb-core:before{transition:none}
+}
+
 </style>
 </head>
 
@@ -969,6 +980,32 @@ function waitForGoogle(){
  else setTimeout(waitForGoogle,300);
 }
 waitForGoogle();
+</script>
+<script>
+
+/* Make the AI orb eyes gently follow mouse or finger */
+(()=>{
+ const orb=document.querySelector(".orb-core");
+ if(!orb)return;
+ let frame=0;
+ function moveEyes(event){
+  const rect=orb.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=((event.clientX-(rect.left+rect.width/2))/(rect.width/2));
+  const y=((event.clientY-(rect.top+rect.height/2))/(rect.height/2));
+  const limit=window.matchMedia("(max-width:600px)").matches?4:6;
+  orb.style.setProperty("--eye-x",(Math.max(-1,Math.min(1,x))*limit).toFixed(1)+"px");
+  orb.style.setProperty("--eye-y",(Math.max(-1,Math.min(1,y))*limit).toFixed(1)+"px");
+ }
+ function resetEyes(){
+  orb.style.setProperty("--eye-x","0px");
+  orb.style.setProperty("--eye-y","0px");
+ }
+ window.addEventListener("pointermove",moveEyes,{passive:true});
+ window.addEventListener("pointerleave",resetEyes,{passive:true});
+ window.addEventListener("blur",resetEyes);
+})();
+
 </script>
 </body>
 </html>

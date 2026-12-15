@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,8 @@
 <title>Krishna AI</title>
 <meta name="google-site-verification" content="-cLIDLA3wcQIOjbPr4-S8ph0iu0TTPq6xawLXYjdu-o" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -23,18 +24,14 @@ body{
  height:100vh;
  overflow:hidden;
  color:white;
- background:
- radial-gradient(ellipse at 50% 42%,#211344 0%,#15102e 42%,#100d28 100%);
+ background:radial-gradient(ellipse at 50% 42%,#211344 0%,#15102e 42%,#100d28 100%);
  font-family:Arial,sans-serif;
 }
 
-/* TOP BAR */
 .topbar{
  height:70px;
  position:absolute;
- top:0;
- left:0;
- right:0;
+ top:0;left:0;right:0;
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -82,7 +79,6 @@ body{
  border-radius:50%;
 }
 
-/* CHAT AREA */
 .main{
  height:100vh;
  display:flex;
@@ -117,7 +113,6 @@ body{
  text-shadow:0 0 18px #c36bff;
 }
 
-/* GLOWING ORB */
 .orb{
  width:145px;
  height:145px;
@@ -135,19 +130,15 @@ body{
  width:118px;
  height:118px;
  border-radius:50%;
- background:
- repeating-conic-gradient(
- from 10deg,
- #fae9ff 0deg,
- #bd52ff 9deg,
- #5429b7 17deg,
- #edb8ff 25deg,
- #4d39db 33deg
+ background:repeating-conic-gradient(
+  from 10deg,
+  #fae9ff 0deg,
+  #bd52ff 9deg,
+  #5429b7 17deg,
+  #edb8ff 25deg,
+  #4d39db 33deg
  );
- box-shadow:
- 0 0 15px #ff8bff,
- 0 0 35px #b22cff,
- inset 0 0 18px #fff;
+ box-shadow:0 0 15px #ff8bff,0 0 35px #b22cff,inset 0 0 18px #fff;
  position:relative;
  overflow:hidden;
 }
@@ -181,14 +172,13 @@ body{
  50%{transform:translateY(-12px) rotate(5deg)}
 }
 
-/* MESSAGES */
+/* MESSAGE DESIGN */
 .message{
  max-width:780px;
  width:fit-content;
  padding:14px 18px;
  border-radius:17px;
  line-height:1.65;
- white-space:pre-wrap;
  overflow-wrap:anywhere;
  font-size:15px;
 }
@@ -197,15 +187,133 @@ body{
  align-self:flex-end;
  background:#57418e;
  border:1px solid #8062c5;
+ white-space:pre-wrap;
 }
 
 .bot{
  align-self:flex-start;
  background:#211c3b;
  border:1px solid #40345e;
+ white-space:normal;
+ line-height:1.75;
 }
 
-/* BOTTOM COMPOSER */
+.message.bot h1,
+.message.bot h2,
+.message.bot h3,
+.message.bot h4{
+ color:#e4c7ff;
+ line-height:1.35;
+ margin:18px 0 9px;
+}
+
+.message.bot h1{font-size:1.45em}
+.message.bot h2{font-size:1.28em}
+.message.bot h3{font-size:1.12em}
+
+.message.bot p{margin:9px 0}
+
+.message.bot ul,
+.message.bot ol{
+ padding-left:25px;
+ margin:9px 0;
+}
+
+.message.bot li{margin:5px 0}
+
+.message.bot blockquote{
+ margin:12px 0;
+ padding:8px 14px;
+ border-left:3px solid #bd78ff;
+ background:#17132e;
+ color:#d9cbea;
+ border-radius:5px;
+}
+
+.message.bot hr{
+ border:0;
+ border-top:1px solid #51436f;
+ margin:16px 0;
+}
+
+.message.bot a{
+ color:#d5a5ff;
+ text-decoration:underline;
+}
+
+.message.bot table{
+ width:100%;
+ border-collapse:collapse;
+ margin:12px 0;
+ display:block;
+ overflow-x:auto;
+ white-space:normal;
+}
+
+.message.bot th,
+.message.bot td{
+ border:1px solid #51436f;
+ padding:9px 11px;
+ text-align:left;
+ min-width:100px;
+}
+
+.message.bot th{
+ background:#34294f;
+ color:#f0ddff;
+}
+
+.message.bot tr:nth-child(even){
+ background:#292242;
+}
+
+.message.bot :not(pre)>code{
+ background:#100d28;
+ color:#f0c5ff;
+ padding:2px 6px;
+ border-radius:5px;
+ font-family:Consolas,monospace;
+}
+
+.message.bot pre{
+ position:relative;
+ margin:12px 0;
+ padding:42px 14px 14px;
+ overflow:auto;
+ border:1px solid #51436f;
+ border-radius:11px;
+ background:#100d20;
+}
+
+.message.bot pre code{
+ display:block;
+ color:#f2eaff;
+ font:13px/1.6 Consolas,monospace;
+ white-space:pre;
+}
+
+.copy-code{
+ position:absolute;
+ top:8px;
+ right:8px;
+ border:1px solid #665384;
+ border-radius:7px;
+ background:#302448;
+ color:#fff;
+ padding:5px 9px;
+ font-size:11px;
+ cursor:pointer;
+}
+
+.copy-code:hover{background:#58418a}
+
+.message.bot img{
+ max-width:100%;
+ height:auto;
+ border-radius:8px;
+}
+
+/* INPUT AREA */
 .input-area{
  width:min(100%,900px);
  margin:0 auto 25px;
@@ -290,9 +398,7 @@ textarea::placeholder{color:#aaa4c7}
  cursor:pointer;
 }
 
-.send:hover{
- background:#58448c;
-}
+.send:hover{background:#58448c}
 
 .hint{
  text-align:center;
@@ -301,12 +407,10 @@ textarea::placeholder{color:#aaa4c7}
  margin-top:10px;
 }
 
-/* RECENTS DRAWER */
+/* RECENTS */
 .drawer{
  position:fixed;
- top:0;
- bottom:0;
- left:0;
+ top:0;bottom:0;left:0;
  width:285px;
  padding:22px;
  background:#17132e;
@@ -379,7 +483,11 @@ textarea::placeholder{color:#aaa4c7}
  .orb{width:120px;height:120px}
  .orb-core{width:100px;height:100px}
  .welcome h1{font-size:20px}
- .input-area{padding:10px;border-radius:21px;margin-bottom:12px}
+ .input-area{
+  padding:10px;
+  border-radius:21px;
+  margin-bottom:12px;
+ }
  .role{padding:9px 10px;font-size:11px}
  .message{font-size:14px}
 }
@@ -418,20 +526,16 @@ textarea::placeholder{color:#aaa4c7}
 </aside>
 
 <main class="main">
-
  <div id="messages">
-
   <div class="welcome" id="welcome">
    <div class="orb">
     <div class="orb-core"></div>
    </div>
    <h1>How can I help you today?</h1>
   </div>
-
  </div>
 
  <div class="input-area">
-
   <div class="roles">
    <button class="role active" data-role="Default" onclick="selectRole(this)">☻ Default</button>
    <button class="role" data-role="Historian" onclick="selectRole(this)">▣ Historian</button>
@@ -449,7 +553,6 @@ textarea::placeholder{color:#aaa4c7}
   <div class="hint">
    Krishna AI can make mistakes. Check important information.
   </div>
-
  </div>
 </main>
 
@@ -515,19 +618,25 @@ function renderRecents(){
 function newChat(){
  currentChat=null;
  history=[];
+
  document.getElementById("messages").innerHTML=`
   <div class="welcome" id="welcome">
    <div class="orb"><div class="orb-core"></div></div>
    <h1>How can I help you today?</h1>
   </div>
  `;
+
  document.getElementById("prompt").focus();
- if(document.getElementById("drawer").classList.contains("open"))toggleDrawer();
+
+ if(document.getElementById("drawer").classList.contains("open")){
+  toggleDrawer();
+ }
 }
 
 function openChat(id){
  const chat=chats.find(c=>c.id===id);
  if(!chat)return;
+
  currentChat=id;
  history=chat.history||[];
  renderMessages();
@@ -536,19 +645,66 @@ function openChat(id){
 function renderMessages(){
  const box=document.getElementById("messages");
  box.innerHTML="";
+
  history.forEach(m=>{
   addMessage(m.content,m.role==="user"?"user":"bot");
  });
 }
 
+/* MARKDOWN MESSAGE RENDERER */
 function addMessage(text,cls){
  const box=document.getElementById("messages");
  const welcome=document.getElementById("welcome");
+
  if(welcome)welcome.remove();
 
  const div=document.createElement("div");
  div.className="message "+cls;
- div.textContent=text;
+
+ if(cls==="bot" && window.marked && window.DOMPurify){
+
+  const rawHtml=marked.parse(String(text),{
+   gfm:true,
+   breaks:true
+  });
+
+  div.innerHTML=DOMPurify.sanitize(rawHtml,{
+   USE_PROFILES:{html:true}
+  });
+
+  // CODE COPY BUTTON
+  div.querySelectorAll("pre").forEach(pre=>{
+   const code=pre.querySelector("code");
+   if(!code)return;
+
+   const copyBtn=document.createElement("button");
+   copyBtn.className="copy-code";
+   copyBtn.type="button";
+   copyBtn.textContent="Copy";
+
+   copyBtn.addEventListener("click",async()=>{
+    try{
+     await navigator.clipboard.writeText(code.innerText);
+     copyBtn.textContent="Copied!";
+     setTimeout(()=>copyBtn.textContent="Copy",1500);
+    }catch(error){
+     copyBtn.textContent="Select code";
+    }
+   });
+
+   pre.appendChild(copyBtn);
+  });
+
+  // SAFE EXTERNAL LINKS
+  div.querySelectorAll("a").forEach(link=>{
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+  });
+
+ }else{
+  div.textContent=String(text);
+ }
+
  box.appendChild(div);
  box.scrollTop=box.scrollHeight;
 }
@@ -556,6 +712,7 @@ function addMessage(text,cls){
 async function sendMessage(){
  const input=document.getElementById("prompt");
  const message=input.value.trim();
+
  if(!message)return;
 
  input.value="";
@@ -576,7 +733,7 @@ async function sendMessage(){
  if(selectedRole!=="Default"){
   requestMessage=
    "Please respond using this role or style: "+selectedRole+
-   ". Keep your normal safety and accuracy rules.\\n\\nUser message: "+message;
+   ". Keep your normal safety and accuracy rules.\n\nUser message: "+message;
  }
 
  try{
@@ -710,6 +867,7 @@ function waitForGoogle(){
   setTimeout(waitForGoogle,300);
  }
 }
+
 waitForGoogle();
 </script>
 

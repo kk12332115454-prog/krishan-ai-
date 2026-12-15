@@ -393,6 +393,59 @@ body:after{
  body:after,.orb:after,.input-area{animation:none!important}
 }
 
+
+/* ===== SOFT GLASS / AURORA UI INSPIRED BY THE REFERENCE ===== */
+:root{--bg:#f5f7fc;--purple:#7968ef;--muted:#6f7892}
+body{color:#202943;background:radial-gradient(ellipse at 15% 10%,#d9d8ff 0,transparent 35%),radial-gradient(ellipse at 85% 80%,#d5f0ff 0,transparent 38%),linear-gradient(135deg,#f8f9fd,#eef3ff 55%,#f8f7ff);animation:ambientShift 18s ease-in-out infinite alternate}
+body:before{opacity:.2;background-image:radial-gradient(2px 2px at 12% 22%,#8f8aff 45%,transparent 60%),radial-gradient(1px 1px at 28% 75%,#69c8ed 45%,transparent 60%),radial-gradient(2px 2px at 62% 18%,#9a8bff 45%,transparent 60%);z-index:0}
+body:after{opacity:.1;background-image:linear-gradient(#8d9bc51a 1px,transparent 1px),linear-gradient(90deg,#8d9bc51a 1px,transparent 1px)}
+.topbar{background:#ffffffc9;border-bottom:1px solid #dfe5f3;box-shadow:0 5px 25px #6878a00d;backdrop-filter:blur(22px)}
+.brand{background:linear-gradient(90deg,#5e62dc,#8a63e9,#38a8d5);background-size:220% auto;color:transparent;-webkit-background-clip:text;background-clip:text;text-shadow:none}
+.icon-btn{color:#47516b;background:#fff;border:1px solid #e1e6f1;box-shadow:0 4px 14px #5b6d9912}
+.icon-btn:hover{background:#f3f2ff;border-color:#b9b5ff;color:#5755ce}
+.login{background:linear-gradient(110deg,#7267ec,#529eea);color:#fff;border:0;box-shadow:0 5px 18px #746be744}
+.profile{color:#303b56}
+.drawer{background:#ffffffed;border-right:1px solid #e1e6f2;box-shadow:18px 0 55px #52648a20}
+.drawer-head{color:#555bc4}.drawer:after{background:linear-gradient(transparent,#9b8cff,#6dc9e9,transparent)}
+.side-link{color:#56617c}.side-link span{color:#7774d9}
+.side-link:hover,.side-link.active{background:linear-gradient(100deg,#f0edff,#eaf8ff);border-color:#dedcff;color:#444bb2;box-shadow:inset 3px 0 #8276ef}
+.recent{color:#626d87}.recent:hover,.recent.selected{background:#f0f2ff;color:#4249a8}
+.recent-title,.projects-title{color:#8b93a8}.no-projects{color:#9aa2b5}
+.sidebar-account{border-top:1px solid #e6eaf3}.account-info strong{color:#35405a}.account-info span{color:#8790a5}
+.overlay.show{background:#35405d55}
+#messages{scrollbar-color:#c4c8f2 transparent}
+.welcome{width:min(100%,600px);transform:translateY(-5px);gap:13px}
+.welcome h1{font-size:clamp(25px,3vw,34px);color:#27314c;background:none;-webkit-text-fill-color:initial;letter-spacing:-.6px;text-shadow:none;animation:none}
+.welcome-subtitle{margin:0;color:#7b849b;font-size:14px;line-height:1.5}
+.orb{width:156px;height:156px;margin-bottom:8px;filter:drop-shadow(0 12px 25px #7f77d944)}
+.orb-core{width:132px;height:132px;background:radial-gradient(circle at 32% 28%,#fff 0 4%,#c9c5ff 17%,#8178f5 42%,#b28cf4 66%,#8edcf2 100%);box-shadow:inset -12px -15px 28px #4e4dc955,inset 10px 10px 24px #ffffffd9,0 0 35px #a7a0ff66;animation:float 5s ease-in-out infinite}
+.orb-core:before{inset:9px 27px;border:3px solid #ffffffa8;box-shadow:0 0 14px #fff;opacity:.75}
+.orb-core:after{background:radial-gradient(ellipse at 35% 20%,#ffffff9c,transparent 45%);mix-blend-mode:screen}
+.orb:before,.orb:after{border-color:#ffffffa8;box-shadow:0 0 20px #9e9cff55,inset 0 0 18px #ffffff55}.orb:after{border-color:#8acfffa8}
+.quick-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,480px);margin-top:12px}
+.quick-card{min-height:105px;text-align:left;padding:15px;border-radius:17px;background:#ffffffb8;border:1px solid #e2e6f4;color:#36415f;box-shadow:0 8px 25px #65749a12;backdrop-filter:blur(16px);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.22s}
+.quick-card:hover{transform:translateY(-4px);border-color:#b9b5ff;box-shadow:0 12px 28px #7d7ae22a}
+.quick-card span{font-size:20px;color:#7770e8}.quick-card strong{font-size:13px}.quick-card small{font-size:11px;color:#8992a8}
+.message{color:#303b56;box-shadow:0 8px 25px #62749b12}
+.user{background:linear-gradient(135deg,#e8e6ff,#e0f2ff);border:1px solid #d4d9fb;color:#303b69}
+.bot{background:#ffffffdc;border:1px solid #e2e7f2;color:#35405a;box-shadow:0 8px 25px #62749b12}
+.bot:before{background:linear-gradient(transparent,#8d7df0,#62c9e9,transparent)}
+.message.bot h1,.message.bot h2,.message.bot h3,.message.bot h4{color:#5e5cc4}
+.message.bot blockquote{background:#f3f1ff;color:#58617d;border-left-color:#8b7cf0}
+.message.bot th{background:#eeedff;color:#454a9b}.message.bot th,.message.bot td{border-color:#dfe3f0}
+.message.bot pre{background:#f5f6fc;border-color:#dfe3f0}.message.bot pre code{color:#29334d}
+.message.bot :not(pre)>code{background:#f0edff;color:#6256c7}
+.copy-code{background:#fff;color:#5555bb;border-color:#d6d8ed}
+.input-area{background:#ffffffc9;border:1px solid #dfe4f2;border-radius:25px;box-shadow:0 12px 35px #66749a1c;animation:none;backdrop-filter:blur(24px)}
+.input-area:before{background:linear-gradient(90deg,transparent,#a9a0ff,#7fd8ed,#a9a0ff,transparent)}.input-area:after{display:none}
+.input-area:focus-within{border-color:#a8a1f4;box-shadow:0 12px 35px #8278ed25}
+.composer{background:#f8f9fd;border:1px solid #e5e8f2}.composer:focus-within{border-color:#9b98ed;box-shadow:0 0 18px #9b98ed22}
+textarea{color:#29334d}textarea::placeholder{color:#9aa2b4}.attach{color:#7e83a0}
+.send{background:linear-gradient(135deg,#7169e9,#399fdf);box-shadow:0 5px 15px #6d78df55}
+.role{color:#8790a6}.role.active{background:#eeedff;color:#5b58c2;border:1px solid #d9d6ff;box-shadow:none}
+.role:hover{border-color:#d8d7f6;background:#f2f1ff;color:#5b58c2}.hint{color:#9aa2b4}
+@media(max-width:600px){.quick-cards{gap:8px}.quick-card{padding:12px;min-height:98px}.welcome{gap:11px}.orb{width:128px;height:128px}.orb-core{width:108px;height:108px}.welcome-subtitle{font-size:12px}}
+
 </style>
 </head>
 
@@ -449,7 +502,12 @@ body:after{
  <div id="messages">
   <div class="welcome" id="welcome">
    <div class="orb"><div class="orb-core"></div></div>
-   <h1>How can I help you today?</h1>
+   <h1>Hello! I'm Krishna AI.</h1>
+   <p class="welcome-subtitle">Your creative AI assistant. What shall we explore today?</p>
+   <div class="quick-cards">
+    <button class="quick-card" onclick="useSuggestion('Help me learn something new today')"><span>✦</span><strong>Learn something</strong><small>Explore a new topic</small></button>
+    <button class="quick-card" onclick="useSuggestion('Help me build a beautiful website')"><span>⌘</span><strong>Create with AI</strong><small>Code, ideas and projects</small></button>
+   </div>
   </div>
  </div>
 
@@ -478,6 +536,12 @@ let googleReady=false;
 let selectedRole="Default";
 let showAllRecents=false;
 
+function useSuggestion(value){
+ const input=document.getElementById("prompt");
+ input.value=value;
+ input.focus();
+ input.dispatchEvent(new Event("input"));
+}
 function toggleDrawer(){
  document.getElementById("drawer").classList.toggle("open");
  document.getElementById("overlay").classList.toggle("show");
@@ -536,9 +600,14 @@ function newChat(){
  currentChat=null;history=[];
  document.getElementById("messages").innerHTML=`
  <div class="welcome" id="welcome">
-  <div class="orb"><div class="orb-core"></div></div>
-  <h1>How can I help you today?</h1>
- </div>`;
+   <div class="orb"><div class="orb-core"></div></div>
+   <h1>Hello! I'm Krishna AI.</h1>
+   <p class="welcome-subtitle">Your creative AI assistant. What shall we explore today?</p>
+   <div class="quick-cards">
+    <button class="quick-card" onclick="useSuggestion('Help me learn something new today')"><span>✦</span><strong>Learn something</strong><small>Explore a new topic</small></button>
+    <button class="quick-card" onclick="useSuggestion('Help me build a beautiful website')"><span>⌘</span><strong>Create with AI</strong><small>Code, ideas and projects</small></button>
+   </div>
+  </div>`;
  document.getElementById("prompt").focus();
  renderRecents();
 }

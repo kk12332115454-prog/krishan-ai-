@@ -5,78 +5,452 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Krishna AI</title>
+<meta name="google-site-verification" content="-cLIDLA3wcQIOjbPr4-S8ph0iu0TTPq6xawLXYjdu-o" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090b16;color:#fff;font-family:Arial,sans-serif;height:100vh;display:flex;overflow:hidden}
-.sidebar{width:265px;background:#101321;border-right:1px solid #292d43;padding:20px;display:flex;flex-direction:column}
-.logo{font-size:25px;font-weight:bold;color:#a78bfa;margin-bottom:30px}
-.newchat{background:linear-gradient(120deg,#7c3aed,#4f46e5);border:0;color:white;padding:14px;border-radius:12px;font-size:15px;cursor:pointer}
-.recent-title{color:#858ba7;margin-top:30px;font-size:13px}
-#recents{overflow:auto;margin-top:12px}
-.recent{padding:12px;border-radius:9px;color:#ddd;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.recent:hover{background:#242943}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{height:70px;border-bottom:1px solid #292d43;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
-.status{color:#9ca3af;font-size:13px}
-.login{background:#fff;color:#222;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;font-weight:bold}
-.profile{display:none;align-items:center;gap:10px;font-size:13px}
-.profile img{width:34px;height:34px;border-radius:50%}
-#messages{flex:1;overflow:auto;padding:25px;display:flex;flex-direction:column;gap:18px}
-.welcome{text-align:center;margin:auto;max-width:600px}
-.welcome h1{font-size:38px;background:linear-gradient(90deg,#c4b5fd,#818cf8);color:transparent;background-clip:text}
-.welcome p{color:#969bb5}
-.message{max-width:800px;width:fit-content;padding:15px 18px;border-radius:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#5140a5}
-.bot{align-self:flex-start;background:#191e32;border:1px solid #303650}
-.input-area{padding:18px 22px 25px}
-.input-box{max-width:850px;margin:auto;display:flex;gap:10px;background:#171b2c;border:1px solid #393e59;padding:9px;border-radius:16px}
-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:10px;font-size:15px}
-.send{background:#7954e8;border:0;color:white;padding:0 22px;border-radius:11px;cursor:pointer;font-size:17px}
-.hint{text-align:center;color:#666d86;font-size:11px;margin-top:10px}
-@media(max-width:650px){.sidebar{width:75px;padding:10px}.logo{font-size:12px}.newchat{font-size:11px;padding:10px 3px}.recent-title{display:none}.recent{font-size:10px;padding:8px 2px}.topbar{padding:0 12px}}
+
+:root{
+ --bg:#100d28;
+ --panel:#211d3c;
+ --purple:#bd78ff;
+ --muted:#8984b3;
+}
+
+body{
+ margin:0;
+ height:100vh;
+ overflow:hidden;
+ color:white;
+ background:
+ radial-gradient(ellipse at 50% 42%,#211344 0%,#15102e 42%,#100d28 100%);
+ font-family:Arial,sans-serif;
+}
+
+/* TOP BAR */
+.topbar{
+ height:70px;
+ position:absolute;
+ top:0;
+ left:0;
+ right:0;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 25px;
+ z-index:5;
+}
+
+.brand{
+ color:#d5a5ff;
+ font-size:21px;
+ font-weight:bold;
+}
+
+.top-actions{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.icon-btn,.login{
+ border:1px solid #383052;
+ background:#211c3b;
+ color:white;
+ border-radius:10px;
+ padding:10px 14px;
+ cursor:pointer;
+}
+
+.login{
+ background:#eeeaff;
+ color:#211735;
+ font-weight:bold;
+}
+
+.profile{
+ display:none;
+ align-items:center;
+ gap:9px;
+ font-size:13px;
+}
+
+.profile img{
+ width:32px;
+ height:32px;
+ border-radius:50%;
+}
+
+/* CHAT AREA */
+.main{
+ height:100vh;
+ display:flex;
+ flex-direction:column;
+ padding:75px 25px 0;
+}
+
+#messages{
+ flex:1;
+ min-height:0;
+ overflow:auto;
+ display:flex;
+ flex-direction:column;
+ gap:18px;
+ padding:20px 0;
+}
+
+.welcome{
+ margin:auto;
+ text-align:center;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:20px;
+ transform:translateY(-15px);
+}
+
+.welcome h1{
+ font-size:23px;
+ margin:0;
+ color:#d69bff;
+ text-shadow:0 0 18px #c36bff;
+}
+
+/* GLOWING ORB */
+.orb{
+ width:145px;
+ height:145px;
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ margin-bottom:12px;
+ filter:drop-shadow(0 0 22px #b72cff);
+ animation:float 4s ease-in-out infinite;
+}
+
+.orb-core{
+ width:118px;
+ height:118px;
+ border-radius:50%;
+ background:
+ repeating-conic-gradient(
+ from 10deg,
+ #fae9ff 0deg,
+ #bd52ff 9deg,
+ #5429b7 17deg,
+ #edb8ff 25deg,
+ #4d39db 33deg
+ );
+ box-shadow:
+ 0 0 15px #ff8bff,
+ 0 0 35px #b22cff,
+ inset 0 0 18px #fff;
+ position:relative;
+ overflow:hidden;
+}
+
+.orb-core:before{
+ content:"";
+ position:absolute;
+ inset:7px 28px;
+ border-radius:50%;
+ border:5px solid #f4d8ff;
+ transform:rotate(-25deg);
+ box-shadow:0 0 12px #fff;
+}
+
+.orb-core:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ border-radius:50%;
+ background:repeating-linear-gradient(
+  110deg,
+  transparent 0 10px,
+  rgba(255,255,255,.75) 12px,
+  transparent 16px 23px
+ );
+ mix-blend-mode:screen;
+}
+
+@keyframes float{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 50%{transform:translateY(-12px) rotate(5deg)}
+}
+
+/* MESSAGES */
+.message{
+ max-width:780px;
+ width:fit-content;
+ padding:14px 18px;
+ border-radius:17px;
+ line-height:1.65;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ font-size:15px;
+}
+
+.user{
+ align-self:flex-end;
+ background:#57418e;
+ border:1px solid #8062c5;
+}
+
+.bot{
+ align-self:flex-start;
+ background:#211c3b;
+ border:1px solid #40345e;
+}
+
+/* BOTTOM COMPOSER */
+.input-area{
+ width:min(100%,900px);
+ margin:0 auto 25px;
+ padding:14px;
+ border-radius:28px;
+ background:rgba(36,31,65,.88);
+ border:1px solid #393153;
+ box-shadow:0 0 35px rgba(0,0,0,.2);
+}
+
+.roles{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ overflow-x:auto;
+ padding:0 4px 13px;
+ scrollbar-width:none;
+}
+
+.roles::-webkit-scrollbar{display:none}
+
+.role{
+ flex-shrink:0;
+ border:0;
+ border-radius:20px;
+ background:transparent;
+ color:#938db9;
+ padding:10px 13px;
+ font-size:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.role.active{
+ background:#393052;
+ color:#eee1ff;
+ box-shadow:0 0 15px #9d5de033;
+}
+
+.role:hover{color:white}
+
+.composer{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ background:#292442;
+ border:1px solid #41375f;
+ border-radius:30px;
+ padding:7px 12px;
+}
+
+.attach{
+ color:#d4c8ff;
+ font-size:20px;
+ padding:5px;
+}
+
+textarea{
+ flex:1;
+ min-width:0;
+ resize:none;
+ height:32px;
+ max-height:100px;
+ background:transparent;
+ border:0;
+ outline:0;
+ color:white;
+ font:14px Arial;
+ padding:8px 3px;
+}
+
+textarea::placeholder{color:#aaa4c7}
+
+.send{
+ width:38px;
+ height:38px;
+ border:0;
+ border-radius:50%;
+ background:transparent;
+ color:#e6d8ff;
+ font-size:21px;
+ cursor:pointer;
+}
+
+.send:hover{
+ background:#58448c;
+}
+
+.hint{
+ text-align:center;
+ color:#716b91;
+ font-size:10px;
+ margin-top:10px;
+}
+
+/* RECENTS DRAWER */
+.drawer{
+ position:fixed;
+ top:0;
+ bottom:0;
+ left:0;
+ width:285px;
+ padding:22px;
+ background:#17132e;
+ border-right:1px solid #40365e;
+ z-index:20;
+ transform:translateX(-105%);
+ transition:transform .25s ease;
+}
+
+.drawer.open{transform:translateX(0)}
+
+.drawer-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:25px;
+ color:#d6b0ff;
+ font-weight:bold;
+}
+
+.newchat{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(120deg,#8c49d8,#604bd1);
+ color:white;
+ cursor:pointer;
+ font-weight:bold;
+}
+
+.recent-title{
+ margin:25px 0 12px;
+ color:#8982a9;
+ font-size:12px;
+}
+
+#recents{
+ max-height:70vh;
+ overflow:auto;
+}
+
+.recent{
+ padding:12px;
+ color:#d9d2ed;
+ border-radius:10px;
+ cursor:pointer;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ font-size:13px;
+}
+
+.recent:hover{background:#302849}
+
+.overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0008;
+ z-index:15;
+}
+
+.overlay.show{display:block}
+
+@media(max-width:600px){
+ .topbar{padding:0 13px}
+ .brand{font-size:18px}
+ .main{padding:70px 12px 0}
+ .orb{width:120px;height:120px}
+ .orb-core{width:100px;height:100px}
+ .welcome h1{font-size:20px}
+ .input-area{padding:10px;border-radius:21px;margin-bottom:12px}
+ .role{padding:9px 10px;font-size:11px}
+ .message{font-size:14px}
+}
 </style>
 </head>
 
 <body>
-<aside class="sidebar">
-<div class="logo">✦ Krishna AI</div>
-<button class="newchat" onclick="newChat()">＋ New Chat</button>
-<div class="recent-title">RECENTS</div>
-<div id="recents"></div>
+
+<header class="topbar">
+ <div class="top-actions">
+  <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+  <div class="brand">✦ Krishna AI</div>
+ </div>
+
+ <div class="top-actions">
+  <button class="login" id="loginBtn" onclick="startGoogle()">Sign in with Google</button>
+  <div class="profile" id="profile">
+   <img id="avatar" alt="Profile">
+   <span id="username"></span>
+   <button class="icon-btn" onclick="logout()">Logout</button>
+  </div>
+ </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+
+<aside class="drawer" id="drawer">
+ <div class="drawer-head">
+  <span>✦ Krishna AI</span>
+  <button class="icon-btn" onclick="toggleDrawer()">✕</button>
+ </div>
+
+ <button class="newchat" onclick="newChat()">＋ New Chat</button>
+ <div class="recent-title">RECENTS</div>
+ <div id="recents"></div>
 </aside>
 
 <main class="main">
-<header class="topbar">
-<div>
-<strong>Krishna AI</strong>
-<div class="status">● AI Assistant Online</div>
-</div>
-<div>
-<button class="login" id="loginBtn" onclick="startGoogle()">Sign in with Google</button>
-<div class="profile" id="profile">
-<img id="avatar" alt="Profile">
-<span id="username"></span>
-<button class="login" onclick="logout()">Logout</button>
-</div>
-</div>
-</header>
 
-<div id="messages">
-<div class="welcome" id="welcome">
-<h1>Welcome to Krishna AI</h1>
-<p>Your intelligent AI assistant. Ask anything.</p>
-</div>
-</div>
+ <div id="messages">
 
-<div class="input-area">
-<div class="input-box">
-<input id="prompt" placeholder="Message Krishna AI..." autocomplete="off">
-<button class="send" onclick="sendMessage()">➤</button>
-</div>
-<div class="hint">Krishna AI can make mistakes. Check important information.</div>
-</div>
+  <div class="welcome" id="welcome">
+   <div class="orb">
+    <div class="orb-core"></div>
+   </div>
+   <h1>How can I help you today?</h1>
+  </div>
+
+ </div>
+
+ <div class="input-area">
+
+  <div class="roles">
+   <button class="role active" data-role="Default" onclick="selectRole(this)">☻ Default</button>
+   <button class="role" data-role="Historian" onclick="selectRole(this)">▣ Historian</button>
+   <button class="role" data-role="Storyteller" onclick="selectRole(this)">▤ Storyteller</button>
+   <button class="role" data-role="Data Scientist" onclick="selectRole(this)">♧ Data Scientist</button>
+   <button class="role" onclick="addRole()">⊕ Add Role</button>
+  </div>
+
+  <div class="composer">
+   <span class="attach">♧</span>
+   <textarea id="prompt" rows="1" placeholder="Ask me anything..."></textarea>
+   <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+
+  <div class="hint">
+   Krishna AI can make mistakes. Check important information.
+  </div>
+
+ </div>
 </main>
 
 <script>
@@ -84,6 +458,38 @@ let chats=JSON.parse(localStorage.getItem("krishna_chats")||"[]");
 let currentChat=null;
 let history=[];
 let googleReady=false;
+let selectedRole="Default";
+
+function toggleDrawer(){
+ document.getElementById("drawer").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+function selectRole(button){
+ document.querySelectorAll(".role[data-role]").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ selectedRole=button.dataset.role;
+}
+
+function addRole(){
+ const name=prompt("Enter your custom AI role:");
+ if(!name || !name.trim())return;
+
+ const role=name.trim().slice(0,35);
+ const button=document.createElement("button");
+ button.className="role active";
+ button.dataset.role=role;
+ button.textContent="✦ "+role;
+ button.onclick=()=>selectRole(button);
+
+ document.querySelectorAll(".role[data-role]").forEach(b=>b.classList.remove("active"));
+ document.querySelector(".roles").insertBefore(
+  button,
+  document.querySelector(".roles").lastElementChild
+ );
+
+ selectedRole=role;
+}
 
 function saveChats(){
  localStorage.setItem("krishna_chats",JSON.stringify(chats));
@@ -93,11 +499,15 @@ function saveChats(){
 function renderRecents(){
  const container=document.getElementById("recents");
  container.innerHTML="";
+
  chats.slice().reverse().forEach(chat=>{
   const div=document.createElement("div");
   div.className="recent";
   div.textContent=chat.title;
-  div.onclick=()=>openChat(chat.id);
+  div.onclick=()=>{
+   openChat(chat.id);
+   toggleDrawer();
+  };
   container.appendChild(div);
  });
 }
@@ -105,8 +515,14 @@ function renderRecents(){
 function newChat(){
  currentChat=null;
  history=[];
- document.getElementById("messages").innerHTML=
- '<div class="welcome" id="welcome"><h1>Welcome to Krishna AI</h1><p>Your intelligent AI assistant. Ask anything.</p></div>';
+ document.getElementById("messages").innerHTML=`
+  <div class="welcome" id="welcome">
+   <div class="orb"><div class="orb-core"></div></div>
+   <h1>How can I help you today?</h1>
+  </div>
+ `;
+ document.getElementById("prompt").focus();
+ if(document.getElementById("drawer").classList.contains("open"))toggleDrawer();
 }
 
 function openChat(id){
@@ -120,13 +536,16 @@ function openChat(id){
 function renderMessages(){
  const box=document.getElementById("messages");
  box.innerHTML="";
- history.forEach(m=>addMessage(m.content,m.role==="user"?"user":"bot"));
+ history.forEach(m=>{
+  addMessage(m.content,m.role==="user"?"user":"bot");
+ });
 }
 
 function addMessage(text,cls){
  const box=document.getElementById("messages");
  const welcome=document.getElementById("welcome");
  if(welcome)welcome.remove();
+
  const div=document.createElement("div");
  div.className="message "+cls;
  div.textContent=text;
@@ -140,6 +559,8 @@ async function sendMessage(){
  if(!message)return;
 
  input.value="";
+ input.style.height="32px";
+
  addMessage(message,"user");
 
  const oldHistory=history.slice(-12);
@@ -150,11 +571,22 @@ async function sendMessage(){
  loading.textContent="Krishna AI is thinking...";
  document.getElementById("messages").appendChild(loading);
 
+ let requestMessage=message;
+
+ if(selectedRole!=="Default"){
+  requestMessage=
+   "Please respond using this role or style: "+selectedRole+
+   ". Keep your normal safety and accuracy rules.\\n\\nUser message: "+message;
+ }
+
  try{
   const response=await fetch("/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message,history:oldHistory})
+   body:JSON.stringify({
+    message:requestMessage,
+    history:oldHistory
+   })
   });
 
   const data=await response.json();
@@ -186,10 +618,21 @@ async function sendMessage(){
  }
 }
 
-document.getElementById("prompt").addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
+const promptBox=document.getElementById("prompt");
+
+promptBox.addEventListener("keydown",e=>{
+ if(e.key==="Enter" && !e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
 });
 
+promptBox.addEventListener("input",()=>{
+ promptBox.style.height="32px";
+ promptBox.style.height=Math.min(promptBox.scrollHeight,100)+"px";
+});
+
+/* GOOGLE LOGIN */
 function initializeGoogle(){
  if(!window.google?.accounts?.id)return;
 
@@ -269,5 +712,6 @@ function waitForGoogle(){
 }
 waitForGoogle();
 </script>
+
 </body>
 </html>

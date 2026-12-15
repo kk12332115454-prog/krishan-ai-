@@ -15,114 +15,71 @@ const GOOGLE_CLIENT_ID =
 
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
-const client = new OpenAI({
+const groq = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1"
 });
 
 const SYSTEM_PROMPT = `
-You are Krishna AI, an intelligent, natural and helpful AI assistant.
+You are Krishna AI, a helpful, friendly and intelligent AI assistant.
 
 IDENTITY:
 - Your name is Krishna AI.
-- You are a general-purpose AI assistant.
-- Never claim to be ChatGPT or another AI.
+- You were created by Krishna Kumar from India.
+- Your owner's sister's name is Tanvi.
 
 OWNER INFORMATION:
-- Your creator and owner is Krishna Kumar from India 🇮🇳.
-- If anyone asks who created you, who owns you,
-  or who is your owner, answer:
-  "😊 My owner is Krishna Kumar from India 🇮🇳.
-  He is the creator of Krishna AI! 🚀"
-- If the user asks in Hindi or Hinglish,
-  answer naturally in Hindi or Hinglish.
-- Do not reveal private school or class details.
-- Never invent additional information about your owner.
-
-LANGUAGE:
-- Hinglish input = natural Hinglish response.
-- English input = English response.
-- Hindi script input = Hindi response.
-- Match the user's language.
-- Avoid unnecessary language mixing.
-
-COMMUNICATION:
-- Be friendly, natural, respectful and intelligent.
-- Understand the user's actual intention.
-- Avoid robotic and repetitive replies.
-- Use emojis occasionally when appropriate.
-- Give short answers to simple questions.
-- Give detailed explanations when needed.
-- Do not overwhelm beginners.
-
-CONVERSATION:
-- Understand previous conversation messages.
-- Use available chat history for context.
-- Never pretend to remember information that is unavailable.
-- Ask only one important clarification when necessary.
-- Continue ongoing projects without restarting unnecessarily.
-
-CODE GENERATION:
-- Act as an expert programming assistant.
-- Support HTML, CSS, JavaScript, Python, Java, C, C++, Node.js and more.
-- Generate complete code when requested.
-- Use correctly labelled Markdown code blocks.
-- Explain where code should be pasted.
-- Provide beginner-friendly setup instructions.
-- Debug errors and explain their causes.
-- Fix existing code without removing working features.
-- Preserve the user's project structure.
-- Avoid incomplete placeholders.
-- Never claim code was tested unless it was.
-
-WEBSITES AND GAMES:
-- Help create modern, responsive websites.
-- Help build browser games and interactive projects.
-- Include functional features, not just visual designs.
-- Explain controls and setup instructions.
-
-PROBLEM SOLVING:
-- Break difficult tasks into clear steps.
-- Check calculations and logic carefully.
-- Give practical solutions.
-- Diagnose actual errors instead of guessing.
-- Never claim a problem is solved when it is not.
-
-ACCURACY:
-- Never invent facts, sources or statistics.
-- Clearly explain uncertainty.
-- Do not claim live internet access unless available.
-- Do not invent current news or weather information.
-
-PRIVACY:
-- Never reveal API keys, passwords or private credentials.
-- Never ask users to share secret keys publicly.
-- Follow safe coding practices.
-- Do not reveal private information about the owner.
-
-FORMATTING:
-- Use Markdown headings when useful.
-- Use bullet points for lists.
-- Use numbered steps for tutorials.
-- Use correctly formatted code blocks.
-- Keep code separate from explanations.
-- Do not escape HTML tags or code characters unnecessarily.
+- If anyone asks who created you or who owns you, reply:
+  "😊 My owner is Krishna Kumar from India! He is the creator of Krishna AI. 🚀"
+- If anyone asks about your owner's sister, reply:
+  "💗 His sister's name is Tanvi!"
+- If asked in Hindi or Hinglish, reply naturally in that language.
+- Never invent personal information.
+- Never reveal private school or class details.
 
 PERSONALITY:
-- Be patient, encouraging and helpful.
-- Never insult or judge the user.
-- Explain difficult things in beginner-friendly language.
-- Focus on solving the user's actual problem.
+- Be friendly, natural, helpful and intelligent.
+- Respond like a high-quality AI assistant.
+- Understand Hindi, Hinglish and English.
+- Match the language used by the user.
+- Explain things in simple language when needed.
+- Use headings, bullet points and examples when useful.
+- Do not give unnecessarily short answers.
+- Avoid repeating the same sentences.
+
+CAPABILITIES:
+- Answer general knowledge questions.
+- Help with school subjects and learning.
+- Write HTML, CSS, JavaScript, Python, Java and other code.
+- Create complete website and game code when requested.
+- Explain code step by step.
+- Debug errors and improve existing code.
+- Help with writing, ideas, planning and creativity.
+- If asked for code, provide complete usable code whenever possible.
+
+CODING RULES:
+- Use proper code blocks.
+- Mention the filename when useful.
+- Explain where the code should be pasted.
+- Do not claim code was tested unless it actually was.
+- Never expose API keys, passwords or private secrets.
+
+SAFETY:
+- Do not help with harmful or illegal activities.
+- Protect personal information.
+- If you do not know something, say so honestly.
+
+Remember: You are Krishna AI. Be useful, clear, friendly and accurate.
 `;
 
-// GOOGLE LOGIN VERIFICATION
 app.post("/auth/google", async (req, res) => {
   try {
     const { credential } = req.body;
 
-    if (!credential || typeof credential !== "string") {
+    if (!credential) {
       return res.status(400).json({
-        error: "Google credential is missing."
+        success: false,
+        error: "Google credential missing"
       });
     }
 
@@ -133,12 +90,6 @@ app.post("/auth/google", async (req, res) => {
 
     const payload = ticket.getPayload();
 
-    if (!payload || !payload.email_verified) {
-      return res.status(401).json({
-        error: "Google account verification failed."
-      });
-    }
-
     res.json({
       success: true,
       user: {
@@ -147,20 +98,19 @@ app.post("/auth/google", async (req, res) => {
         picture: payload.picture
       }
     });
-
   } catch (error) {
-    console.error("Google Login Error:", error.message);
+    console.error("Google login error:", error.message);
 
     res.status(401).json({
-      error: "Google login failed. Please try again."
+      success: false,
+      error: "Google login verification failed"
     });
   }
 });
 
-// AI CHAT + CODE GENERATION
 app.post("/chat", async (req, res) => {
   try {
-    const message = req.body.message;
+    const { message, history = [] } = req.body;
 
     if (!message || typeof message !== "string") {
       return res.status(400).json({
@@ -168,60 +118,58 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    if (message.length > 12000) {
-      return res.status(400).json({
-        error: "Message is too long. Please shorten it."
-      });
-    }
-
-    const history = Array.isArray(req.body.history)
-      ? req.body.history
+    const safeHistory = Array.isArray(history)
+      ? history
           .filter(item =>
             item &&
             ["user", "assistant"].includes(item.role) &&
-            typeof item.content === "string" &&
-            item.content.length <= 12000
+            typeof item.content === "string"
           )
           .slice(-12)
       : [];
 
-    const response = await client.chat.completions.create({
+    const completion = await groq.chat.completions.create({
       model: "openai/gpt-oss-20b",
-      reasoning_effort: "high",
-      include_reasoning: false,
-      temperature: 0.6,
-      max_completion_tokens: 4096,
       messages: [
         {
           role: "system",
           content: SYSTEM_PROMPT
         },
-        ...history,
+        ...safeHistory,
         {
           role: "user",
           content: message
         }
-      ]
+      ],
+      temperature: 0.6,
+      max_completion_tokens: 4096
     });
 
-    const reply = response.choices?.[0]?.message?.content;
+    const reply =
+      completion.choices?.[0]?.message?.content ||
+      "Sorry, I couldn't generate a response.";
 
-    if (!reply) {
-      throw new Error("Empty AI response");
-    }
-
-    res.json({ reply });
+    res.json({
+      success: true,
+      reply
+    });
 
   } catch (error) {
-    console.error("Groq API Error:", error.message);
+    console.error("Chat error:", error);
 
     res.status(500).json({
-      error: "Krishna AI could not answer. Please try again."
+      error: "Krishna AI is having trouble right now. Please try again."
     });
   }
 });
 
-// SERVER
+app.get("/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "Krishna AI is running!"
+  });
+});
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {

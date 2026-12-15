@@ -160,7 +160,7 @@ Your goal is to provide accurate, useful, clear and professional assistance.
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-async function callGemini(contents) {
+async function callGemini(contents, useDeepThinking = false) {
   const maxAttempts = 3;
   const retryableStatuses = [429, 500, 502, 503, 504];
 
@@ -183,7 +183,10 @@ async function callGemini(contents) {
             contents,
             generationConfig: {
               temperature: 0.6,
-              maxOutputTokens: 4096
+              maxOutputTokens: useDeepThinking ? 8192 : 2048,
+              ...(useDeepThinking ? {
+                thinkingConfig: { thinkingLevel: "high" }
+              } : {})
             }
           }),
           signal: AbortSignal.timeout(30000)
@@ -287,7 +290,7 @@ app.post("/auth/google", async (req, res) => {
 
 app.post("/chat", async (req, res) => {
   try {
-    const { message, history = [] } = req.body;
+    const { message, history = [], thinkMode = false } = req.body;
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
@@ -365,9 +368,23 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    // Call Gemini with automatic retry
+    // Fast by default; use deeper reasoning for complex prompts or Think mode.
+    const currentLower = currentMessage.toLowerCase();
+    const complexitySignals = [
+      "explain in detail", "step by step", "step-by-step", "analyze", "analysis",
+      "compare", "difference between", "pros and cons", "debug", "debugging",
+      "optimize", "architecture", "make a complete", "build a full", "write full",
+      "plan", "strategy", "solve", "prove", "why does", "how does", "research",
+      "विस्तार से", "समझाओ", "क्यों", "कैसे", "तुलना", "विश्लेषण",
+      "स्टेप बाय स्टेप", "पूरा कोड", "कोड ठीक", "समस्या हल"
+    ];
+    const isComplex = currentMessage.length > 350 ||
+      complexitySignals.some(signal => currentLower.includes(signal));
+    const useDeepThinking = Boolean(thinkMode) || isComplex;
+    console.log("Response mode:", thinkMode ? "Think button" : (isComplex ? "Auto deep" : "Fast"));
 
-    const result = await callGemini(contents);
+    // Call Gemini with automatic retry
+    const result = await callGemini(contents, useDeepThinking);
 
     const reply = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
@@ -418,7 +435,7 @@ app.get("/health", (req, res) => {
   res.json({
     success: true,
     name: "Krishna AI Pro",
-    version: "3.1",
+    version: "3.2",
     model: GEMINI_MODEL,
     provider: "Google Gemini",
     retrySystem: "Enabled",

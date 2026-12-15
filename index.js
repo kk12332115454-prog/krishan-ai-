@@ -2,7 +2,6 @@
 require("dotenv").config();
 
 const express = require("express");
-const OpenAI = require("openai");
 const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
@@ -15,10 +14,12 @@ const GOOGLE_CLIENT_ID =
 
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
-const groq = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-  baseURL: "https://api.groq.com/openai/v1"
-});
+// ========================================
+// GEMINI API CONFIGURATION
+// ========================================
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = "gemini-3.8-flash";
 
 // ========================================
 // KRISHNA AI PRO SYSTEM PROMPT
@@ -188,7 +189,7 @@ app.post("/auth/google", async (req, res) => {
 });
 
 // ========================================
-// MAIN AI CHAT API
+// MAIN GEMINI CHAT API
 // ========================================
 
 app.post("/chat", async (req, res) => {
@@ -209,7 +210,16 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    // Safely validate conversation history
+    if (!GEMINI_API_KEY) {
+      console.error("GEMINI_API_KEY is missing.");
+
+      return res.status(503).json({
+        success: false,
+        error: "Gemini API key is not configured."
+      });
+    }
+
+    // Safely validate and limit conversation history
     const safeHistory = Array.isArray(history)
       ? history
           .filter(item =>
@@ -217,49 +227,104 @@ app.post("/chat", async (req, res) => {
             ["user", "assistant"].includes(item.role) &&
             typeof item.content === "string"
           )
-          .slice(-16)
+          .slice(-8)
           .map(item => ({
-            role: item.role,
-            content: item.content.slice(0, 12000)
+            role: item.role === "assistant" ? "model" : "user",
+            text: item.content.slice(0, 6000)
           }))
       : [];
 
-    // Send request to Groq
-    const completion = await groq.chat.completions.create({
-      model: "openai/gpt-oss-20b",
+    // Gemini conversation format
+    const contents = [];
 
-      reasoning_effort: "high",
+    for (const item of safeHistory) {
+      if (!item.text.trim()) continue;
 
-      include_reasoning: false,
+      const last = contents[contents.length - 1];
 
-      messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT
+      if (last && last.role === item.role) {
+        last.parts[0].text += "\n\n" + item.text;
+      } else {
+        contents.push({
+          role: item.role,
+          parts: [{ text: item.text }]
+        });
+      }
+    }
+
+    // Gemini conversations should start with a user message
+    while (contents.length && contents[0].role !== "user") {
+      contents.shift();
+    }
+
+    const currentMessage = message.trim();
+    const lastContent = contents[contents.length - 1];
+
+    if (lastContent && lastContent.role === "user") {
+      lastContent.parts[0].text += "\n\n" + currentMessage;
+    } else {
+      contents.push({
+        role: "user",
+        parts: [{ text: currentMessage }]
+      });
+    }
+
+    // Call Gemini API
+    const geminiResponse = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
         },
-        ...safeHistory,
-        {
-          role: "user",
-          content: message.trim()
-        }
-      ],
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.6,
+            maxOutputTokens: 4096
+          }
+        })
+      }
+    );
 
-      temperature: 0.6,
+    const result = await geminiResponse.json();
 
-      max_completion_tokens: 8192
-    });
+    if (!geminiResponse.ok) {
+      console.error(
+        "Gemini API Error:",
+        geminiResponse.status,
+        result.error?.message || "Unknown Gemini error"
+      );
 
-    const reply =
-      completion.choices?.[0]?.message?.content ||
-      "Sorry, I couldn't generate a response. Please try again.";
+      return res.status(502).json({
+        success: false,
+        error: "Gemini API request failed. Please try again."
+      });
+    }
+
+    const reply = result.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return res.status(502).json({
+        success: false,
+        error: "Gemini returned an empty response. Please try again."
+      });
+    }
 
     res.json({
       success: true,
-      reply: reply
+      reply
     });
 
   } catch (error) {
-    console.error("Krishna AI Chat Error:", error);
+    console.error("Krishna AI Gemini Chat Error:", error.message);
 
     res.status(500).json({
       success: false,
@@ -276,7 +341,9 @@ app.get("/health", (req, res) => {
   res.json({
     success: true,
     name: "Krishna AI Pro",
-    version: "2.0",
+    version: "3.0",
+    model: GEMINI_MODEL,
+    provider: "Google Gemini",
     status: "Running"
   });
 });
@@ -291,6 +358,7 @@ app.listen(PORT, () => {
   console.log("================================");
   console.log(" Krishna AI Pro is running!");
   console.log(" Port: " + PORT);
+  console.log(" AI Provider: Google Gemini");
   console.log(" Coding Assistant: Enabled");
   console.log(" Google Authentication: Enabled");
   console.log("================================");

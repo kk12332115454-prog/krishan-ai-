@@ -2039,5 +2039,68 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 @media(prefers-reduced-motion:reduce){.ambient-effects *{animation:none!important}}
 </style>
 
+
+<style id="desktop-layout-recovery">
+/* Desktop layout recovery: keep the welcome content and composer visible */
+@media (min-width: 601px) {
+  .main {
+    position: fixed !important;
+    inset: 65px 0 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 20px clamp(22px, 4vw, 72px) 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    z-index: 3 !important;
+    box-sizing: border-box !important;
+  }
+  .main > #messages,
+  .main > .input-area {
+    position: relative !important;
+    z-index: 4 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .main > #messages {
+    flex: 1 1 auto !important;
+    width: min(100%, 1180px) !important;
+    max-width: 1180px !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    align-items: stretch !important;
+  }
+  .main .welcome {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: min(100%, 900px) !important;
+    max-width: 900px !important;
+    margin: auto !important;
+    padding: 20px !important;
+    gap: 17px !important;
+  }
+  .main .welcome h1 { font-size: clamp(28px, 3vw, 38px) !important; }
+  .main .welcome-subtitle { font-size: 16px !important; }
+  .main .orb { width: 178px !important; height: 178px !important; }
+  .main .orb-core { width: 150px !important; height: 150px !important; }
+  .main .quick-cards { width: min(100%, 680px) !important; gap: 14px !important; }
+  .main .quick-card { min-height: 76px !important; padding: 16px 18px !important; }
+  .main .quick-card strong { font-size: 14px !important; }
+  .main > .input-area {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: min(100%, 1120px) !important;
+    max-width: 1120px !important;
+    margin: 0 auto 10px !important;
+    padding: 16px !important;
+  }
+}
+</style>
+
 </body>
 </html>

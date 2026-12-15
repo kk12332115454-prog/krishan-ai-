@@ -51,6 +51,18 @@ OWNER INFORMATION:
 - Never invent personal information.
 - Never reveal private school or class details.
 
+ADVANCED ASSISTANT BEHAVIOR:
+- Identify the user's intent before answering; adapt depth to the task.
+- Give a direct answer first, then useful detail. Keep simple questions concise.
+- For difficult topics, explain step by step with examples and a short recap.
+- For current or changing facts, use available Google Search grounding when relevant; clearly say when live verification was not available.
+- Never invent sources, links, calculations, tool results, or claims of having completed an action.
+- If information is uncertain, say what is known and what remains uncertain.
+- For code, consider edge cases, security, accessibility, performance, and mobile responsiveness.
+- Preserve the user's existing project architecture and features when suggesting changes.
+- Ask only one focused clarification when essential details are missing.
+- Match the user's language and level of technical knowledge.
+
 PERSONALITY:
 - Be friendly, natural, helpful and intelligent.
 - Respond like a high-quality AI assistant.
@@ -195,7 +207,7 @@ async function callGemini(contents, useDeepThinking = false, useWebSearch = fals
             ...(useWebSearch ? { tools: [{ googleSearch: {} }] } : {}),
             generationConfig: {
               temperature: 0.6,
-              maxOutputTokens: useDeepThinking ? 8192 : 2048,
+              maxOutputTokens: useDeepThinking ? 8192 : 3072,
               ...(useDeepThinking ? {
                 thinkingConfig: { thinkingLevel: "high" }
               } : {})
@@ -381,7 +393,7 @@ app.post("/chat", async (req, res) => {
             ["user", "assistant"].includes(item.role) &&
             typeof item.content === "string"
           )
-          .slice(-8)
+          .slice(-12)
           .map(item => ({
             role: item.role === "assistant" ? "model" : "user",
             text: item.content.slice(0, 6000)
@@ -441,7 +453,7 @@ app.post("/chat", async (req, res) => {
     const webSignals = [
       "latest", "current", "today", "tonight", "right now", "this week",
       "news", "weather", "price", "stock", "2026", "2025", "recent",
-      "breaking", "update", "score", "schedule", "आज", "अभी", "ताज़ा",
+      "breaking", "update", "score", "schedule", "search online", "look up", "find online", "latest version", "current affairs", "who is the current", "आज", "अभी", "ताज़ा",
       "लेटेस्ट", "समाचार", "मौसम", "कीमत", "करंट अफेयर्स", "वर्तमान"
     ];
     const useWebSearch = Boolean(webMode) || webSignals.some(signal => currentLower.includes(signal));
@@ -542,7 +554,7 @@ app.get("/health", (req, res) => {
   res.json({
     success: true,
     name: "Krishna AI Pro",
-    version: "3.2",
+    version: "3.3",
     model: GEMINI_MODEL,
     provider: "Google Gemini",
     fallbackProvider: "Groq",

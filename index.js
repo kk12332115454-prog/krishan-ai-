@@ -20,6 +20,8 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = "llama-3.3-70b-versatile";
 
 // ========================================
 // KRISHNA AI PRO SYSTEM PROMPT
@@ -245,6 +247,51 @@ async function callGemini(contents, useDeepThinking = false, useWebSearch = fals
 }
 
 // ========================================
+// GROQ BACKUP AI
+// ========================================
+
+async function callGroq(contents) {
+  if (!GROQ_API_KEY) {
+    throw new Error("GROQ_API_KEY is not configured.");
+  }
+
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...contents.map(item => ({
+      role: item.role === "model" ? "assistant" : "user",
+      content: (item.parts || []).map(part => part.text || "").join("\n")
+    }))
+  ];
+
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${GROQ_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages,
+      temperature: 0.6,
+      max_tokens: 2048
+    }),
+    signal: AbortSignal.timeout(30000)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(result.error?.message || "Groq API request failed.");
+    error.status = response.status;
+    throw error;
+  }
+
+  const reply = result.choices?.[0]?.message?.content?.trim();
+  if (!reply) throw new Error("Groq returned an empty response.");
+  return reply;
+}
+
+// ========================================
 // GOOGLE AUTHENTICATION
 // ========================================
 
@@ -307,12 +354,12 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    if (!GEMINI_API_KEY) {
-      console.error("GEMINI_API_KEY is missing.");
+    if (!GEMINI_API_KEY && !GROQ_API_KEY) {
+      console.error("Both GEMINI_API_KEY and GROQ_API_KEY are missing.");
 
       return res.status(503).json({
         success: false,
-        error: "Gemini API key is not configured."
+        error: "No AI provider is configured. Add a Gemini or Groq API key."
       });
     }
 
@@ -392,43 +439,73 @@ app.post("/chat", async (req, res) => {
     console.log("Response mode:", thinkMode ? "Think button" : (isComplex ? "Auto deep" : "Fast"));
     console.log("Web search:", useWebSearch ? "Enabled" : "Off");
 
-    // Call Gemini with automatic retry; Google Search grounding is used only when requested/needed.
-    const result = await callGemini(contents, useDeepThinking, useWebSearch);
+    // Try Gemini first. If it is unavailable or its quota is exhausted, use Groq.
+    let reply = "";
+    let providerUsed = "";
+    let sources = [];
+    let searchSuggestions = [];
 
-    const reply = result.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || "")
-      .join("")
-      .trim();
+    if (GEMINI_API_KEY) {
+      try {
+        const result = await callGemini(contents, useDeepThinking, useWebSearch);
+        reply = result.candidates?.[0]?.content?.parts
+          ?.map(part => part.text || "")
+          .join("")
+          .trim();
 
-    if (!reply) {
-      console.error(
-        "Gemini returned no text:",
-        JSON.stringify(result.promptFeedback || {})
-      );
+        if (!reply) {
+          const error = new Error("Gemini returned an empty response.");
+          error.status = 502;
+          throw error;
+        }
 
-      return res.status(502).json({
-        success: false,
-        error: "Gemini returned an empty response. Please try again."
-      });
+        providerUsed = "Google Gemini";
+        const grounding = result.candidates?.[0]?.groundingMetadata || {};
+        sources = (grounding.groundingChunks || [])
+          .map(chunk => chunk.web)
+          .filter(item => item && item.uri)
+          .map(item => ({ title: item.title || item.uri, url: item.uri }))
+          .filter((item, index, all) => all.findIndex(x => x.url === item.url) === index)
+          .slice(0, 8);
+        searchSuggestions = (grounding.webSearchQueries || []).slice(0, 5);
+        console.log("Gemini reply generated successfully.");
+      } catch (geminiError) {
+        console.error("Gemini failed; checking Groq backup:", geminiError.message);
+
+        if (!GROQ_API_KEY) throw geminiError;
+
+        reply = await callGroq(contents);
+        providerUsed = "Groq (backup)";
+        console.log("Groq backup reply generated successfully.");
+
+        if (useWebSearch) {
+          reply += "\n\n*Note: Live web search was unavailable for this backup response.*";
+        }
+        if (useDeepThinking) {
+          reply += "\n\n*Note: Backup response used standard reasoning mode.*";
+        }
+      }
+    } else {
+      console.log("Gemini key missing; using Groq backup directly.");
+      reply = await callGroq(contents);
+      providerUsed = "Groq (backup)";
+      console.log("Groq backup reply generated successfully.");
+      if (useWebSearch) {
+        reply += "\n\n*Note: Live web search was unavailable for this backup response.*";
+      }
+      if (useDeepThinking) {
+        reply += "\n\n*Note: Backup response used standard reasoning mode.*";
+      }
     }
-
-    console.log("Gemini reply generated successfully.");
-
-    const grounding = result.candidates?.[0]?.groundingMetadata || {};
-    const sources = (grounding.groundingChunks || [])
-      .map(chunk => chunk.web)
-      .filter(item => item && item.uri)
-      .map(item => ({ title: item.title || item.uri, url: item.uri }))
-      .filter((item, index, all) => all.findIndex(x => x.url === item.url) === index)
-      .slice(0, 8);
-    const searchSuggestions = (grounding.webSearchQueries || []).slice(0, 5);
 
     return res.json({
       success: true,
       reply,
+      provider: providerUsed,
       sources,
       searchSuggestions,
-      webSearchUsed: useWebSearch && (sources.length > 0 || searchSuggestions.length > 0)
+      webSearchUsed: providerUsed === "Google Gemini" && useWebSearch &&
+        (sources.length > 0 || searchSuggestions.length > 0)
     });
 
   } catch (error) {
@@ -459,6 +536,8 @@ app.get("/health", (req, res) => {
     version: "3.2",
     model: GEMINI_MODEL,
     provider: "Google Gemini",
+    fallbackProvider: "Groq",
+    fallbackEnabled: Boolean(GROQ_API_KEY),
     retrySystem: "Enabled",
     status: "Running"
   });
@@ -475,6 +554,7 @@ app.listen(PORT, () => {
   console.log(" Krishna AI Pro is running!");
   console.log(" Port: " + PORT);
   console.log(" AI Provider: Google Gemini");
+  console.log(" Backup AI: " + (GROQ_API_KEY ? "Groq enabled" : "Not configured"));
   console.log(" Automatic Retry: Enabled");
   console.log(" Coding Assistant: Enabled");
   console.log(" Google Authentication: Enabled");

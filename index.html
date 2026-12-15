@@ -260,6 +260,139 @@ textarea::placeholder{color:#aaa4c7}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ===== KRISHNA AI: FUTURE NEON INTERFACE ===== */
+:root{
+ --neon:#c77dff;--cyan:#63e8ff;--violet:#8068ff;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 15%,#8e35d83b,transparent 34%),
+  radial-gradient(ellipse at 88% 82%,#246bdb35,transparent 38%),
+  radial-gradient(ellipse at 50% 50%,#28104b55,transparent 65%),
+  #070611;
+}
+body:after{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.17;
+ background-image:linear-gradient(#a78bfa22 1px,transparent 1px),linear-gradient(90deg,#a78bfa22 1px,transparent 1px);
+ background-size:54px 54px;
+ mask-image:linear-gradient(to bottom,black,transparent 90%);
+ animation:gridDrift 28s linear infinite;
+}
+@keyframes gridDrift{to{background-position:54px 54px}}
+@keyframes neonPulse{0%,100%{box-shadow:0 0 10px #b65cff35, inset 0 0 12px #a85cff0b}50%{box-shadow:0 0 28px #b65cff65, inset 0 0 20px #a85cff18}}
+@keyframes scan{0%{transform:translateY(-120%);opacity:0}15%{opacity:.22}85%{opacity:.22}100%{transform:translateY(520%);opacity:0}}
+@keyframes borderFlow{to{background-position:200% center}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.topbar{
+ background:linear-gradient(100deg,#0b0719eF,#17102beF,#0b0719ef);
+ border-bottom:1px solid transparent;
+ border-image:linear-gradient(90deg,transparent,#b66cff,#62e8ff,#b66cff,transparent) 1;
+ box-shadow:0 8px 35px #0005;
+}
+.brand{
+ background:linear-gradient(90deg,#fff,#d8a5ff,#73eaff,#fff);
+ background-size:250% auto;color:transparent;
+ -webkit-background-clip:text;background-clip:text;
+ animation:titleGlow 7s linear infinite;
+ letter-spacing:.4px;
+}
+.icon-btn,.login{
+ border:1px solid #a879db66;
+ background:linear-gradient(135deg,#25183e,#17152f);
+ box-shadow:inset 0 0 12px #b45cff12,0 0 16px #8f4ce51c;
+ transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.icon-btn:hover,.login:hover{
+ transform:translateY(-2px);border-color:#75eaff;
+ box-shadow:0 0 18px #68dfff55;
+}
+.login{background:linear-gradient(110deg,#f4e8ff,#bcefff,#e7d5ff);background-size:200% 100%;color:#160d2a}
+.drawer{
+ background:linear-gradient(160deg,#10091ff7,#0b1022f7 70%,#180d2cf7);
+ border-right:1px solid #b879ff55;
+}
+.drawer:after{
+ content:"";position:absolute;top:0;right:0;width:1px;height:100%;
+ background:linear-gradient(transparent,#72eaff,#c77dff,transparent);
+ box-shadow:0 0 14px #72eaff;
+}
+.side-link{transition:all .22s ease}
+.side-link:hover,.side-link.active{
+ background:linear-gradient(100deg,#a34fff2b,#55dfff16);
+ border-color:#a97aff55;box-shadow:inset 3px 0 #c77dff,0 0 18px #974fff1a;
+ transform:translateX(3px);
+}
+.main{isolation:isolate}
+.welcome{position:relative}
+.welcome h1{
+ font-size:clamp(22px,3vw,32px);letter-spacing:.3px;
+ text-shadow:0 0 25px #bd78ff35;
+}
+.orb{position:relative;filter:drop-shadow(0 0 22px #b72cff) drop-shadow(0 0 65px #3e8dff66)}
+.orb:before,.orb:after{
+ content:"";position:absolute;inset:-13px;border-radius:50%;
+ border:1px solid #c77dff99;transform:rotateX(68deg);
+ box-shadow:0 0 18px #a85cff66,inset 0 0 18px #a85cff33;
+}
+.orb:after{inset:-23px;border-color:#63e8ff88;transform:rotateY(68deg);animation:orbit 12s linear infinite}
+.orb-core{box-shadow:0 0 18px #ff8bff,0 0 48px #b22cff,inset 0 0 22px white}
+.message{position:relative;box-shadow:0 12px 35px #0003}
+.user{
+ background:linear-gradient(125deg,#7742b9ed,#394c9bed);
+ border:1px solid #c59aff99;
+ box-shadow:0 0 24px #8f54ff22,inset 0 0 18px #ffffff0a;
+}
+.bot{
+ background:linear-gradient(135deg,#201638f2,#111b32f2);
+ border:1px solid #9e7adf66;
+ box-shadow:0 0 25px #7b55db18,inset 0 0 22px #8c63ff0b;
+}
+.bot:before{
+ content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+ background:linear-gradient(transparent,#c77dff,#63e8ff,transparent);
+ border-radius:10px;
+}
+.input-area{
+ position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#17112beF,#101a2deF);
+ border:1px solid #a879db77;
+ box-shadow:0 0 35px #8036d633,0 0 70px #3158a51c,inset 0 0 25px #a55cff0b;
+ animation:neonPulse 5s ease-in-out infinite;
+}
+.input-area:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,#d8a5ff,#63e8ff,#d8a5ff,transparent);
+ background-size:200% 100%;animation:borderFlow 5s linear infinite;
+}
+.input-area:after{
+ content:"";position:absolute;left:0;right:0;top:0;height:45%;
+ background:linear-gradient(transparent,#ffffff08,transparent);
+ pointer-events:none;animation:scan 8s linear infinite;
+}
+.composer{
+ background:#080b19dd;border:1px solid #8b78c766;
+ box-shadow:inset 0 0 18px #5b4ca522;
+}
+.composer:focus-within{border-color:#63e8ff;box-shadow:0 0 18px #63e8ff22,inset 0 0 16px #63e8ff0c}
+.send{
+ background:linear-gradient(135deg,#b65cff,#675cff 55%,#39cce9);
+ box-shadow:0 0 18px #9d53f077,0 0 32px #39cce933;
+ transition:transform .2s,filter .2s;
+}
+.send:hover{transform:scale(1.1) rotate(-8deg);filter:brightness(1.2)}
+.role{border:1px solid transparent;transition:.2s}
+.role.active{background:linear-gradient(110deg,#8b4dcc66,#3d91b566);border-color:#b68cff77;color:#fff;box-shadow:0 0 15px #9c5bff22}
+.role:hover{border-color:#63e8ff66;background:#63e8ff12}
+#messages{scroll-behavior:smooth}
+@media(max-width:600px){
+ .orb:before{inset:-8px}.orb:after{inset:-16px}
+ .welcome h1{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:after,.orb:after,.input-area{animation:none!important}
+}
+
 </style>
 </head>
 

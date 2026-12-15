@@ -1094,6 +1094,14 @@ textarea::placeholder{color:#AAB5D6}
 .ai-diagram.diagram-fallback{white-space:pre-wrap;font:12px/1.5 Consolas,monospace;color:#596780}
 @media(max-width:600px){.ai-diagram{padding:8px;margin:10px 0}.ai-diagram svg{min-width:260px}}
 </style>
+<style>
+/* Advanced assistant response actions */
+.message.bot{position:relative}
+.message-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff16}
+.message-action{border:1px solid #a879db55;background:#ffffff08;color:#cdb9ed;border-radius:9px;padding:5px 10px;font-size:11px;cursor:pointer;transition:background .2s,border-color .2s}
+.message-action:hover{background:#a879db20;border-color:#b88ce8;color:#fff}
+@media(max-width:600px){.message-actions{margin-top:8px}.message-action{padding:6px 10px}}
+</style>
 </head>
 
 <body>
@@ -1476,6 +1484,25 @@ function addMessage(text,cls){
   div.textContent=String(text);
  }
  box.appendChild(div);
+ if(cls==="bot"){
+  const actions=document.createElement("div");
+  actions.className="message-actions";
+  const copyButton=document.createElement("button");
+  copyButton.type="button";
+  copyButton.className="message-action";
+  copyButton.textContent="Copy answer";
+  copyButton.addEventListener("click",async()=>{
+   const clean=div.cloneNode(true);
+   clean.querySelectorAll(".message-actions,.web-sources").forEach(node=>node.remove());
+   try{
+    await navigator.clipboard.writeText(clean.innerText.trim());
+    copyButton.textContent="Copied!";
+    setTimeout(()=>copyButton.textContent="Copy answer",1400);
+   }catch(error){copyButton.textContent="Select to copy"}
+  });
+  actions.appendChild(copyButton);
+  div.appendChild(actions);
+ }
  const diagrams=div.querySelectorAll(".ai-diagram");
  if(diagrams.length&&window.mermaid){
   window.mermaid.run({nodes:[...diagrams]}).catch(error=>{
@@ -1500,14 +1527,14 @@ async function sendMessage(){
  document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;
+ if(selectedRole!=="Default"){
+  requestMessage="Please respond using this role or style: "+selectedRole+
+  ". Keep your normal safety and accuracy rules.\n\nUser message: "+requestMessage;
+ }
  if(savedMemory.length){
   requestMessage="User-approved saved memory (use only when relevant):\n"+
    savedMemory.map((item,i)=>(i+1)+". "+item).join("\n")+
    "\n\nCurrent message: "+requestMessage;
- }
- if(selectedRole!=="Default"){
-  requestMessage="Please respond using this role or style: "+selectedRole+
-  ". Keep your normal safety and accuracy rules.\n\nUser message: "+message;
  }
  try{
   const response=await fetch("/chat",{

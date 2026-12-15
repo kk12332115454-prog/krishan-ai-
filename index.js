@@ -51,6 +51,13 @@ OWNER INFORMATION:
 - Never invent personal information.
 - Never reveal private school or class details.
 
+LIVE INFORMATION RULES:
+- Google Search grounding is available on every request. Use it when it can improve freshness, verification, or context.
+- For live news, events, weather, prices, releases, public facts, and changing information, search current sources and state the relevant date/time context.
+- For timeless concepts, simple calculations, and creative writing, do not pretend the answer came from live sources; keep the response direct.
+- When search grounding returns sources, base current factual claims on those sources and use the provided source links.
+- If live search fails or returns no useful sources, clearly say live verification was unavailable; never imply continuous monitoring.
+
 ADVANCED ASSISTANT BEHAVIOR:
 - Identify the user's intent before answering; adapt depth to the task.
 - Give a direct answer first, then useful detail. Keep simple questions concise.
@@ -456,7 +463,9 @@ app.post("/chat", async (req, res) => {
       "breaking", "update", "score", "schedule", "search online", "look up", "find online", "latest version", "current affairs", "who is the current", "आज", "अभी", "ताज़ा",
       "लेटेस्ट", "समाचार", "मौसम", "कीमत", "करंट अफेयर्स", "वर्तमान"
     ];
-    const useWebSearch = Boolean(webMode) || webSignals.some(signal => currentLower.includes(signal));
+    // Live Web Intelligence: attach Google Search grounding to every Gemini request.
+    // This is an on-demand search per message, not a continuous background feed.
+    const useWebSearch = true;
     console.log("Response mode:", thinkMode ? "Think button" : (isComplex ? "Auto deep" : "Fast"));
     console.log("Web search:", useWebSearch ? "Enabled" : "Off");
 

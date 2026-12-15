@@ -1546,12 +1546,38 @@ function addMessage(text,cls){
   actions.appendChild(copyButton);
   div.appendChild(actions);
  }
- const diagrams=div.querySelectorAll(".ai-diagram");
+ const diagrams=[...div.querySelectorAll(".ai-diagram")];
  if(diagrams.length&&window.mermaid){
-  window.mermaid.run({nodes:[...diagrams]}).catch(error=>{
-   console.warn("Diagram render issue:",error);
-   diagrams.forEach(node=>node.classList.add("diagram-fallback"));
-  });
+  (async()=>{
+   for(const node of diagrams){
+    const source=node.textContent.trim()
+     .replace(/^\s*```mermaid\s*/i,"")
+     .replace(/\s*```\s*$/,"")
+     .replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+    node.dataset.diagramSource=source;
+    try{
+     await window.mermaid.parse(source);
+     node.textContent=source;
+     await window.mermaid.run({nodes:[node]});
+     const svg=node.querySelector("svg");
+     if(svg){
+      svg.removeAttribute("height");
+      svg.style.maxWidth="100%";
+      svg.style.height="auto";
+     }
+    }catch(error){
+     console.warn("Mermaid diagram could not render:",error);
+     node.classList.add("diagram-fallback");
+     const note=document.createElement("div");
+     note.className="diagram-fallback-note";
+     note.textContent="Diagram could not be drawn. The original diagram code is shown below:";
+     const pre=document.createElement("pre");
+     pre.className="diagram-fallback-code";
+     pre.textContent=source;
+     node.replaceChildren(note,pre);
+    }
+   }
+  })();
  }
  box.scrollTop=box.scrollHeight;
 }
@@ -2265,6 +2291,32 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
   .composer { gap:5px !important; padding:6px !important; }
   .composer .utility-toggle, .composer .think-toggle { font-size:11px !important; }
   .quick-card { padding:8px 6px !important; }
+}
+</style>
+
+
+<style id="phone-diagram-fit">
+/* Keep complete assistant answers, code, tables and diagrams usable on narrow screens. */
+.message.bot{min-width:0;overflow-wrap:anywhere}
+.message.bot pre,.message.bot table{max-width:100%}
+.message.bot pre{overflow-x:auto;white-space:pre;overscroll-behavior-x:contain}
+.message.bot table{display:block;width:100%;overflow-x:auto;border-collapse:collapse}
+.message.bot img,.message.bot video,.message.bot iframe{max-width:100%;height:auto}
+.ai-diagram{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;box-sizing:border-box}
+.ai-diagram svg{display:block;width:100%;max-width:100%;height:auto;min-width:0}
+.ai-diagram .label,.ai-diagram .nodeLabel{max-width:100%}
+.diagram-fallback-note{font:600 12px/1.45 Arial,sans-serif;color:#754b13;margin-bottom:8px}
+.diagram-fallback-code{margin:0;padding:10px;max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:8px;color:#26324a;font:11px/1.5 Consolas,monospace}
+@media(max-width:600px){
+ .main{min-width:0}
+ #messages{min-width:0;width:100%}
+ .message.bot{align-self:stretch;width:100%;max-width:100%;padding:12px 11px!important;font-size:14px!important;line-height:1.6}
+ .message.bot h1{font-size:1.28em}.message.bot h2{font-size:1.18em}
+ .message.bot ul,.message.bot ol{padding-left:20px}
+ .message.bot pre{font-size:11px;max-width:100%}
+ .ai-diagram{padding:7px!important;margin:9px 0!important}
+ .ai-diagram svg{width:100%!important;max-width:100%!important;height:auto!important}
+ .message.bot table{font-size:12px}
 }
 </style>
 

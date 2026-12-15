@@ -1181,6 +1181,7 @@ textarea::placeholder{color:#AAB5D6}
    <button id="voiceToggle" class="utility-toggle" type="button" onclick="startVoiceInput()" title="Voice input">🎙️</button>
    <button id="speakToggle" class="utility-toggle" type="button" onclick="toggleVoiceReplies()" aria-pressed="false" title="Read replies aloud">🔊</button>
    <textarea id="prompt" rows="1" placeholder="Ask me anything..."></textarea>
+   <button id="webToggle" class="think-toggle web-toggle" type="button" onclick="toggleWebMode()" aria-pressed="false" title="Search the web">🌐 Web</button>
    <button id="thinkToggle" class="think-toggle" type="button" onclick="toggleThinkMode()" aria-pressed="false" title="Enable deeper thinking">✦ Think</button>
    <button class="send" onclick="sendMessage()">➤</button>
   </div>
@@ -1195,6 +1196,7 @@ let history=[];
 let googleReady=false;
 let selectedRole="Default";
 let thinkMode=false;
+let webMode=false;
 let showAllRecents=false;
 let savedMemory=JSON.parse(localStorage.getItem("krishna_memory")||"[]");
 let voiceReplies=false;
@@ -1299,6 +1301,35 @@ function toggleThinkMode(){
  button.classList.toggle("active",thinkMode);
  button.setAttribute("aria-pressed",String(thinkMode));
  button.title=thinkMode?"Deep thinking enabled":"Enable deeper thinking";
+}
+function toggleWebMode(){
+ webMode=!webMode;
+ const button=document.getElementById("webToggle");
+ button.classList.toggle("active",webMode);
+ button.setAttribute("aria-pressed",String(webMode));
+ button.title=webMode?"Web search enabled for this message":"Search the web";
+}
+function addWebSources(sources){
+ if(!Array.isArray(sources)||!sources.length)return;
+ const botMessages=document.querySelectorAll("#messages .message.bot");
+ const box=botMessages[botMessages.length-1];
+ if(!box)return;
+ const wrap=document.createElement("div");
+ wrap.className="web-sources";
+ const heading=document.createElement("strong");
+ heading.textContent="Sources";
+ wrap.appendChild(heading);
+ sources.forEach(source=>{
+  try{
+   const url=new URL(source.url);
+   if(!["https:","http:"].includes(url.protocol))return;
+   const link=document.createElement("a");
+   link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent=source.title||url.hostname;
+   wrap.appendChild(link);
+  }catch(error){}
+ });
+ if(wrap.querySelectorAll("a").length)box.appendChild(wrap);
 }
 function addRole(){
  const name=prompt("Enter your custom AI role:");
@@ -1424,13 +1455,14 @@ async function sendMessage(){
   const response=await fetch("/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode})
+   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode,webMode})
   });
   const data=await response.json();
   loading.remove();
   document.querySelector(".orb")?.classList.remove("thinking");
   if(!response.ok)throw new Error(data.error||"Request failed");
   addMessage(data.reply,"bot");
+  addWebSources(data.sources);
   speakReply(data.reply);
   history.push({role:"assistant",content:data.reply});
   if(!currentChat){
@@ -1863,6 +1895,18 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
  .google-badge.krishna-symbol-badge{animation:none!important;opacity:1;transform:none}
  .splash-letters span{animation:none!important;opacity:0}
 }
+</style>
+
+
+<style>
+/* WEB SEARCH CONTROL AND SOURCE LINKS */
+.web-toggle{border-color:#55c9ff66;color:#a9eaff}
+.web-toggle.active{background:linear-gradient(120deg,#126b9b88,#174d7a88);border-color:#62dfff;box-shadow:0 0 16px #48cfff55;color:#fff}
+.web-sources{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff20}
+.web-sources strong{width:100%;font-size:11px;color:#9fe7ff}
+.web-sources a{font-size:11px;color:#b7dfff;text-decoration:none;border:1px solid #65dfff44;border-radius:10px;padding:5px 9px;background:#65dfff0d;max-width:100%;overflow-wrap:anywhere}
+.web-sources a:hover{background:#65dfff20;border-color:#65dfff}
+@media(max-width:600px){.web-toggle{padding:7px 8px;font-size:10px}}
 </style>
 
 </body>

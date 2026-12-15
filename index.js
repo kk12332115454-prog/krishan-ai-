@@ -508,9 +508,6 @@ app.post("/chat", async (req, res) => {
         providerUsed = "Groq (backup)";
         console.log("Groq backup reply generated successfully.");
 
-        if (useWebSearch) {
-          reply += "\n\n*Note: Live web search was unavailable for this backup response.*";
-        }
         if (useDeepThinking) {
           reply += "\n\n*Note: Backup response used standard reasoning mode.*";
         }
@@ -520,9 +517,6 @@ app.post("/chat", async (req, res) => {
       reply = await callGroq(contents);
       providerUsed = "Groq (backup)";
       console.log("Groq backup reply generated successfully.");
-      if (useWebSearch) {
-        reply += "\n\n*Note: Live web search was unavailable for this backup response.*";
-      }
       if (useDeepThinking) {
         reply += "\n\n*Note: Backup response used standard reasoning mode.*";
       }

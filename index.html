@@ -2109,25 +2109,26 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 
 
 <style id="falling-meteors">
-/* Soft shooting meteors falling through the night sky */
+/* Clearly visible shooting stars continuously falling across the full screen */
 .meteor-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.meteor{position:absolute;top:-22vh;width:2px;height:clamp(65px,10vh,115px);border-radius:50%;
- background:linear-gradient(to bottom,transparent 0%,#8edfff55 42%,#dff8ff 100%);
- box-shadow:0 0 7px 1px #70caff77,0 0 18px #6d7bff55;
- opacity:0;transform:rotate(-24deg);animation:meteorFall 8s linear infinite}
-.meteor-one{left:8%;animation-delay:0s;animation-duration:8.5s}
-.meteor-two{left:26%;animation-delay:3.2s;animation-duration:10s}
-.meteor-three{left:47%;animation-delay:6.1s;animation-duration:9s}
-.meteor-four{left:66%;animation-delay:1.8s;animation-duration:11s}
-.meteor-five{left:82%;animation-delay:4.7s;animation-duration:8s}
-.meteor-six{left:94%;animation-delay:7.4s;animation-duration:10.5s}
+.meteor{position:absolute;top:-18vh;left:0;width:3px;height:clamp(95px,15vh,165px);border-radius:999px;
+ background:linear-gradient(to bottom,transparent 0%,#91dcff55 22%,#c7efff 72%,#fff 100%);
+ box-shadow:0 0 8px 2px #8bdcffaa,0 0 22px 5px #718bff66;
+ opacity:0;will-change:transform,opacity;transform:translate3d(0,0,0) rotate(-32deg);
+ animation:meteorFall 5.8s linear infinite}
+.meteor-one{left:5%;animation-delay:0s;animation-duration:6.2s}
+.meteor-two{left:21%;animation-delay:1.1s;animation-duration:7.1s}
+.meteor-three{left:38%;animation-delay:2.4s;animation-duration:5.6s}
+.meteor-four{left:56%;animation-delay:.6s;animation-duration:6.8s}
+.meteor-five{left:73%;animation-delay:3.1s;animation-duration:5.9s}
+.meteor-six{left:91%;animation-delay:1.8s;animation-duration:7.4s}
 @keyframes meteorFall{
- 0%{transform:translate3d(0,-15vh,0) rotate(-24deg);opacity:0}
- 7%{opacity:.72}
- 75%{opacity:.55}
- 100%{transform:translate3d(18vw,125vh,0) rotate(-24deg);opacity:0}
+  0%{transform:translate3d(0,-25vh,0) rotate(-32deg);opacity:0}
+  8%{opacity:1}
+  82%{opacity:.9}
+  100%{transform:translate3d(34vw,145vh,0) rotate(-32deg);opacity:0}
 }
-@media(max-width:600px){.meteor{height:72px;opacity:.65}.meteor-five,.meteor-six{display:none}}
+@media(max-width:600px){.meteor{height:100px;width:2.5px}.meteor-five,.meteor-six{display:none}}
 @media(prefers-reduced-motion:reduce){.meteor{animation:none!important;display:none!important}}
 </style>
 

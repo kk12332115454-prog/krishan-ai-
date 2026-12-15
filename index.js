@@ -160,7 +160,7 @@ Your goal is to provide accurate, useful, clear and professional assistance.
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-async function callGemini(contents, useDeepThinking = false) {
+async function callGemini(contents, useDeepThinking = false, useWebSearch = false) {
   const maxAttempts = 3;
   const retryableStatuses = [429, 500, 502, 503, 504];
 
@@ -181,6 +181,7 @@ async function callGemini(contents, useDeepThinking = false) {
               parts: [{ text: SYSTEM_PROMPT }]
             },
             contents,
+            ...(useWebSearch ? { tools: [{ googleSearch: {} }] } : {}),
             generationConfig: {
               temperature: 0.6,
               maxOutputTokens: useDeepThinking ? 8192 : 2048,
@@ -290,7 +291,7 @@ app.post("/auth/google", async (req, res) => {
 
 app.post("/chat", async (req, res) => {
   try {
-    const { message, history = [], thinkMode = false } = req.body;
+    const { message, history = [], thinkMode = false, webMode = false } = req.body;
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
@@ -381,10 +382,18 @@ app.post("/chat", async (req, res) => {
     const isComplex = currentMessage.length > 350 ||
       complexitySignals.some(signal => currentLower.includes(signal));
     const useDeepThinking = Boolean(thinkMode) || isComplex;
+    const webSignals = [
+      "latest", "current", "today", "tonight", "right now", "this week",
+      "news", "weather", "price", "stock", "2026", "2025", "recent",
+      "breaking", "update", "score", "schedule", "आज", "अभी", "ताज़ा",
+      "लेटेस्ट", "समाचार", "मौसम", "कीमत", "करंट अफेयर्स", "वर्तमान"
+    ];
+    const useWebSearch = Boolean(webMode) || webSignals.some(signal => currentLower.includes(signal));
     console.log("Response mode:", thinkMode ? "Think button" : (isComplex ? "Auto deep" : "Fast"));
+    console.log("Web search:", useWebSearch ? "Enabled" : "Off");
 
-    // Call Gemini with automatic retry
-    const result = await callGemini(contents, useDeepThinking);
+    // Call Gemini with automatic retry; Google Search grounding is used only when requested/needed.
+    const result = await callGemini(contents, useDeepThinking, useWebSearch);
 
     const reply = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
@@ -405,9 +414,21 @@ app.post("/chat", async (req, res) => {
 
     console.log("Gemini reply generated successfully.");
 
+    const grounding = result.candidates?.[0]?.groundingMetadata || {};
+    const sources = (grounding.groundingChunks || [])
+      .map(chunk => chunk.web)
+      .filter(item => item && item.uri)
+      .map(item => ({ title: item.title || item.uri, url: item.uri }))
+      .filter((item, index, all) => all.findIndex(x => x.url === item.url) === index)
+      .slice(0, 8);
+    const searchSuggestions = (grounding.webSearchQueries || []).slice(0, 5);
+
     return res.json({
       success: true,
-      reply
+      reply,
+      sources,
+      searchSuggestions,
+      webSearchUsed: useWebSearch && (sources.length > 0 || searchSuggestions.length > 0)
     });
 
   } catch (error) {

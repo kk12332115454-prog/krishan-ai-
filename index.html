@@ -1058,6 +1058,24 @@ textarea::placeholder{color:#AAB5D6}
  .input-area{background:linear-gradient(135deg,rgba(17,25,62,.97),rgba(10,19,48,.97))}
 }
 
+
+/* ===== THINK MODE CONTROL ===== */
+.think-toggle{
+ flex:0 0 auto;border:1px solid #65DFFF55;border-radius:18px;
+ padding:8px 11px;background:#101A3A;color:#BFCBFF;
+ font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;
+ transition:all .2s ease;
+}
+.think-toggle:hover{border-color:#65DFFF;color:#FFF;box-shadow:0 0 14px #65DFFF25}
+.think-toggle.active{
+ color:#FFF;border-color:#A99AFF;
+ background:linear-gradient(120deg,#8065FF66,#65DFFF35);
+ box-shadow:0 0 18px #8065FF55, inset 0 0 12px #FFFFFF0D;
+}
+@media(max-width:600px){
+ .think-toggle{padding:7px 8px;font-size:10px}
+}
+
 </style>
 </head>
 
@@ -1134,6 +1152,7 @@ textarea::placeholder{color:#AAB5D6}
   <div class="composer">
    <span class="attach">♧</span>
    <textarea id="prompt" rows="1" placeholder="Ask me anything..."></textarea>
+   <button id="thinkToggle" class="think-toggle" type="button" onclick="toggleThinkMode()" aria-pressed="false" title="Enable deeper thinking">✦ Think</button>
    <button class="send" onclick="sendMessage()">➤</button>
   </div>
   <div class="hint">Krishna AI can make mistakes. Check important information.</div>
@@ -1146,6 +1165,7 @@ let currentChat=null;
 let history=[];
 let googleReady=false;
 let selectedRole="Default";
+let thinkMode=false;
 let showAllRecents=false;
 
 function useSuggestion(value){
@@ -1173,6 +1193,13 @@ function selectRole(button){
  document.querySelectorAll(".role[data-role]").forEach(b=>b.classList.remove("active"));
  button.classList.add("active");
  selectedRole=button.dataset.role;
+}
+function toggleThinkMode(){
+ thinkMode=!thinkMode;
+ const button=document.getElementById("thinkToggle");
+ button.classList.toggle("active",thinkMode);
+ button.setAttribute("aria-pressed",String(thinkMode));
+ button.title=thinkMode?"Deep thinking enabled":"Enable deeper thinking";
 }
 function addRole(){
  const name=prompt("Enter your custom AI role:");
@@ -1281,7 +1308,7 @@ async function sendMessage(){
  history.push({role:"user",content:message});
  const loading=document.createElement("div");
  loading.className="message bot thinking";
- loading.textContent="Krishna AI is thinking...";
+ loading.textContent=thinkMode?"Krishna AI is thinking more deeply...":"Krishna AI is thinking...";
  document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;
@@ -1293,7 +1320,7 @@ async function sendMessage(){
   const response=await fetch("/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:requestMessage,history:oldHistory})
+   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode})
   });
   const data=await response.json();
   loading.remove();

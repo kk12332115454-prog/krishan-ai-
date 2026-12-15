@@ -820,6 +820,113 @@ textarea{color:#fff}textarea::placeholder{color:#aeb5df}.attach{color:#c8c6ff}
  body,.welcome:before,.input-area{animation:none!important}
 }
 
+
+/* ===== FINAL PHONE RESPONSIVE POLISH ===== */
+@media (max-width: 600px){
+  html,body{
+    width:100%;max-width:100%;height:100%;min-height:100%;
+    height:100dvh;overflow:hidden;overscroll-behavior:none;
+  }
+  body{position:fixed;inset:0}
+  .topbar{
+    position:fixed;top:0;left:0;right:0;width:100%;
+    height:58px;min-height:58px;padding:0 10px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:7px;z-index:50;
+  }
+  .top-actions{display:flex;align-items:center;gap:7px;min-width:0}
+  .brand{font-size:16px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+  .topbar .icon-btn,.topbar .login{
+    min-height:36px;padding:7px 9px;font-size:11px;border-radius:10px;
+  }
+  .profile{gap:5px;min-width:0}
+  .profile span{display:none}
+  .profile img{width:29px;height:29px}
+  .main{
+    position:fixed;inset:58px 0 0;width:100%;height:calc(100dvh - 58px);
+    min-height:0;padding:0 11px;display:flex;flex-direction:column;
+    overflow:hidden;gap:0;
+  }
+  #messages{
+    flex:1 1 auto;width:100%;min-width:0;min-height:0;
+    padding:13px 2px 12px;gap:12px;overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;scrollbar-width:none;
+  }
+  #messages::-webkit-scrollbar{display:none}
+  .welcome{
+    width:100%;max-width:100%;margin:auto;min-height:0;
+    padding:12px 3px;gap:10px;transform:none;
+  }
+  .welcome:before{width:100%;height:240px}
+  .orb{width:104px;height:104px;flex:0 0 104px;margin:0 0 3px}
+  .orb-core{width:86px;height:86px}
+  .welcome h1{font-size:clamp(21px,6vw,27px);line-height:1.2;text-align:center}
+  .welcome-subtitle{max-width:290px;font-size:12px;line-height:1.45;text-align:center}
+  .quick-cards{
+    width:100%;max-width:390px;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;margin-top:4px;
+  }
+  .quick-card{width:100%;min-width:0;min-height:76px;padding:10px;border-radius:14px;gap:5px}
+  .quick-card span{font-size:17px}
+  .quick-card strong{font-size:11px;line-height:1.25}
+  .quick-card small{font-size:10px;line-height:1.3}
+  .message{
+    max-width:94%;width:fit-content;min-width:0;
+    padding:11px 13px;border-radius:15px;font-size:14px;line-height:1.6;
+    overflow-wrap:anywhere;word-break:break-word;
+  }
+  .message.bot pre{max-width:100%;overflow-x:auto}
+  .message.bot table{max-width:100%;display:block;overflow-x:auto}
+  .input-area{
+    position:relative;z-index:2;flex:0 0 auto;
+    width:100%;max-width:100%;margin:0 auto;
+    margin-bottom:calc(7px + env(safe-area-inset-bottom));
+    padding:8px;border-radius:18px;
+  }
+  .roles{
+    display:flex;flex-wrap:nowrap;gap:5px;width:100%;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;padding:0 1px 7px;
+    scrollbar-width:none;overscroll-behavior-x:contain;
+  }
+  .roles::-webkit-scrollbar{display:none}
+  .role{flex:0 0 auto;padding:7px 9px;font-size:10px;white-space:nowrap}
+  .composer{width:100%;min-width:0;display:flex;gap:6px;padding:5px 7px;min-height:46px}
+  .attach{font-size:17px;padding:3px}
+  textarea{
+    width:0;min-width:0;flex:1 1 auto;height:34px;min-height:34px;
+    max-height:92px;font-size:16px;line-height:1.35;padding:7px 2px;
+  }
+  .send{width:35px;height:35px;flex:0 0 35px;font-size:19px}
+  .hint{font-size:9px;line-height:1.3;margin-top:6px}
+  .drawer{width:min(310px,86vw);z-index:70}
+  .overlay{z-index:60}
+}
+@media (max-width:380px){
+  .topbar{padding:0 7px}
+  .brand{font-size:14px}
+  .topbar .icon-btn,.topbar .login{padding:6px 7px;font-size:10px}
+  .main{padding-left:8px;padding-right:8px}
+  .orb{width:92px;height:92px;flex-basis:92px}
+  .orb-core{width:76px;height:76px}
+  .quick-card{min-height:70px;padding:8px}
+  .quick-card strong{font-size:10px}
+  .message{max-width:97%;font-size:13px;padding:10px 11px}
+  .input-area{padding:7px}
+}
+@media (max-height:680px) and (max-width:600px){
+  .welcome{gap:7px;padding:5px 2px}
+  .orb{width:78px;height:78px;flex-basis:78px}
+  .orb-core{width:65px;height:65px}
+  .welcome h1{font-size:20px}
+  .welcome-subtitle{font-size:11px}
+  .quick-card{min-height:58px;padding:7px}
+  .quick-card small{font-size:9px}
+  .input-area{padding:6px;margin-bottom:calc(4px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){
+  .welcome:before{animation:none!important}
+}
+
 </style>
 </head>
 

@@ -1080,6 +1080,14 @@ textarea::placeholder{color:#AAB5D6}
 </head>
 
 <body>
+<div id="krishnaSplash" aria-label="Krishna AI loading screen">
+ <div class="splash-stars"></div>
+ <div class="splash-logo-orb"><div class="orb-core"></div></div>
+ <div class="splash-title">KRISHNA <span>AI</span></div>
+ <div class="splash-subtitle">YOUR CREATIVE AI ASSISTANT</div>
+ <div class="splash-loader"><i></i></div>
+ <button class="splash-skip" type="button" onclick="closeKrishnaSplash()">Skip</button>
+</div>
 
 <header class="topbar">
  <div class="top-actions">
@@ -1592,5 +1600,104 @@ textarea::-webkit-scrollbar{display:none!important;width:0!important;height:0!im
  .send{width:34px;height:34px;flex:0 0 34px}
 }
 </style>
+<style>
+#krishnaSplash{
+ position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:0;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 42%,#25245d 0%,#111936 42%,#070b1c 100%);
+ opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease;
+}
+#krishnaSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-stars{
+ position:absolute;inset:0;opacity:.42;pointer-events:none;
+ background-image:radial-gradient(2px 2px at 12% 22%,#fff 55%,transparent 60%),
+ radial-gradient(1px 1px at 78% 18%,#8cecff 55%,transparent 60%),
+ radial-gradient(2px 2px at 85% 72%,#fff 55%,transparent 60%),
+ radial-gradient(1px 1px at 22% 81%,#b7a6ff 55%,transparent 60%),
+ radial-gradient(1px 1px at 55% 12%,#fff 55%,transparent 60%);
+ background-size:310px 280px;animation:splashStars 16s linear infinite;
+}
+.splash-logo-orb{
+ width:178px;height:178px;display:grid;place-items:center;position:relative;
+ border-radius:50%;filter:drop-shadow(0 0 28px #8065ffb0) drop-shadow(0 0 70px #65dfff55);
+ animation:splashLogoIn 1.15s cubic-bezier(.2,.8,.2,1) both,splashFloat 3.5s ease-in-out 1.15s infinite;
+}
+.splash-logo-orb:before{
+ content:"";position:absolute;inset:0;border:1px solid #a9a5ff88;border-radius:50%;
+ box-shadow:0 0 28px #8065ff55,inset 0 0 25px #65dfff22;
+ animation:splashRing 4s linear infinite;
+}
+.splash-logo-orb .orb-core{
+ width:132px;height:132px;border-radius:50%;position:relative;overflow:hidden;
+ background:radial-gradient(circle at 30% 22%,#fff 0%,#c7c7ff 15%,#8b85f4 42%,#4d63c9 68%,#65dfff 100%)!important;
+ box-shadow:inset -14px -16px 28px #101d65aa,inset 10px 10px 22px #ffffffd9,0 0 30px #8065ff99!important;
+ animation:splashCorePulse 2.4s ease-in-out infinite!important;
+}
+.splash-logo-orb .orb-core:before{
+ content:"";position:absolute;top:43px;left:36px;width:10px;height:26px;
+ border:0!important;border-radius:20px;background:#fff;
+ box-shadow:48px 0 0 #fff,0 0 13px #fff,48px 0 13px #fff!important;
+ transform:none!important;
+}
+.splash-logo-orb .orb-core:after{
+ content:"";position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(ellipse at 32% 16%,#ffffffb8,transparent 45%)!important;
+}
+.splash-title{
+ margin-top:30px;font:800 clamp(30px,5vw,48px)/1.1 Arial,sans-serif;
+ letter-spacing:.16em;color:#f4f2ff;text-shadow:0 0 24px #8e83ff88;
+ animation:splashTextIn .9s .25s both;
+}
+.splash-title span{
+ background:linear-gradient(100deg,#65dfff,#9b8cff,#e3dfff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.splash-subtitle{
+ margin-top:13px;font:600 10px Arial,sans-serif;letter-spacing:.34em;color:#aab8e8;
+ animation:splashTextIn .9s .48s both;
+}
+.splash-loader{
+ width:150px;height:3px;margin-top:36px;border-radius:5px;background:#ffffff20;overflow:hidden;
+ animation:splashTextIn .7s .6s both;
+}
+.splash-loader i{
+ display:block;width:45%;height:100%;border-radius:5px;
+ background:linear-gradient(90deg,#8065ff,#65dfff);
+ box-shadow:0 0 12px #65dfff;animation:splashLoad 1.5s ease-in-out infinite;
+}
+.splash-skip{
+ position:absolute;bottom:28px;right:30px;border:1px solid #ffffff30;
+ border-radius:20px;padding:8px 16px;background:#ffffff10;color:#dce8ff;
+ cursor:pointer;font-size:12px;backdrop-filter:blur(10px);
+}
+.splash-skip:hover{background:#ffffff20}
+@keyframes splashStars{to{background-position:310px -280px}}
+@keyframes splashLogoIn{0%{opacity:0;transform:scale(.35) rotate(-25deg)}70%{opacity:1;transform:scale(1.08) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes splashFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes splashRing{to{transform:rotate(360deg)}}
+@keyframes splashCorePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+@keyframes splashTextIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashLoad{0%{transform:translateX(-120%)}100%{transform:translateX(340%)}}
+@media(max-width:600px){
+ .splash-logo-orb{width:148px;height:148px}
+ .splash-logo-orb .orb-core{width:110px;height:110px}
+ .splash-logo-orb .orb-core:before{top:36px;left:29px;width:8px;height:22px;box-shadow:42px 0 0 #fff,0 0 12px #fff,42px 0 12px #fff!important}
+ .splash-title{letter-spacing:.12em;margin-top:25px}
+ .splash-subtitle{font-size:8px;letter-spacing:.24em}
+ .splash-skip{bottom:20px;right:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ #krishnaSplash *{animation:none!important;transition:none!important}
+}
+</style>
+<script>
+function closeKrishnaSplash(){
+ const splash=document.getElementById("krishnaSplash");
+ if(!splash)return;
+ splash.classList.add("hide");
+ setTimeout(()=>splash.remove(),850);
+}
+window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,3200),{once:true});
+</script>
 </body>
 </html>

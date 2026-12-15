@@ -1095,7 +1095,12 @@ textarea::placeholder{color:#AAB5D6}
     <circle cx="62" cy="75" r="34"/><path d="M96 75 H184 M151 75 V96 M174 75 V90"/>
    </g>
   </svg>
-  <div class="google-badge" aria-hidden="true"><span class="g-blue"></span><span class="g-red"></span><span class="g-yellow"></span><span class="g-green"></span><b>G</b></div>
+  <div class="google-badge krishna-symbol-badge" aria-label="Krishna AI symbol">
+   <svg class="krishna-symbol" viewBox="0 0 96 80" role="img" aria-label="White double-slash symbol">
+    <path d="M18 9H78Q86 9 81 17L73 29Q71 33 65 33H13Q5 33 10 25L16 13Q17 9 18 9Z"/>
+    <path d="M14 43H75Q84 43 79 51L72 64Q70 69 63 69H10Q2 69 7 60L12 47Q13 43 14 43Z"/>
+   </svg>
+  </div>
   <div class="floating-code code-right">}</div>
  </div>
  <div class="splash-title splash-letters" aria-label="KRISHNA"><span>K</span><span>R</span><span>I</span><span>S</span><span>H</span><span>N</span><span>A</span></div>
@@ -1821,6 +1826,20 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,4600),{once:tru
 @media(prefers-reduced-motion:reduce){
   .key-brand-mark{animation:none;opacity:.25}
 }
+</style>
+
+
+<style>
+/* CUSTOM KRISHNA AI MARK — replaces the Google G */
+.google-badge.krishna-symbol-badge{
+ background:linear-gradient(145deg,#18264c,#101a38);
+ box-shadow:0 0 35px #4285f488,inset 0 0 25px #ffffff13;
+}
+.krishna-symbol{
+ width:78px;height:66px;overflow:visible;
+ filter:drop-shadow(0 0 9px #ffffff88);
+}
+.krishna-symbol path{fill:#fff}
 </style>
 
 </body>

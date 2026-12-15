@@ -1151,6 +1151,9 @@ textarea::placeholder{color:#AAB5D6}
   </div>
   <div class="composer">
    <span class="attach">♧</span>
+   <button id="memoryToggle" class="utility-toggle" type="button" onclick="manageMemory()" title="Smart Memory">🧠</button>
+   <button id="voiceToggle" class="utility-toggle" type="button" onclick="startVoiceInput()" title="Voice input">🎙️</button>
+   <button id="speakToggle" class="utility-toggle" type="button" onclick="toggleVoiceReplies()" aria-pressed="false" title="Read replies aloud">🔊</button>
    <textarea id="prompt" rows="1" placeholder="Ask me anything..."></textarea>
    <button id="thinkToggle" class="think-toggle" type="button" onclick="toggleThinkMode()" aria-pressed="false" title="Enable deeper thinking">✦ Think</button>
    <button class="send" onclick="sendMessage()">➤</button>
@@ -1167,7 +1170,77 @@ let googleReady=false;
 let selectedRole="Default";
 let thinkMode=false;
 let showAllRecents=false;
+let savedMemory=JSON.parse(localStorage.getItem("krishna_memory")||"[]");
+let voiceReplies=false;
+let activeRecognition=null;
 
+function manageMemory(){
+ const choice=prompt("Krishna AI Smart Memory 🧠\n1 = Add memory\n2 = View memories\n3 = Clear all memories");
+ if(choice==="1"){
+  const value=prompt("What should Krishna AI remember? (Only save details you choose to share)");
+  if(value&&value.trim()){
+   savedMemory.push(value.trim().slice(0,250));
+   savedMemory=savedMemory.slice(-30);
+   localStorage.setItem("krishna_memory",JSON.stringify(savedMemory));
+   alert("Memory saved on this device.");
+  }
+ }else if(choice==="2"){
+  alert(savedMemory.length?savedMemory.map((item,i)=>(i+1)+". "+item).join("\n"):"No saved memories yet.");
+ }else if(choice==="3"&&confirm("Clear all saved memories from this browser?")){
+  savedMemory=[];
+  localStorage.removeItem("krishna_memory");
+  alert("All saved memories cleared.");
+ }
+}
+function toggleVoiceReplies(){
+ voiceReplies=!voiceReplies;
+ const button=document.getElementById("speakToggle");
+ button.classList.toggle("active",voiceReplies);
+ button.setAttribute("aria-pressed",String(voiceReplies));
+ if(!voiceReplies&&window.speechSynthesis)window.speechSynthesis.cancel();
+}
+function speakReply(reply){
+ if(!voiceReplies||!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const clean=String(reply).replace(/```[\s\S]*?```/g," code omitted ").replace(/[#*_>\[\]()]/g," ").slice(0,3500);
+ const utterance=new SpeechSynthesisUtterance(clean);
+ utterance.lang=/[\u0900-\u097F]/.test(clean)?"hi-IN":"en-IN";
+ utterance.rate=1;
+ window.speechSynthesis.speak(utterance);
+}
+function startVoiceInput(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("Voice input is not supported in this browser. Please use an updated Chrome browser or type your message.");
+  return;
+ }
+ if(activeRecognition){activeRecognition.stop();return;}
+ const recognition=new SpeechRecognition();
+ activeRecognition=recognition;
+ recognition.lang="hi-IN";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ const button=document.getElementById("voiceToggle");
+ button.classList.add("active");
+ recognition.onresult=event=>{
+  const input=document.getElementById("prompt");
+  input.value=event.results[0][0].transcript;
+  input.dispatchEvent(new Event("input"));
+  sendMessage();
+ };
+ recognition.onerror=event=>{
+  if(event.error!=="no-speech")alert("Microphone issue: "+event.error+". You can type instead.");
+ };
+ recognition.onend=()=>{
+  activeRecognition=null;
+  button.classList.remove("active");
+ };
+ try{recognition.start();}catch(error){
+  activeRecognition=null;
+  button.classList.remove("active");
+  alert("Microphone could not start. Check browser microphone permission.");
+ }
+}
 function useSuggestion(value){
  const input=document.getElementById("prompt");
  input.value=value;
@@ -1312,6 +1385,11 @@ async function sendMessage(){
  document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;
+ if(savedMemory.length){
+  requestMessage="User-approved saved memory (use only when relevant):\n"+
+   savedMemory.map((item,i)=>(i+1)+". "+item).join("\n")+
+   "\n\nCurrent message: "+requestMessage;
+ }
  if(selectedRole!=="Default"){
   requestMessage="Please respond using this role or style: "+selectedRole+
   ". Keep your normal safety and accuracy rules.\n\nUser message: "+message;
@@ -1327,6 +1405,7 @@ async function sendMessage(){
   document.querySelector(".orb")?.classList.remove("thinking");
   if(!response.ok)throw new Error(data.error||"Request failed");
   addMessage(data.reply,"bot");
+  speakReply(data.reply);
   history.push({role:"assistant",content:data.reply});
   if(!currentChat){
    currentChat=Date.now();
@@ -1492,6 +1571,26 @@ waitForGoogle();
  }
 }
 @media(prefers-reduced-motion:reduce){.orb-core{animation:none!important}}
+</style>
+<style>
+/* HIDE TEXTAREA SCROLL ARROWS */
+textarea{overflow-y:hidden!important;scrollbar-width:none!important;resize:none!important}
+textarea::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.utility-toggle{
+ flex:0 0 auto;min-width:34px;height:34px;padding:0 7px;
+ border:1px solid #65DFFF55;border-radius:14px;
+ color:#e9e8ff;background:#171b43;cursor:pointer;font-size:15px;
+}
+.utility-toggle:hover,.utility-toggle.active{
+ background:linear-gradient(135deg,#8065FF,#246b9d);
+ border-color:#65DFFF;box-shadow:0 0 13px #8065FF66;
+}
+@media(max-width:600px){
+ .composer{gap:5px;padding:6px 8px}
+ .utility-toggle{min-width:29px;height:30px;padding:0 5px;font-size:13px}
+ .attach{font-size:16px;padding:2px}
+ .send{width:34px;height:34px;flex:0 0 34px}
+}
 </style>
 </body>
 </html>

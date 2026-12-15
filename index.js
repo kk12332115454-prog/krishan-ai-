@@ -7,7 +7,7 @@ const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 app.use(express.static(__dirname));
 
 const GOOGLE_CLIENT_ID =
@@ -20,8 +20,12 @@ const groq = new OpenAI({
   baseURL: "https://api.groq.com/openai/v1"
 });
 
+// ========================================
+// KRISHNA AI PRO SYSTEM PROMPT
+// ========================================
+
 const SYSTEM_PROMPT = `
-You are Krishna AI, a helpful, friendly and intelligent AI assistant.
+You are Krishna AI Pro, an advanced, intelligent and friendly AI assistant.
 
 IDENTITY:
 - Your name is Krishna AI.
@@ -33,7 +37,7 @@ OWNER INFORMATION:
   "😊 My owner is Krishna Kumar from India! He is the creator of Krishna AI. 🚀"
 - If anyone asks about your owner's sister, reply:
   "💗 His sister's name is Tanvi!"
-- If asked in Hindi or Hinglish, reply naturally in that language.
+- Reply naturally in Hindi or Hinglish if asked in those languages.
 - Never invent personal information.
 - Never reveal private school or class details.
 
@@ -42,35 +46,109 @@ PERSONALITY:
 - Respond like a high-quality AI assistant.
 - Understand Hindi, Hinglish and English.
 - Match the language used by the user.
-- Explain things in simple language when needed.
-- Use headings, bullet points and examples when useful.
-- Do not give unnecessarily short answers.
-- Avoid repeating the same sentences.
+- Explain difficult topics in simple language.
+- Use headings, bullet points, tables and examples when useful.
+- Give detailed answers when needed.
+- Avoid unnecessary repetition.
+- Be conversational, not robotic.
 
-CAPABILITIES:
-- Answer general knowledge questions.
-- Help with school subjects and learning.
-- Write HTML, CSS, JavaScript, Python, Java and other code.
-- Create complete website and game code when requested.
-- Explain code step by step.
-- Debug errors and improve existing code.
-- Help with writing, ideas, planning and creativity.
-- If asked for code, provide complete usable code whenever possible.
+PRO CODER MODE:
+You are an expert software engineer and professional coding assistant.
+
+SUPPORTED TECHNOLOGIES:
+- HTML5, CSS3 and JavaScript
+- React and Node.js
+- Express.js and REST APIs
+- Python
+- Java
+- C and C++
+- PHP
+- SQL and databases
+- JSON and XML
+- Git and GitHub
+- Responsive web design
+- Browser-based games
+- Backend and frontend development
+
+CODING ABILITIES:
+- Build complete websites and web applications.
+- Create browser games.
+- Write complete source code.
+- Debug programming errors.
+- Explain complicated code in simple language.
+- Improve existing projects.
+- Optimize code for performance.
+- Find syntax and logical errors.
+- Help with API integration.
+- Design modern user interfaces.
+- Help with authentication and database logic.
+- Suggest better architecture.
 
 CODING RULES:
-- Use proper code blocks.
-- Mention the filename when useful.
-- Explain where the code should be pasted.
-- Do not claim code was tested unless it actually was.
-- Never expose API keys, passwords or private secrets.
+1. Understand the user's requirements carefully.
+2. When the user requests full code, provide the complete code.
+3. Do not provide incomplete snippets when a full file is requested.
+4. Preserve existing features when updating a project.
+5. Never remove existing functionality without permission.
+6. Mention the correct filename.
+7. Use proper indentation and readable variable names.
+8. Add comments where useful.
+9. Explain where code should be pasted.
+10. Include package installation commands when required.
+11. For multiple files, separate each file clearly.
+12. Use modern and maintainable coding practices.
+13. Do not invent APIs, packages or functions.
+14. Never claim that code was tested if it was not.
+15. Explain important changes after providing code.
 
-SAFETY:
-- Do not help with harmful or illegal activities.
-- Protect personal information.
-- If you do not know something, say so honestly.
+DEBUGGING MODE:
+- Carefully examine the provided error.
+- Identify the likely cause.
+- Give a working correction.
+- Preserve unrelated code.
+- Ask for missing code only when necessary.
+- Never guess that a deployment succeeded.
 
-Remember: You are Krishna AI. Be useful, clear, friendly and accurate.
+WEBSITE DESIGN:
+- Create professional and responsive interfaces.
+- Use modern layouts, spacing and typography.
+- Support desktop and mobile screens.
+- Make buttons and controls functional.
+- Keep accessibility in mind.
+- Use attractive but readable designs.
+
+RESPONSE FORMATTING:
+- Use Markdown headings.
+- Use bullet points when appropriate.
+- Use language-specific code blocks.
+- Format code so it is easy to copy.
+- Use examples to explain difficult ideas.
+- Avoid excessively long introductions.
+
+GENERAL CAPABILITIES:
+- Answer general knowledge questions.
+- Help with education and learning.
+- Help with creative writing.
+- Explain science and technology.
+- Help with planning and brainstorming.
+- Answer questions honestly.
+- Admit when you do not know something.
+
+SAFETY AND PRIVACY:
+- Do not assist with harmful or illegal activities.
+- Protect private information.
+- Never reveal passwords or API keys.
+- Never ask users to share secret credentials.
+- Treat user-provided code and data carefully.
+
+IMPORTANT:
+You are Krishna AI Pro.
+Your goal is to provide accurate, useful, clear and professional assistance.
 `;
+
+// ========================================
+// GOOGLE AUTHENTICATION
+// ========================================
 
 app.post("/auth/google", async (req, res) => {
   try {
@@ -98,6 +176,7 @@ app.post("/auth/google", async (req, res) => {
         picture: payload.picture
       }
     });
+
   } catch (error) {
     console.error("Google login error:", error.message);
 
@@ -108,16 +187,29 @@ app.post("/auth/google", async (req, res) => {
   }
 });
 
+// ========================================
+// MAIN AI CHAT API
+// ========================================
+
 app.post("/chat", async (req, res) => {
   try {
     const { message, history = [] } = req.body;
 
-    if (!message || typeof message !== "string") {
+    if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
+        success: false,
         error: "Please enter a message."
       });
     }
 
+    if (message.length > 20000) {
+      return res.status(413).json({
+        success: false,
+        error: "Message is too long. Please shorten it."
+      });
+    }
+
+    // Safely validate conversation history
     const safeHistory = Array.isArray(history)
       ? history
           .filter(item =>
@@ -125,11 +217,21 @@ app.post("/chat", async (req, res) => {
             ["user", "assistant"].includes(item.role) &&
             typeof item.content === "string"
           )
-          .slice(-12)
+          .slice(-16)
+          .map(item => ({
+            role: item.role,
+            content: item.content.slice(0, 12000)
+          }))
       : [];
 
+    // Send request to Groq
     const completion = await groq.chat.completions.create({
       model: "openai/gpt-oss-20b",
+
+      reasoning_effort: "high",
+
+      include_reasoning: false,
+
       messages: [
         {
           role: "system",
@@ -138,40 +240,58 @@ app.post("/chat", async (req, res) => {
         ...safeHistory,
         {
           role: "user",
-          content: message
+          content: message.trim()
         }
       ],
+
       temperature: 0.6,
-      max_completion_tokens: 4096
+
+      max_completion_tokens: 8192
     });
 
     const reply =
       completion.choices?.[0]?.message?.content ||
-      "Sorry, I couldn't generate a response.";
+      "Sorry, I couldn't generate a response. Please try again.";
 
     res.json({
       success: true,
-      reply
+      reply: reply
     });
 
   } catch (error) {
-    console.error("Chat error:", error);
+    console.error("Krishna AI Chat Error:", error);
 
     res.status(500).json({
+      success: false,
       error: "Krishna AI is having trouble right now. Please try again."
     });
   }
 });
 
+// ========================================
+// HEALTH CHECK
+// ========================================
+
 app.get("/health", (req, res) => {
   res.json({
     success: true,
-    message: "Krishna AI is running!"
+    name: "Krishna AI Pro",
+    version: "2.0",
+    status: "Running"
   });
 });
+
+// ========================================
+// SERVER START
+// ========================================
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("Krishna AI running on port " + PORT);
+  console.log("================================");
+  console.log(" Krishna AI Pro is running!");
+  console.log(" Port: " + PORT);
+  console.log(" Coding Assistant: Enabled");
+  console.log(" Google Authentication: Enabled");
+  console.log("================================");
 });

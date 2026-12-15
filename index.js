@@ -148,6 +148,92 @@ Your goal is to provide accurate, useful, clear and professional assistance.
 `;
 
 // ========================================
+// GEMINI RETRY FUNCTION
+// ========================================
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function callGemini(contents) {
+  const maxAttempts = 3;
+  const retryableStatuses = [429, 500, 502, 503, 504];
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      console.log(`Gemini request attempt ${attempt}/${maxAttempts}`);
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+          },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: SYSTEM_PROMPT }]
+            },
+            contents,
+            generationConfig: {
+              temperature: 0.6,
+              maxOutputTokens: 4096
+            }
+          }),
+          signal: AbortSignal.timeout(30000)
+        }
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        return result;
+      }
+
+      const errorMessage =
+        result.error?.message || "Unknown Gemini error";
+
+      console.error(
+        `Gemini API Error (${response.status}):`,
+        errorMessage
+      );
+
+      if (
+        !retryableStatuses.includes(response.status) ||
+        attempt === maxAttempts
+      ) {
+        const error = new Error(errorMessage);
+        error.status = response.status;
+        throw error;
+      }
+
+    } catch (error) {
+      if (error.status) {
+        throw error;
+      }
+
+      console.error(
+        `Gemini connection error on attempt ${attempt}:`,
+        error.message
+      );
+
+      if (attempt === maxAttempts) {
+        throw new Error(
+          "Gemini is temporarily unavailable. Please try again."
+        );
+      }
+    }
+
+    const waitTime = attempt * 1500;
+
+    console.log(`Retrying Gemini in ${waitTime}ms...`);
+
+    await sleep(waitTime);
+  }
+
+  throw new Error("Gemini request failed after retries.");
+}
+
+// ========================================
 // GOOGLE AUTHENTICATION
 // ========================================
 
@@ -219,7 +305,8 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    // Safely validate and limit conversation history
+    // Validate and limit conversation history
+
     const safeHistory = Array.isArray(history)
       ? history
           .filter(item =>
@@ -234,7 +321,8 @@ app.post("/chat", async (req, res) => {
           }))
       : [];
 
-    // Gemini conversation format
+    // Build Gemini conversation
+
     const contents = [];
 
     for (const item of safeHistory) {
@@ -252,7 +340,8 @@ app.post("/chat", async (req, res) => {
       }
     }
 
-    // Gemini conversations should start with a user message
+    // Conversation must begin with user
+
     while (contents.length && contents[0].role !== "user") {
       contents.shift();
     }
@@ -269,42 +358,9 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    // Call Gemini API
-    const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }]
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 4096
-          }
-        })
-      }
-    );
+    // Call Gemini with automatic retry
 
-    const result = await geminiResponse.json();
-
-    if (!geminiResponse.ok) {
-      console.error(
-        "Gemini API Error:",
-        geminiResponse.status,
-        result.error?.message || "Unknown Gemini error"
-      );
-
-      return res.status(502).json({
-        success: false,
-        error: "Gemini API request failed. Please try again."
-      });
-    }
+    const result = await callGemini(contents);
 
     const reply = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
@@ -312,23 +368,37 @@ app.post("/chat", async (req, res) => {
       .trim();
 
     if (!reply) {
+      console.error(
+        "Gemini returned no text:",
+        JSON.stringify(result.promptFeedback || {})
+      );
+
       return res.status(502).json({
         success: false,
         error: "Gemini returned an empty response. Please try again."
       });
     }
 
-    res.json({
+    console.log("Gemini reply generated successfully.");
+
+    return res.json({
       success: true,
       reply
     });
 
   } catch (error) {
-    console.error("Krishna AI Gemini Chat Error:", error.message);
+    console.error("Krishna AI Chat Error:", error.message);
 
-    res.status(500).json({
+    if (error.status === 429 || error.status === 503) {
+      return res.status(503).json({
+        success: false,
+        error: "Gemini is busy right now. Please try again in a moment."
+      });
+    }
+
+    return res.status(502).json({
       success: false,
-      error: "Krishna AI is having trouble right now. Please try again."
+      error: "Krishna AI could not get a response. Please try again."
     });
   }
 });
@@ -341,9 +411,10 @@ app.get("/health", (req, res) => {
   res.json({
     success: true,
     name: "Krishna AI Pro",
-    version: "3.0",
+    version: "3.1",
     model: GEMINI_MODEL,
     provider: "Google Gemini",
+    retrySystem: "Enabled",
     status: "Running"
   });
 });
@@ -359,6 +430,7 @@ app.listen(PORT, () => {
   console.log(" Krishna AI Pro is running!");
   console.log(" Port: " + PORT);
   console.log(" AI Provider: Google Gemini");
+  console.log(" Automatic Retry: Enabled");
   console.log(" Coding Assistant: Enabled");
   console.log(" Google Authentication: Enabled");
   console.log("================================");

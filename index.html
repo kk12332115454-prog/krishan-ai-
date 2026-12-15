@@ -2170,5 +2170,103 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 @media(prefers-reduced-motion:reduce){.meteor{animation:none!important;display:none!important}}
 </style>
 
+
+<style id="phone-layout-final">
+/* Phone-first layout: safe areas, usable chat height, and a compact two-row composer */
+@media (max-width: 600px) {
+  html, body { width:100%; height:100%; height:100dvh; overflow:hidden; }
+  body { overscroll-behavior:none; }
+  .topbar {
+    position:fixed !important; inset:0 0 auto 0 !important;
+    height:58px !important; min-height:58px !important;
+    padding:0 max(10px, env(safe-area-inset-left)) 0 max(10px, env(safe-area-inset-right)) !important;
+    z-index:40 !important;
+  }
+  .top-actions { min-width:0; gap:7px !important; }
+  .topbar .brand { font-size:16px !important; white-space:nowrap; }
+  .topbar .icon-btn { padding:8px 10px !important; }
+  .topbar .login { max-width:128px; padding:8px 9px !important; font-size:10px !important; white-space:nowrap; }
+  .profile { min-width:0; }
+  .profile span { max-width:62px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .main {
+    position:fixed !important; inset:58px 0 0 !important;
+    width:100% !important; height:auto !important; min-height:0 !important;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom)) !important;
+    display:flex !important; flex-direction:column !important;
+    overflow:hidden !important; z-index:3 !important;
+  }
+  #messages {
+    flex:1 1 auto !important; min-height:0 !important; width:100% !important;
+    padding:8px 1px 12px !important; gap:11px !important;
+    overflow-x:hidden !important; overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  }
+  .welcome {
+    width:100% !important; max-width:100% !important; margin:auto !important;
+    padding:8px 2px !important; gap:10px !important; transform:none !important;
+  }
+  .welcome h1 { font-size:clamp(21px,6vw,27px) !important; line-height:1.2; }
+  .welcome-subtitle { max-width:290px; font-size:12px !important; }
+  .orb { width:118px !important; height:118px !important; margin:0 0 2px !important; }
+  .orb-core { width:98px !important; height:98px !important; }
+  .quick-cards { width:100% !important; max-width:420px; gap:8px !important; margin-top:4px !important; }
+  .quick-card { min-width:0; min-height:62px !important; padding:9px 8px !important; gap:4px !important; }
+  .quick-card span { font-size:16px !important; }
+  .quick-card strong { font-size:10px !important; line-height:1.25; }
+  .quick-card small { font-size:9px !important; line-height:1.25; }
+  .message { max-width:100% !important; padding:11px 12px !important; font-size:14px !important; line-height:1.6; }
+  .message.bot pre { max-width:100%; font-size:12px; }
+  .input-area {
+    flex:0 0 auto !important; width:100% !important; max-width:none !important;
+    margin:6px 0 0 !important; padding:8px !important;
+    border-radius:18px !important; overflow:visible !important;
+  }
+  .roles { gap:5px !important; padding:0 2px 7px !important; }
+  .role-select { min-width:0 !important; max-width:145px !important; height:30px !important; font-size:11px !important; }
+  .role-add { width:29px !important; height:29px !important; flex:0 0 29px !important; }
+  .composer {
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-rows:34px auto !important;
+    align-items:center !important; gap:7px !important;
+    padding:7px !important; border-radius:16px !important;
+  }
+  .composer .attach { display:none !important; }
+  .composer .utility-toggle, .composer .think-toggle {
+    width:100% !important; min-width:0 !important; height:32px !important;
+    padding:0 3px !important; font-size:13px !important;
+    border-radius:10px !important; justify-self:stretch;
+  }
+  #prompt {
+    grid-column:1 / 4 !important; grid-row:2 !important;
+    width:100% !important; min-width:0 !important;
+    min-height:38px !important; max-height:104px !important;
+    height:38px !important; padding:9px 5px !important;
+    font-size:16px !important; line-height:1.35;
+  }
+  .send {
+    grid-column:4 !important; grid-row:2 !important;
+    width:38px !important; height:38px !important;
+    justify-self:center; align-self:center;
+  }
+  .hint { font-size:9px !important; margin-top:6px !important; }
+  .drawer {
+    width:min(320px,88vw) !important;
+    padding-top:calc(14px + env(safe-area-inset-top)) !important;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom)) !important;
+    z-index:60 !important;
+  }
+  .overlay { z-index:55 !important; }
+  .meteor-field { opacity:.55; }
+}
+@media (max-width:360px) {
+  .topbar .brand { font-size:14px !important; }
+  .topbar .login { max-width:105px; font-size:9px !important; }
+  .composer { gap:5px !important; padding:6px !important; }
+  .composer .utility-toggle, .composer .think-toggle { font-size:11px !important; }
+  .quick-card { padding:8px 6px !important; }
+}
+</style>
+
 </body>
 </html>

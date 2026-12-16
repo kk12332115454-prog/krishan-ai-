@@ -1422,7 +1422,26 @@ function closeDrawer(){
  document.getElementById("overlay").classList.remove("show");
 }
 function showFeatureNotice(feature){
- alert(feature+" feature abhi connect nahi hai. Isko next update mein activate kar sakte hain.");
+ closeDrawer();
+ if(feature==="Images"){
+  if(typeof krishnaOpenImageStudio==="function")krishnaOpenImageStudio();
+  else alert("Image Studio load nahi hua. Page refresh karke try karein.");
+  return;
+ }
+ if(feature==="Library"){
+  const picker=document.getElementById("krishnaFileInput");
+  if(picker){picker.click();return;}
+  alert("File Library abhi load nahi hui. Page refresh karke try karein.");
+  return;
+ }
+ if(feature==="Plugins"){
+  alert("Krishna AI ke built-in tools: Image Studio, PDF/DOCX/TXT reader, image understanding, CSV analysis, code preview, voice input aur web research. External plugin connections abhi available nahi hain.");
+  return;
+ }
+ if(feature==="More"){
+  if(typeof krishnaOpenQuickTools==="function")krishnaOpenQuickTools();
+  else alert("Quick Tools load nahi hue. Page refresh karke try karein.");
+ }
 }
 function toggleMoreRecents(){
  showAllRecents=!showAllRecents;

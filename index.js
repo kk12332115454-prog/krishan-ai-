@@ -174,11 +174,11 @@ VISUAL LEARNING MODE:
 - For educational or explanatory topics, include one compact visual diagram when it genuinely improves understanding. Skip diagrams for greetings, casual chat, simple yes/no replies, pure translations, and text-only requests.
 - Use exactly one fenced Mermaid code block with a simple flowchart: start with "flowchart TD" or "flowchart LR".
 - STRICT SYNTAX: use only simple node declarations and arrows. Example:
-  ```mermaid
+  \`\`\`mermaid
   flowchart TD
     A["Start"] --> B["Understand the idea"]
     B --> C["Use the result"]
-  ```
+  \`\`\`
 - Give every node a short unique ID made only of English letters/numbers (A, B, C1). Put every visible label inside double quotes and square brackets, like A["Hindi label"].
 - Use only --> for connections. Keep diagrams to 3-6 nodes.
 - Do NOT use parentheses in node IDs, unquoted labels, special symbols in IDs, HTML, icons, emojis, subgraphs, styling, classDef, click actions, comments, or Mermaid init directives.

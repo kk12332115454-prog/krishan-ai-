@@ -2376,5 +2376,48 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 }
 </style>
 
+
+<style id="mobile-animation-containment">
+/* Stop decorative motion from shifting outside the phone viewport. */
+@media (max-width:600px) {
+  html, body { max-width:100%; overflow-x:clip!important; }
+  body { position:relative; }
+  .ambient-effects {
+    position:fixed!important; inset:0!important;
+    width:100vw!important; max-width:100vw!important;
+    overflow:hidden!important; clip-path:inset(0)!important;
+    pointer-events:none!important;
+  }
+  .ambient-effects > *, .ambient-stars, .ambient-glow, .meteor-field {
+    max-width:100%!important;
+  }
+  .ambient-glow {
+    width:112vw!important; height:76vw!important;
+    max-width:none!important; max-height:420px!important;
+  }
+  .ambient-glow-one { left:-8%!important; right:auto!important; }
+  .ambient-glow-two { right:-8%!important; left:auto!important; }
+  @keyframes auroraDrift {
+    0%{transform:translate3d(0,0,0) scale(.92);opacity:.12}
+    100%{transform:translate3d(5vw,5vh,0) scale(1.06);opacity:.22}
+  }
+  @keyframes auroraDriftTwo {
+    0%{transform:translate3d(0,0,0) scale(.96);opacity:.12}
+    100%{transform:translate3d(-5vw,-4vh,0) scale(1.05);opacity:.22}
+  }
+  .meteor { max-width:none!important; }
+  @keyframes meteorFall {
+    0%{transform:translate3d(0,-18vh,0) rotate(-32deg);opacity:0}
+    8%{opacity:.85}
+    82%{opacity:.7}
+    100%{transform:translate3d(9vw,112vh,0) rotate(-32deg);opacity:0}
+  }
+  .topbar,.main,.drawer,.overlay,#krishnaSplash {
+    max-width:100vw;
+    box-sizing:border-box;
+  }
+}
+</style>
+
 </body>
 </html>

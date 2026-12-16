@@ -2870,11 +2870,37 @@ function krishnaDownloadQr(){
 function krishnaCalculate(){
  const value=document.getElementById("krishnaCalcInput").value.trim();
  const out=document.getElementById("krishnaCalcResult");
- if(!/^[0-9+*/().%\s-]+$/.test(value)){out.textContent="Only basic arithmetic expressions are supported.";return;}
+ const tokens=value.match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g)||[];
+ if(!value||tokens.join("")!==value.replace(/\\s+/g,"")){out.textContent="Only basic arithmetic expressions are supported.";return;}
+ let index=0;
+ function factor(){
+  const token=tokens[index++];
+  if(token==="+")return factor();
+  if(token==="-")return -factor();
+  if(token==="("){const v=expression();if(tokens[index++]!==")")throw Error("Bracket");return v;}
+  const n=Number(token);if(!Number.isFinite(n))throw Error("Number");return n;
+ }
+ function term(){
+  let v=factor();
+  while(["*","/","%"].includes(tokens[index])){
+   const op=tokens[index++],b=factor();
+   if((op==="/"||op==="%")&&b===0)throw Error("Zero");
+   v=op==="*"?v*b:op==="/"?v/b:v%b;
+  }
+  return v;
+ }
+ function expression(){
+  let v=term();
+  while(tokens[index]==="+"||tokens[index]==="-"){
+   const op=tokens[index++],b=term();v=op==="+"?v+b:v-b;
+  }
+  return v;
+ }
  try{
-  const result=Function('"use strict";return ('+value+')')();
-  out.textContent=Number.isFinite(result)?"Result: "+result:"Please check the calculation.";
- }catch(e){out.textContent="Invalid calculation.";}
+  const result=expression();
+  if(index!==tokens.length||!Number.isFinite(result))throw Error("Invalid");
+  out.textContent="Result: "+result;
+ }catch(e){out.textContent="Invalid calculation. Check brackets and operators.";}
 }
 document.querySelectorAll(".krishna-modal").forEach(modal=>modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open");}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".krishna-modal.open").forEach(m=>m.classList.remove("open"));});

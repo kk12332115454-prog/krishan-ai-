@@ -1265,6 +1265,9 @@ textarea::placeholder{color:#AAB5D6}
    <button type="button" onclick="krishnaExportDocument()">⇩ Export answer</button>
    <button type="button" onclick="krishnaSearchChats()">⌕ Search chats</button>
    <button type="button" onclick="krishnaExportChat()">⇩ Export chat</button>
+   <button type="button" onclick="krishnaOpenImageStudio()">✧ Image Studio</button>
+   <button type="button" onclick="krishnaOpenVideoMaker()">▶ Video Maker</button>
+   <button type="button" onclick="krishnaOpenQuickTools()">⌘ Quick Tools</button>
   </div>
   <div id="krishnaFileStatus" class="krishna-file-status" aria-live="polite"></div>
   <div class="composer">
@@ -2689,6 +2692,192 @@ function krishnaSearchChats(){
  const selected=matches[Number(choice)-1];
  if(selected){openChat(selected.id);closeDrawer();}
 }
+</script>
+
+
+<style id="krishna-super-app-tools">
+.krishna-modal{position:fixed;inset:0;z-index:1200;background:#17203966;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:14px}
+.krishna-modal.open{display:flex}
+.krishna-modal-card{width:min(760px,96vw);max-height:92vh;overflow:auto;background:#fff;color:#27314b;border:1px solid #dfe5f3;border-radius:20px;padding:18px;box-shadow:0 24px 90px #25335a35}
+.krishna-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.krishna-modal-head h2{font-size:19px;margin:0}
+.krishna-modal button,.krishna-modal select,.krishna-modal input,.krishna-modal textarea{font:inherit}
+.krishna-modal button{border:1px solid #d9def0;border-radius:10px;padding:9px 12px;background:#f3f4ff;color:#39446a;cursor:pointer}
+.krishna-modal button.primary{background:linear-gradient(110deg,#7267ec,#529eea);color:#fff;border:0}
+.krishna-modal textarea,.krishna-modal input,.krishna-modal select{width:100%;padding:10px;border:1px solid #dce2f0;border-radius:10px;background:#fbfcff;color:#25304b;margin:5px 0 12px}
+.krishna-modal label{font-size:12px;color:#69748e;font-weight:700}
+.krishna-modal .tool-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.krishna-modal .tool-row>*{flex:1;min-width:120px}
+.krishna-generated-image{display:block;max-width:100%;max-height:55vh;object-fit:contain;margin:14px auto;border-radius:12px;background:#eef1f8}
+.krishna-tool-note{font-size:12px;color:#75809a;line-height:1.5}
+#krishnaVideoCanvas{width:100%;max-height:330px;aspect-ratio:16/9;background:#e9edf6;border-radius:12px;object-fit:contain}
+#krishnaQrOutput{display:grid;place-items:center;min-height:180px;background:#f7f8fc;border-radius:12px;margin:10px 0}
+#krishnaQrOutput img,#krishnaQrOutput canvas{max-width:100%}
+@media(max-width:600px){.krishna-modal-card{padding:13px;border-radius:15px}.krishna-modal-head h2{font-size:17px}}
+</style>
+
+<div class="krishna-modal" id="krishnaImageModal" role="dialog" aria-modal="true" aria-label="Image Studio">
+ <div class="krishna-modal-card">
+  <div class="krishna-modal-head"><h2>✧ Krishna AI Image Studio</h2><button onclick="krishnaCloseModal('krishnaImageModal')">Close ✕</button></div>
+  <label for="krishnaImagePrompt">Describe the image</label>
+  <textarea id="krishnaImagePrompt" rows="3" placeholder="A dreamy purple galaxy over a futuristic city, cinematic lighting..."></textarea>
+  <div class="tool-row"><div><label for="krishnaImageSize">Image size</label><select id="krishnaImageSize"><option value="1024,1024">Square</option><option value="1280,720">Landscape</option><option value="720,1280">Portrait</option></select></div><div><label for="krishnaImageStyle">Style</label><select id="krishnaImageStyle"><option value="">Auto</option><option value="cinematic, highly detailed">Cinematic</option><option value="anime illustration">Anime</option><option value="3D render">3D</option><option value="watercolor illustration">Watercolor</option><option value="minimal vector art">Vector</option></select></div></div>
+  <div class="tool-row"><button class="primary" id="krishnaGenerateImageBtn" onclick="krishnaGenerateImage()">Generate Image</button><button onclick="krishnaClearGeneratedImage()">Clear</button></div>
+  <p class="krishna-tool-note">Uses a public, rate-limited image service. Free availability, speed and output quality can change; prompts are sent to that provider. Do not enter private information.</p>
+  <div id="krishnaImageStatus" class="krishna-tool-note" aria-live="polite"></div>
+  <img id="krishnaGeneratedImage" class="krishna-generated-image" alt="Generated image" hidden>
+  <div class="tool-row" id="krishnaImageActions" hidden><button onclick="krishnaDownloadGeneratedImage()">Download image</button><button onclick="krishnaUseGeneratedImage()">Attach to chat</button></div>
+ </div>
+</div>
+<div class="krishna-modal" id="krishnaVideoModal" role="dialog" aria-modal="true" aria-label="Video Maker">
+ <div class="krishna-modal-card">
+  <div class="krishna-modal-head"><h2>▶ Free Video Maker</h2><button onclick="krishnaCloseModal('krishnaVideoModal')">Close ✕</button></div>
+  <label for="krishnaVideoFiles">Choose images for a slideshow video</label>
+  <input id="krishnaVideoFiles" type="file" accept="image/*" multiple>
+  <div class="tool-row"><div><label for="krishnaSlideSeconds">Seconds per image</label><select id="krishnaSlideSeconds"><option value="2">2 seconds</option><option value="3" selected>3 seconds</option><option value="5">5 seconds</option></select></div><div><label for="krishnaVideoQuality">Quality</label><select id="krishnaVideoQuality"><option value="720">720p</option><option value="480">480p</option></select></div></div>
+  <canvas id="krishnaVideoCanvas" width="1280" height="720"></canvas>
+  <div class="tool-row"><button class="primary" onclick="krishnaCreateSlideshow()">Create video</button><a id="krishnaVideoDownload" hidden download="krishna-ai-slideshow.webm">Download video</a></div>
+  <p class="krishna-tool-note">Creates a local slideshow video from your images. This is not AI text-to-video; everything is processed in your browser.</p>
+  <div id="krishnaVideoStatus" class="krishna-tool-note" aria-live="polite"></div>
+ </div>
+</div>
+<div class="krishna-modal" id="krishnaQuickModal" role="dialog" aria-modal="true" aria-label="Quick Tools">
+ <div class="krishna-modal-card">
+  <div class="krishna-modal-head"><h2>⌘ Quick Tools</h2><button onclick="krishnaCloseModal('krishnaQuickModal')">Close ✕</button></div>
+  <label for="krishnaQrText">QR code text or URL</label><input id="krishnaQrText" placeholder="https://example.com">
+  <div class="tool-row"><button class="primary" onclick="krishnaMakeQr()">Create QR</button><button onclick="krishnaDownloadQr()">Download QR</button></div>
+  <div id="krishnaQrOutput"></div>
+  <hr style="border:0;border-top:1px solid #e4e8f2;margin:16px 0">
+  <label for="krishnaCalcInput">Quick calculation</label><input id="krishnaCalcInput" inputmode="decimal" placeholder="Example: (125 + 75) / 4">
+  <div class="tool-row"><button class="primary" onclick="krishnaCalculate()">Calculate</button><button onclick="document.getElementById('krishnaCalcInput').value=''">Clear</button></div>
+  <div id="krishnaCalcResult" aria-live="polite"></div>
+  <p class="krishna-tool-note">QR creation and calculator run in your browser. For calculations, use basic arithmetic only.</p>
+ </div>
+</div>
+
+
+<script>
+let krishnaGeneratedImageUrl="";
+function krishnaOpenImageStudio(){document.getElementById("krishnaImageModal").classList.add("open");}
+function krishnaOpenVideoMaker(){document.getElementById("krishnaVideoModal").classList.add("open");}
+function krishnaOpenQuickTools(){document.getElementById("krishnaQuickModal").classList.add("open");}
+function krishnaCloseModal(id){document.getElementById(id)?.classList.remove("open");}
+function krishnaClearGeneratedImage(){
+ const img=document.getElementById("krishnaGeneratedImage");img.hidden=true;img.removeAttribute("src");
+ document.getElementById("krishnaImageActions").hidden=true;document.getElementById("krishnaImageStatus").textContent="";
+ krishnaGeneratedImageUrl="";
+}
+function krishnaGenerateImage(){
+ const promptText=document.getElementById("krishnaImagePrompt").value.trim();
+ if(!promptText){alert("Pehle image ka description likhein.");return;}
+ const [width,height]=document.getElementById("krishnaImageSize").value.split(",").map(Number);
+ const style=document.getElementById("krishnaImageStyle").value;
+ const fullPrompt=[promptText,style].filter(Boolean).join(", ");
+ const seed=Math.floor(Math.random()*1000000000);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?width="+width+"&height="+height+"&seed="+seed+"&nologo=true&safe=true";
+ const img=document.getElementById("krishnaGeneratedImage");
+ const status=document.getElementById("krishnaImageStatus");
+ const btn=document.getElementById("krishnaGenerateImageBtn");
+ img.hidden=true;document.getElementById("krishnaImageActions").hidden=true;
+ status.textContent="Generating image… Public free service may take a little time.";
+ btn.disabled=true;btn.textContent="Generating…";
+ const test=new Image();
+ test.onload=()=>{
+  img.src=url;img.hidden=false;krishnaGeneratedImageUrl=url;
+  status.textContent="Image ready. You can download it or attach it to your chat.";
+  document.getElementById("krishnaImageActions").hidden=false;
+  btn.disabled=false;btn.textContent="Generate Image";
+ };
+ test.onerror=()=>{
+  status.textContent="Image service did not respond. Its free legacy endpoint may be unavailable or rate-limited. Try again later.";
+  btn.disabled=false;btn.textContent="Generate Image";
+ };
+ test.src=url;
+}
+async function krishnaDownloadGeneratedImage(){
+ if(!krishnaGeneratedImageUrl)return;
+ try{
+  const response=await fetch(krishnaGeneratedImageUrl);
+  if(!response.ok)throw new Error("Download unavailable");
+  const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=objectUrl;a.download="krishna-ai-image.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);
+ }catch(e){window.open(krishnaGeneratedImageUrl,"_blank","noopener");}
+}
+async function krishnaUseGeneratedImage(){
+ if(!krishnaGeneratedImageUrl)return;
+ try{
+  const response=await fetch(krishnaGeneratedImageUrl);const blob=await response.blob();
+  const file=new File([blob],"krishna-ai-generated.png",{type:blob.type||"image/png"});
+  await krishnaHandleFiles([file]);krishnaCloseModal("krishnaImageModal");
+  document.getElementById("prompt").focus();
+ }catch(e){alert("Generated image ko chat mein attach nahi kar paye. Pehle download karke Attach se select karein.");}
+}
+async function krishnaCreateSlideshow(){
+ const files=[...document.getElementById("krishnaVideoFiles").files].filter(f=>f.type.startsWith("image/")).slice(0,30);
+ if(!files.length){alert("Pehle kuch images select karein.");return;}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){alert("Is browser mein video recording supported nahi hai.");return;}
+ const quality=Number(document.getElementById("krishnaVideoQuality").value);
+ const canvas=document.getElementById("krishnaVideoCanvas"),ctx=canvas.getContext("2d");
+ canvas.width=quality===720?1280:854;canvas.height=quality===720?720:480;
+ const stream=canvas.captureStream(24);
+ let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
+ const chunks=[];const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});
+ const status=document.getElementById("krishnaVideoStatus");
+ const seconds=Number(document.getElementById("krishnaSlideSeconds").value);
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const drawCover=img=>{
+  const scale=Math.max(canvas.width/img.width,canvas.height/img.height);
+  const w=img.width*scale,h=img.height*scale;
+  ctx.fillStyle="#10172b";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+ };
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{
+  const blob=new Blob(chunks,{type:mime});const url=URL.createObjectURL(blob);
+  const link=document.getElementById("krishnaVideoDownload");link.href=url;link.hidden=false;link.textContent="Download slideshow video";
+  status.textContent="Video ready ("+(blob.size/1048576).toFixed(1)+" MB). Download it below.";
+  stream.getTracks().forEach(t=>t.stop());
+ };
+ recorder.start();
+ try{
+  for(let i=0;i<files.length;i++){
+   const url=URL.createObjectURL(files[i]);
+   const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url;});
+   drawCover(img);URL.revokeObjectURL(url);
+   status.textContent="Creating video: "+(i+1)+" / "+files.length;
+   await wait(seconds*1000);
+  }
+  recorder.stop();
+ }catch(error){if(recorder.state!=="inactive")recorder.stop();status.textContent="Video create nahi hua: "+error.message;}
+}
+async function krishnaMakeQr(){
+ const value=document.getElementById("krishnaQrText").value.trim();if(!value){alert("Text ya URL likhein.");return;}
+ const out=document.getElementById("krishnaQrOutput");out.replaceChildren();
+ try{
+  if(!window.QRCode){
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
+  }
+  new QRCode(out,{text:value,width:180,height:180,colorDark:"#17213a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+ }catch(e){out.textContent="QR library load nahi hui. Internet connection check karein.";}
+}
+function krishnaDownloadQr(){
+ const out=document.getElementById("krishnaQrOutput");const canvas=out.querySelector("canvas");
+ const img=out.querySelector("img");const url=canvas?canvas.toDataURL("image/png"):img?.src;
+ if(!url){alert("Pehle QR create karein.");return;}
+ const a=document.createElement("a");a.href=url;a.download="krishna-ai-qr.png";a.click();
+}
+function krishnaCalculate(){
+ const value=document.getElementById("krishnaCalcInput").value.trim();
+ const out=document.getElementById("krishnaCalcResult");
+ if(!/^[0-9+*/().%\s-]+$/.test(value)){out.textContent="Only basic arithmetic expressions are supported.";return;}
+ try{
+  const result=Function('"use strict";return ('+value+')')();
+  out.textContent=Number.isFinite(result)?"Result: "+result:"Please check the calculation.";
+ }catch(e){out.textContent="Invalid calculation.";}
+}
+document.querySelectorAll(".krishna-modal").forEach(modal=>modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open");}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".krishna-modal.open").forEach(m=>m.classList.remove("open"));});
 </script>
 
 </body>

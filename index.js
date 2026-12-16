@@ -197,6 +197,7 @@ Your goal is to provide accurate, useful, clear and professional assistance.
 // ========================================
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+let geminiQuotaCooldownUntil = 0;
 
 async function callGemini(contents, useDeepThinking = false, useWebSearch = false) {
   const maxAttempts = 3;
@@ -222,7 +223,7 @@ async function callGemini(contents, useDeepThinking = false, useWebSearch = fals
             ...(useWebSearch ? { tools: [{ googleSearch: {} }] } : {}),
             generationConfig: {
               temperature: 0.6,
-              maxOutputTokens: useDeepThinking ? 8192 : 3072,
+              maxOutputTokens: useDeepThinking ? 8192 : 2048,
               ...(useDeepThinking ? {
                 thinkingConfig: { thinkingLevel: "high" }
               } : {})
@@ -471,9 +472,10 @@ app.post("/chat", async (req, res) => {
       "breaking", "update", "score", "schedule", "search online", "look up", "find online", "latest version", "current affairs", "who is the current", "आज", "अभी", "ताज़ा",
       "लेटेस्ट", "समाचार", "मौसम", "कीमत", "करंट अफेयर्स", "वर्तमान"
     ];
-    // Live Web Intelligence: attach Google Search grounding to every Gemini request.
-    // This is an on-demand search per message, not a continuous background feed.
-    const useWebSearch = true;
+    // Search only when the user enables it or the question needs fresh information.
+    // Avoiding unnecessary grounding reduces latency and conserves API quota.
+    const useWebSearch = Boolean(webMode) ||
+      webSignals.some(signal => currentLower.includes(signal));
     console.log("Response mode:", thinkMode ? "Think button" : (isComplex ? "Auto deep" : "Fast"));
     console.log("Web search:", useWebSearch ? "Enabled" : "Off");
 
@@ -483,7 +485,7 @@ app.post("/chat", async (req, res) => {
     let sources = [];
     let searchSuggestions = [];
 
-    if (GEMINI_API_KEY) {
+    if (GEMINI_API_KEY && Date.now() >= geminiQuotaCooldownUntil) {
       try {
         const result = await callGemini(contents, useDeepThinking, useWebSearch);
         reply = result.candidates?.[0]?.content?.parts
@@ -510,6 +512,13 @@ app.post("/chat", async (req, res) => {
       } catch (geminiError) {
         console.error("Gemini failed; checking Groq backup:", geminiError.message);
 
+        // A quota response will not recover on the very next chat message.
+        // Briefly skip Gemini so the backup can answer without repeating a known failure.
+        if (geminiError.status === 429) {
+          geminiQuotaCooldownUntil = Date.now() + 5 * 60 * 1000;
+          console.warn("Gemini quota cooldown enabled for 5 minutes.");
+        }
+
         if (!GROQ_API_KEY) throw geminiError;
 
         reply = await callGroq(contents);
@@ -521,7 +530,11 @@ app.post("/chat", async (req, res) => {
         }
       }
     } else {
-      console.log("Gemini key missing; using Groq backup directly.");
+      console.log(
+        GEMINI_API_KEY
+          ? "Gemini quota cooldown active; using Groq backup directly."
+          : "Gemini key missing; using Groq backup directly."
+      );
       reply = await callGroq(contents);
       providerUsed = "Groq (backup)";
       console.log("Groq backup reply generated successfully.");

@@ -2738,11 +2738,11 @@ function krishnaSearchChats(){
 <div class="krishna-modal" id="krishnaImageModal" role="dialog" aria-modal="true" aria-label="Image Studio">
  <div class="krishna-modal-card">
   <div class="krishna-modal-head"><h2>✧ Krishna AI Image Studio</h2><button onclick="krishnaCloseModal('krishnaImageModal')">Close ✕</button></div>
-  <label for="krishnaImagePrompt">Describe the image</label>
-  <textarea id="krishnaImagePrompt" rows="3" placeholder="A dreamy purple galaxy over a futuristic city, cinematic lighting..."></textarea>
+  <label for="krishnaImagePrompt">Describe the image / तस्वीर का वर्णन करें</label>
+  <textarea id="krishnaImagePrompt" rows="3" placeholder="A dreamy purple galaxy... / एक प्यारी बिल्ली बगीचे में खेल रही है..."></textarea>
   <div class="tool-row"><div><label>Image size</label><div class="krishna-tool-note">Cloudflare FLUX default size</div></div><div><label for="krishnaImageStyle">Style</label><select id="krishnaImageStyle"><option value="">Auto</option><option value="cinematic, highly detailed">Cinematic</option><option value="anime illustration">Anime</option><option value="3D render">3D</option><option value="watercolor illustration">Watercolor</option><option value="minimal vector art">Vector</option></select></div></div>
-  <div class="tool-row"><button class="primary" id="krishnaGenerateImageBtn" onclick="krishnaGenerateImage()">Generate Image</button><button onclick="krishnaClearGeneratedImage()">Clear</button></div>
-  <p class="krishna-tool-note">Uses a public, rate-limited image service. Free availability, speed and output quality can change; prompts are sent to that provider. Do not enter private information.</p>
+  <div class="tool-row"><button class="primary" id="krishnaGenerateImageBtn" onclick="krishnaGenerateImage()">Generate Image / तस्वीर बनाएं</button><button onclick="krishnaClearGeneratedImage()">Clear</button></div>
+  <p class="krishna-tool-note">English, हिंदी और Hinglish prompts supported. Hindi requests are converted into an image prompt before generation. / English, Hindi aur Hinglish mein likhein. Public Cloudflare service ki limits apply ho sakti hain; private information na likhein.</p>
   <div id="krishnaImageStatus" class="krishna-tool-note" aria-live="polite"></div>
   <img id="krishnaGeneratedImage" class="krishna-generated-image" alt="Generated image" hidden>
   <div class="tool-row" id="krishnaImageActions" hidden><button onclick="krishnaDownloadGeneratedImage()">Download image</button><button onclick="krishnaUseGeneratedImage()">Attach to chat</button></div>
@@ -2795,7 +2795,7 @@ async function krishnaGenerateImage(){
  const status=document.getElementById("krishnaImageStatus");
  const btn=document.getElementById("krishnaGenerateImageBtn");
  img.hidden=true;document.getElementById("krishnaImageActions").hidden=true;
- status.textContent="Cloudflare FLUX image bana raha hai… Please wait.";
+ status.textContent="Cloudflare FLUX image bana raha hai… / तस्वीर बन रही है, कृपया इंतज़ार करें…";
  btn.disabled=true;btn.textContent="Generating…";
  try{
   const response=await fetch("/api/image-generation",{
@@ -2811,7 +2811,7 @@ async function krishnaGenerateImage(){
  }catch(error){
   status.textContent=error.message||"Cloudflare image service did not respond. Please try again.";
  }finally{
-  btn.disabled=false;btn.textContent="Generate Image";
+  btn.disabled=false;btn.textContent="Generate Image / तस्वीर बनाएं";
  }
 }
 async function krishnaDownloadGeneratedImage(){

@@ -376,6 +376,45 @@ const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const imageRequestTimes = new Map();
 
+// Convert Hindi / Hinglish descriptions into a clear visual prompt for FLUX.
+// English prompts pass through unchanged to avoid an unnecessary Gemini request.
+async function prepareImagePrompt(input) {
+  const hasDevanagari = /[\\u0900-\\u097F]/.test(input);
+  const hasHinglish = /\\b(banao|bana|billi|ka|ki|ke|mein|me|ek|aur|wala|wali|dikhao|jaisa|jaisi|photo|tasveer|chahiye|karo|kar|sundar|achha|accha|ladki|ladka|ghar|ped|aasman|phool|paani|pani)\\b/i.test(input);
+  if (!hasDevanagari && !hasHinglish) return input;
+  if (!GEMINI_API_KEY) {
+    throw new Error("Hindi/Hinglish image prompts need GEMINI_API_KEY. Please add it in Render Environment.");
+  }
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [{
+            text: "Convert this Hindi, Hinglish, or mixed-language image request into one detailed, natural English prompt for an image-generation model. Preserve the user's exact requested subject, setting, mood, composition, and style. If the user asks for visible words or a sign, preserve those exact words and their requested language; otherwise do not add text. Return only the final English image prompt, with no explanation. Request: " + input
+          }]
+        }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+      }),
+      signal: AbortSignal.timeout(20000)
+    }
+  );
+  const result = await response.json();
+  const translated = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+  if (!response.ok || !translated) {
+    console.error("Image prompt translation failed:", response.status, result.error?.message || "No prompt returned");
+    throw new Error("Hindi prompt samajhne mein dikkat hui. Please try again or write it in English.");
+  }
+  return translated;
+}
+
 app.post("/api/image-generation", async (req, res) => {
   try {
     if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
@@ -407,6 +446,7 @@ app.post("/api/image-generation", async (req, res) => {
       }
     }
 
+    const imagePrompt = await prepareImagePrompt(prompt);
     const response = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
       {
@@ -415,7 +455,7 @@ app.post("/api/image-generation", async (req, res) => {
           "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ prompt, steps: 4 }),
+        body: JSON.stringify({ prompt: imagePrompt, steps: 4 }),
         signal: AbortSignal.timeout(90000)
       }
     );

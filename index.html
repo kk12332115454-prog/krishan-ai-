@@ -7,9 +7,9 @@
 <title>Krishna AI</title>
 <meta name="google-site-verification" content="-cLIDLA3wcQIOjbPr4-S8ph0iu0TTPq6xawLXYjdu-o">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
 
 <style>
 *{box-sizing:border-box}
@@ -1278,7 +1278,10 @@ let showAllRecents=false;
 let savedMemory=JSON.parse(localStorage.getItem("krishna_memory")||"[]");
 let voiceReplies=false;
 let activeRecognition=null;
-if(window.mermaid){
+let mermaidLoadPromise=null;
+let mermaidConfigured=false;
+function configureMermaid(){
+ if(!window.mermaid||mermaidConfigured)return;
  window.mermaid.initialize({
   startOnLoad:false,
   securityLevel:"strict",
@@ -1293,7 +1296,30 @@ if(window.mermaid){
    fontFamily:"Arial, sans-serif"
   }
  });
+ mermaidConfigured=true;
 }
+function loadMermaid(){
+ if(window.mermaid){
+  configureMermaid();
+  return Promise.resolve(window.mermaid);
+ }
+ if(!mermaidLoadPromise){
+  mermaidLoadPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+   script.async=true;
+   script.onload=()=>{
+    if(!window.mermaid){reject(new Error("Mermaid library did not initialize."));return;}
+    configureMermaid();
+    resolve(window.mermaid);
+   };
+   script.onerror=()=>reject(new Error("Mermaid library could not load."));
+   document.head.appendChild(script);
+  });
+ }
+ return mermaidLoadPromise;
+}
+
 
 
 function manageMemory(){
@@ -1547,8 +1573,24 @@ function addMessage(text,cls){
   div.appendChild(actions);
  }
  const diagrams=[...div.querySelectorAll(".ai-diagram")];
- if(diagrams.length&&window.mermaid){
+ if(diagrams.length){
   (async()=>{
+   try{
+    await loadMermaid();
+   }catch(loadError){
+    console.warn("Mermaid library could not load:",loadError);
+    diagrams.forEach(node=>{
+     const source=node.textContent.trim();
+     const note=document.createElement("div");
+     note.className="diagram-fallback-note";
+     note.textContent="Diagram preview is unavailable. The original code is shown below:";
+     const pre=document.createElement("pre");
+     pre.className="diagram-fallback-code";
+     pre.textContent=source;
+     node.replaceChildren(note,pre);
+    });
+    return;
+   }
    for(const node of diagrams){
     const source=node.textContent.trim()
      .replace(/^\s*```mermaid\s*/i,"")
@@ -2317,6 +2359,20 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
  .ai-diagram{padding:7px!important;margin:9px 0!important}
  .ai-diagram svg{width:100%!important;max-width:100%!important;height:auto!important}
  .message.bot table{font-size:12px}
+}
+</style>
+
+
+<style id="mobile-performance">
+/* Keep the premium look while reducing expensive visual effects on phones. */
+@media(max-width:600px){
+ body{animation:none!important}
+ body:before{animation:none!important;opacity:.18!important}
+ .topbar,.drawer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .topbar{background:rgba(12,7,25,.96)!important}
+ .meteor-two,.meteor-four,.meteor-five,.meteor-six{display:none!important}
+ .meteor-field{opacity:.38!important}
+ .orb{filter:drop-shadow(0 0 12px #b72cff)!important}
 }
 </style>
 

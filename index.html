@@ -1159,6 +1159,7 @@ textarea::placeholder{color:#AAB5D6}
  <div class="ambient-stars ambient-stars-two"></div>
  <div class="ambient-glow ambient-glow-one"></div>
  <div class="ambient-glow ambient-glow-two"></div>
+ <div class="meteor-name-pulse" aria-hidden="true"><span>KRISHNA AI</span></div>
  <div class="meteor-field">
   <i class="meteor meteor-one"></i><i class="meteor meteor-two"></i>
   <i class="meteor meteor-three"></i><i class="meteor meteor-four"></i>
@@ -2437,6 +2438,37 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
  .meteor-nine{left:69%;animation-delay:5.2s;animation-duration:7.8s}
  .meteor-ten{left:87%;animation-delay:6.1s;animation-duration:6.6s}
 }
+</style>
+
+
+<style id="meteor-name-pulse">
+.meteor-name-pulse{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ z-index:1;pointer-events:none;overflow:hidden;opacity:0;
+ animation:krishnaNameCycle 12s ease-in-out infinite;
+}
+.meteor-name-pulse span{
+ display:block;padding:12px 24px;border:1px solid rgba(151,125,255,.38);
+ border-radius:18px;background:rgba(8,11,30,.36);
+ color:#f4efff;font-size:clamp(23px,5vw,46px);font-weight:800;
+ letter-spacing:.2em;text-align:center;white-space:nowrap;
+ text-shadow:0 0 8px #9c7bff,0 0 22px #8065ff,0 0 42px #65dfff;
+ box-shadow:0 0 24px #8065ff33,inset 0 0 18px #65dfff12;
+ animation:krishnaNameGlow 2.4s ease-in-out infinite alternate;
+}
+@keyframes krishnaNameCycle{
+ 0%,22%{opacity:0;transform:scale(.94)}
+ 28%,47%{opacity:1;transform:scale(1)}
+ 54%,100%{opacity:0;transform:scale(1.04)}
+}
+@keyframes krishnaNameGlow{
+ from{filter:brightness(.88);text-shadow:0 0 8px #9c7bff,0 0 18px #8065ff}
+ to{filter:brightness(1.2);text-shadow:0 0 12px #9c7bff,0 0 28px #8065ff,0 0 42px #65dfff}
+}
+@media(max-width:600px){
+ .meteor-name-pulse span{font-size:clamp(17px,5.5vw,25px);letter-spacing:.13em;padding:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){.meteor-name-pulse{animation:none;opacity:.35}}
 </style>
 
 </body>

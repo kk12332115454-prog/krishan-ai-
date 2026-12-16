@@ -1255,8 +1255,20 @@ textarea::placeholder{color:#AAB5D6}
    </select>
    <button class="role-add" type="button" onclick="addRole()" title="Add custom role" aria-label="Add custom role">＋</button>
   </div>
+
+  <div class="krishna-tools" aria-label="AI tools">
+   <input id="krishnaFileInput" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,application/pdf,text/plain,text/csv,.md,.json">
+   <button type="button" onclick="document.getElementById('krishnaFileInput').click()">＋ Attach</button>
+   <button type="button" id="krishnaResearchBtn" onclick="krishnaToggleResearch()">⌕ Research</button>
+   <button type="button" onclick="krishnaPreviewCode()">▣ Code Preview</button>
+   <button type="button" onclick="krishnaAnalyzeCsv()">▤ Analyze CSV</button>
+   <button type="button" onclick="krishnaExportDocument()">⇩ Export answer</button>
+   <button type="button" onclick="krishnaSearchChats()">⌕ Search chats</button>
+   <button type="button" onclick="krishnaExportChat()">⇩ Export chat</button>
+  </div>
+  <div id="krishnaFileStatus" class="krishna-file-status" aria-live="polite"></div>
   <div class="composer">
-   <span class="attach">♧</span>
+   <button class="attach tool-attach" type="button" onclick="document.getElementById('krishnaFileInput').click()" title="Attach image, PDF, text or CSV">＋</button>
    <button id="memoryToggle" class="utility-toggle" type="button" onclick="manageMemory()" title="Smart Memory">🧠</button>
    <button id="voiceToggle" class="utility-toggle" type="button" onclick="startVoiceInput()" title="Voice input">🎙️</button>
    <button id="speakToggle" class="utility-toggle" type="button" onclick="toggleVoiceReplies()" aria-pressed="false" title="Read replies aloud">🔊</button>
@@ -1641,6 +1653,10 @@ async function sendMessage(){
  document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;
+ const outgoingImages=krishnaPendingImages.slice();
+ if(krishnaPendingContext){requestMessage+="\n\nATTACHED FILE CONTENT:\n"+krishnaPendingContext;}
+ krishnaPendingImages=[];krishnaPendingContext="";
+ krishnaSetFileStatus("");
  if(selectedRole!=="Default"){
   requestMessage="Please respond using this role or style: "+selectedRole+
   ". Keep your normal safety and accuracy rules.\n\nUser message: "+requestMessage;
@@ -1654,7 +1670,7 @@ async function sendMessage(){
   const response=await fetch("/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode,webMode})
+   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode,webMode,attachments:outgoingImages})
   });
   const data=await response.json();
   loading.remove();
@@ -2470,6 +2486,196 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 }
 @media(prefers-reduced-motion:reduce){.meteor-name-pulse{animation:none;opacity:.35}}
 </style>
+
+
+<style id="krishna-free-tools-ui">
+.krishna-tools{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 auto 8px;max-width:1120px}
+.krishna-tools button{border:1px solid #9d7ce94d;background:#17112bcc;color:#e9ddff;border-radius:10px;padding:7px 10px;font-size:11px;cursor:pointer}
+.krishna-tools button:hover,.krishna-tools button.active{background:#5d3c9970;border-color:#a98cff;box-shadow:0 0 12px #946bff33}
+.krishna-file-status{display:none;max-width:1120px;margin:0 auto 7px;padding:7px 10px;border:1px solid #8c70c755;border-radius:10px;color:#dcd2ff;font-size:11px;overflow-wrap:anywhere}
+.tool-attach{border:0;background:transparent;color:#e3d7ff;cursor:pointer}
+.krishna-preview-backdrop{position:fixed;inset:0;z-index:1000;background:#05030beF;display:flex;align-items:center;justify-content:center;padding:16px}
+.krishna-preview-window{width:min(1100px,96vw);height:min(760px,92vh);display:flex;flex-direction:column;background:#100d1d;border:1px solid #8f70d9;border-radius:16px;overflow:hidden;box-shadow:0 20px 80px #000b}
+.krishna-preview-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#fff}
+.krishna-preview-head button{background:#30234b;color:#fff;border:0;border-radius:8px;padding:8px 12px}
+.krishna-preview-window iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:600px){
+ .krishna-tools{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:0 2px 5px;scrollbar-width:none}
+ .krishna-tools button{white-space:nowrap;flex:0 0 auto;font-size:10px;padding:7px 9px}
+ .krishna-file-status{max-width:100%}
+}
+</style>
+
+
+<script>
+/* Krishna AI free productivity tools */
+let krishnaPendingImages=[];
+let krishnaPendingContext="";
+let krishnaLastCsv="";
+function krishnaSetFileStatus(message){
+ const el=document.getElementById("krishnaFileStatus");
+ if(!el)return;
+ el.textContent=message;
+ el.style.display=message?"block":"none";
+}
+function krishnaDownload(name,content,type="text/plain"){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function krishnaToggleResearch(){
+ if(typeof webMode==="undefined")return;
+ webMode=!webMode;
+ const b=document.getElementById("krishnaResearchBtn");
+ b.classList.toggle("active",webMode);
+ b.textContent=webMode?"⌕ Research ON":"⌕ Research";
+ b.title="Web-grounded research for the next message";
+}
+async function krishnaLoadPdfJs(){
+ if(window.pdfjsLib)return window.pdfjsLib;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  script.onload=resolve;script.onerror=()=>reject(new Error("PDF reader library could not load."));
+  document.head.appendChild(script);
+ });
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ return window.pdfjsLib;
+}
+async function krishnaImageData(file){
+ let dataUrl=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
+ });
+ if(dataUrl.length>1400000){
+  const image=await createImageBitmap(file);
+  const scale=Math.min(1,1400/Math.max(image.width,image.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+  canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+  dataUrl=canvas.toDataURL("image/jpeg",.78);
+ }
+ return dataUrl;
+}
+function krishnaCsvSummary(text){
+ const rows=text.trim().split(/\r?\n/).filter(Boolean);
+ if(rows.length<2)return "CSV mein analysis ke liye kam se kam header aur ek data row honi chahiye.";
+ const parseLine=line=>{
+  const out=[];let cell="",quoted=false;
+  for(let i=0;i<line.length;i++){
+   const ch=line[i];
+   if(ch==='"'&&line[i+1]==='"'){cell+='"';i++}
+   else if(ch==='"')quoted=!quoted;
+   else if(ch===","&&!quoted){out.push(cell);cell=""}
+   else cell+=ch;
+  }
+  out.push(cell);return out;
+ };
+ const headers=parseLine(rows[0]).map((v,i)=>v.trim()||("Column "+(i+1)));
+ const data=rows.slice(1,501).map(parseLine);
+ let summary="CSV DATA SUMMARY\nRows: "+(rows.length-1)+"\nColumns: "+headers.length+"\n";
+ headers.forEach((name,index)=>{
+  const values=data.map(row=>(row[index]||"").trim()).filter(Boolean);
+  const nums=values.map(Number).filter(Number.isFinite);
+  summary+="\n"+name+": "+values.length+" non-empty values";
+  if(nums.length>=Math.max(2,values.length*.65)){
+   const total=nums.reduce((a,b)=>a+b,0);
+   summary+="; numeric count "+nums.length+", sum "+total.toFixed(2)+", average "+(total/nums.length).toFixed(2)+", min "+Math.min(...nums)+", max "+Math.max(...nums);
+  }
+ });
+ return summary+"\n\nSample rows (up to 12):\n"+rows.slice(0,13).join("\n");
+}
+async function krishnaHandleFiles(files){
+ const list=[...files].slice(0,5);
+ if(!list.length)return;
+ krishnaSetFileStatus("Reading selected files…");
+ const contexts=[];
+ for(const file of list){
+  if(file.size>8*1024*1024){contexts.push(file.name+": skipped (file exceeds 8 MB).");continue;}
+  try{
+   if(file.type.startsWith("image/")){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){contexts.push(file.name+": use JPG, PNG or WebP images.");continue;}
+    const data=await krishnaImageData(file);
+    krishnaPendingImages.push({name:file.name,mimeType:data.startsWith("data:image/jpeg")?"image/jpeg":file.type,data});
+    contexts.push("Image attached: "+file.name+". Please inspect this image and answer the user's question.");
+   }else if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
+    const pdfjs=await krishnaLoadPdfJs();
+    const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+    let extracted="";
+    for(let pageNo=1;pageNo<=Math.min(pdf.numPages,30);pageNo++){
+     const page=await pdf.getPage(pageNo);const content=await page.getTextContent();
+     extracted+=content.items.map(item=>item.str).join(" ")+"\n";
+     if(extracted.length>45000)break;
+    }
+    contexts.push("PDF "+file.name+" ("+pdf.numPages+" pages; text extraction limited to first 30 pages):\n"+extracted.slice(0,45000));
+   }else if(file.type.startsWith("text/")||/\.(txt|csv|md|json)$/i.test(file.name)){
+    const text=await file.text();
+    if(/\.csv$/i.test(file.name)||file.type==="text/csv"){krishnaLastCsv=text;contexts.push("CSV "+file.name+":\n"+krishnaCsvSummary(text)+"\n\nFull CSV (limited):\n"+text.slice(0,25000));}
+    else contexts.push("File "+file.name+":\n"+text.slice(0,30000));
+   }else contexts.push(file.name+": unsupported file type.");
+  }catch(error){contexts.push(file.name+": could not read file ("+error.message+").");}
+ }
+ krishnaPendingContext=contexts.join("\n\n").slice(0,50000);
+ krishnaSetFileStatus("Ready: "+list.map(f=>f.name).join(", ")+". Ab apna question likhkar Send karein.");
+}
+document.getElementById("krishnaFileInput")?.addEventListener("change",event=>{
+ krishnaHandleFiles(event.target.files);event.target.value="";
+});
+function krishnaAnalyzeCsv(){
+ if(!krishnaLastCsv){alert("Pehle CSV file attach karein.");return;}
+ const summary=krishnaCsvSummary(krishnaLastCsv);
+ krishnaPendingContext="CSV ANALYSIS REQUEST\n"+summary+"\n\nCSV data:\n"+krishnaLastCsv.slice(0,25000);
+ const prompt=document.getElementById("prompt");
+ prompt.value="Analyze this CSV. Explain key patterns, unusual values, and useful insights. Show calculations clearly.";
+ prompt.dispatchEvent(new Event("input"));prompt.focus();
+ krishnaSetFileStatus("CSV analysis ready. Send dabayein.");
+}
+function krishnaPreviewCode(){
+ const messages=[...document.querySelectorAll("#messages .message.bot")];
+ const latest=messages[messages.length-1];
+ const code=latest?.querySelector("pre code");
+ if(!code){alert("Pehle Krishna AI se HTML/CSS/JS code generate karwayein.");return;}
+ const source=code.textContent;
+ const lang=(code.className.match(/language-([\w-]+)/)||[])[1]||"";
+ if(!/html|xml/.test(lang)&&!/<(html|!doctype|body|div|main|style|script)/i.test(source)){
+  alert("Code Preview ke liye HTML code chahiye.");return;
+ }
+ const backdrop=document.createElement("div");backdrop.className="krishna-preview-backdrop";
+ const win=document.createElement("div");win.className="krishna-preview-window";
+ const head=document.createElement("div");head.className="krishna-preview-head";
+ const title=document.createElement("strong");title.textContent="Live Code Preview";
+ const close=document.createElement("button");close.textContent="Close";close.onclick=()=>backdrop.remove();
+ head.append(title,close);
+ const frame=document.createElement("iframe");frame.setAttribute("sandbox","allow-scripts");frame.title="Sandboxed HTML preview";frame.srcdoc=source;
+ win.append(head,frame);backdrop.append(win);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove()});
+ document.body.append(backdrop);
+}
+function krishnaExportDocument(){
+ const messages=[...document.querySelectorAll("#messages .message.bot")];
+ const last=messages[messages.length-1];
+ if(!last){alert("Export karne ke liye pehle AI ka answer chahiye.");return;}
+ const clean=last.cloneNode(true);clean.querySelectorAll(".message-actions,.web-sources").forEach(n=>n.remove());
+ krishnaDownload("krishna-ai-answer.md",clean.innerText.trim(),"text/markdown");
+}
+function krishnaExportChat(){
+ if(!Array.isArray(history)||!history.length){alert("Current chat abhi empty hai.");return;}
+ krishnaDownload("krishna-ai-chat.json",JSON.stringify({exportedAt:new Date().toISOString(),messages:history},null,2),"application/json");
+}
+function krishnaSearchChats(){
+ const term=prompt("Search chats by title or message:");
+ if(!term||!term.trim())return;
+ const q=term.toLowerCase();
+ const matches=(chats||[]).filter(chat=>
+  String(chat.title||"").toLowerCase().includes(q)||
+  (chat.history||[]).some(m=>String(m.content||"").toLowerCase().includes(q))
+ );
+ if(!matches.length){alert("No matching chats found.");return;}
+ const choice=prompt("Matching chats:\n"+matches.map((c,i)=>(i+1)+". "+c.title).join("\n")+"\n\nOpen which number?");
+ const selected=matches[Number(choice)-1];
+ if(selected){openChat(selected.id);closeDrawer();}
+}
+</script>
 
 </body>
 </html>

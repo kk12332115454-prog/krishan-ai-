@@ -1731,9 +1731,9 @@ async function sendMessage(){
  history.push({role:"user",content:message});
  const loading=document.createElement("div");
  loading.className="message bot thinking";
- const imageRequest=/\\b(make|create|generate|draw|paint|produce)\\b.{0,70}\\b(image|picture|photo|illustration|wallpaper|artwork|portrait)\\b|\\b(image|picture|photo|illustration|wallpaper|artwork)\\b.{0,50}\\b(banao|bnao|bana do|generate|create|make)\\b|\\b(tasveer|तस्वीर|चित्र|फोटो|इमेज)\\b.{0,45}\\b(banao|bnao|बनाओ|बना दो|बनाइए|बना)\\b/i.test(message);
+ const imageRequest=/\b(make|create|generate|draw|paint|produce)\b.{0,70}\b(image|picture|photo|illustration|wallpaper|artwork|portrait)\b|\b(image|picture|photo|illustration|wallpaper|artwork)\b.{0,50}\b(banao|bnao|bana do|generate|create|make)\b|\b(tasveer|तस्वीर|चित्र|फोटो|इमेज)\b.{0,45}\b(banao|bnao|बनाओ|बना दो|बनाइए|बना)\b/i.test(message);
  let cleanupImageSnake=null;
- if(imageRequest&&!outgoingImages.length){
+ if(imageRequest&&!krishnaPendingImages.length){
   loading.innerHTML='<div style="font-weight:700">✨ Krishna is creating image…</div><div style="font-size:12px;opacity:.75;margin-top:4px">Please wait a moment.</div>';
   cleanupImageSnake=mountImageSnakeGame(loading);
  }else{

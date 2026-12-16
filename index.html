@@ -4,6 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090511">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>Krishna AI</title>
 <meta name="google-site-verification" content="-cLIDLA3wcQIOjbPr4-S8ph0iu0TTPq6xawLXYjdu-o">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1077,7 +1080,7 @@ textarea::placeholder{color:#AAB5D6}
  .think-toggle{padding:7px 8px;font-size:10px}
 }
 
-</style>
+\n.install-app-btn{border:1px solid #63e8ff88;background:linear-gradient(135deg,#17384a,#34205a);color:#f3edff;border-radius:10px;padding:10px 13px;cursor:pointer;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 0 18px #63e8ff20;transition:.2s}\n.install-app-btn:hover{transform:translateY(-1px);border-color:#8cecff;box-shadow:0 0 22px #63e8ff45}\n@media(max-width:600px){.install-app-btn{padding:9px 10px;font-size:12px}.top-actions{gap:7px}}\n</style>
 <style>.krishna-inline-logo{width:23px;height:20px;display:inline-block;vertical-align:-4px;margin-right:6px;fill:currentColor;filter:drop-shadow(0 0 5px #65dfff66)}.drawer-brand{display:inline-flex;align-items:center}.drawer-brand .krishna-inline-logo{width:21px;height:18px;vertical-align:middle}</style>
 <style>
 /* Compact composer controls */
@@ -1191,6 +1194,7 @@ textarea::placeholder{color:#AAB5D6}
   <div class="brand"><svg class="krishna-inline-logo" viewBox="0 0 96 80" aria-hidden="true"><path d="M18 9H78Q86 9 81 17L73 29Q71 33 65 33H13Q5 33 10 25L16 13Q17 9 18 9Z"/><path d="M14 43H75Q84 43 79 51L72 64Q70 69 63 69H10Q2 69 7 60L12 47Q13 43 14 43Z"/></svg>Krishna AI</div>
  </div>
  <div class="top-actions">
+  <button class="install-app-btn" id="installAppBtn" type="button" onclick="installKrishnaApp()" aria-label="Install Krishna AI app">↓ Install App</button>
   <button class="login" id="loginBtn" onclick="startGoogle()">Sign in with Google</button>
   <div class="profile" id="profile">
    <img id="avatar" alt="Profile">
@@ -3099,6 +3103,51 @@ function krishnaCalculate(){
 }
 document.querySelectorAll(".krishna-modal").forEach(modal=>modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open");}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".krishna-modal.open").forEach(m=>m.classList.remove("open"));});
+</script>
+
+
+<script>
+/* Krishna AI installable web app */
+let krishnaInstallPrompt=null;
+const krishnaInstallButton=document.getElementById("installAppBtn");
+function krishnaIsStandalone(){
+ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+}
+function installKrishnaApp(){
+ if(krishnaIsStandalone()){
+  alert("Krishna AI is already installed on this device.");
+  return;
+ }
+ if(krishnaInstallPrompt){
+  krishnaInstallPrompt.prompt();
+  krishnaInstallPrompt.userChoice.then(choice=>{
+   if(choice && choice.outcome==="accepted" && krishnaInstallButton) krishnaInstallButton.textContent="✓ Installed";
+   krishnaInstallPrompt=null;
+  }).catch(()=>{krishnaInstallPrompt=null;});
+  return;
+ }
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(isIOS){
+  alert('To install Krishna AI: tap the Share button in Safari, then choose "Add to Home Screen".');
+ }else{
+  alert('To install Krishna AI, open your browser menu (⋮) and choose "Install app" or "Add to Home screen".');
+ }
+}
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ krishnaInstallPrompt=event;
+ if(krishnaInstallButton) krishnaInstallButton.style.display="inline-flex";
+});
+window.addEventListener("appinstalled",()=>{
+ krishnaInstallPrompt=null;
+ if(krishnaInstallButton){krishnaInstallButton.textContent="✓ Installed";krishnaInstallButton.disabled=true;}
+});
+if(krishnaIsStandalone() && krishnaInstallButton){
+ krishnaInstallButton.textContent="✓ Installed";
+}
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(err=>console.warn("PWA service worker registration failed:",err)));
+}
 </script>
 
 </body>

@@ -2786,32 +2786,33 @@ function krishnaClearGeneratedImage(){
  document.getElementById("krishnaImageActions").hidden=true;document.getElementById("krishnaImageStatus").textContent="";
  krishnaGeneratedImageUrl="";
 }
-function krishnaGenerateImage(){
+async function krishnaGenerateImage(){
  const promptText=document.getElementById("krishnaImagePrompt").value.trim();
  if(!promptText){alert("Pehle image ka description likhein.");return;}
- const [width,height]=document.getElementById("krishnaImageSize").value.split(",").map(Number);
  const style=document.getElementById("krishnaImageStyle").value;
  const fullPrompt=[promptText,style].filter(Boolean).join(", ");
- const seed=Math.floor(Math.random()*1000000000);
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(fullPrompt)+"?width="+width+"&height="+height+"&seed="+seed+"&nologo=true&safe=true";
  const img=document.getElementById("krishnaGeneratedImage");
  const status=document.getElementById("krishnaImageStatus");
  const btn=document.getElementById("krishnaGenerateImageBtn");
  img.hidden=true;document.getElementById("krishnaImageActions").hidden=true;
- status.textContent="Generating image… Public free service may take a little time.";
+ status.textContent="Cloudflare FLUX image bana raha hai… Please wait.";
  btn.disabled=true;btn.textContent="Generating…";
- const test=new Image();
- test.onload=()=>{
-  img.src=url;img.hidden=false;krishnaGeneratedImageUrl=url;
-  status.textContent="Image ready. You can download it or attach it to your chat.";
+ try{
+  const response=await fetch("/api/image-generation",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({prompt:fullPrompt})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.success||!result.image)throw new Error(result.error||"Image generation failed.");
+  img.src=result.image;img.hidden=false;krishnaGeneratedImageUrl=result.image;
+  status.textContent="Image ready · "+(result.provider||"Cloudflare Workers AI")+". You can download it or attach it to your chat.";
   document.getElementById("krishnaImageActions").hidden=false;
+ }catch(error){
+  status.textContent=error.message||"Cloudflare image service did not respond. Please try again.";
+ }finally{
   btn.disabled=false;btn.textContent="Generate Image";
- };
- test.onerror=()=>{
-  status.textContent="Image service did not respond. Its free legacy endpoint may be unavailable or rate-limited. Try again later.";
-  btn.disabled=false;btn.textContent="Generate Image";
- };
- test.src=url;
+ }
 }
 async function krishnaDownloadGeneratedImage(){
  if(!krishnaGeneratedImageUrl)return;

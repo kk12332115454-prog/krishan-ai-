@@ -6,7 +6,7 @@ const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
 
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "12mb" }));
 app.use(express.static(__dirname));
 
 const GOOGLE_CLIENT_ID =
@@ -375,7 +375,7 @@ app.post("/auth/google", async (req, res) => {
 
 app.post("/chat", async (req, res) => {
   try {
-    const { message, history = [], thinkMode = false, webMode = false } = req.body;
+    const { message, history = [], thinkMode = false, webMode = false, attachments = [] } = req.body;
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
@@ -453,6 +453,30 @@ app.post("/chat", async (req, res) => {
       });
     }
 
+    // Accept a small number of user-selected images for Gemini vision.
+    const safeImages = Array.isArray(attachments)
+      ? attachments
+          .filter(file =>
+            file &&
+            typeof file.data === "string" &&
+            file.data.length <= 5000000 &&
+            ["image/jpeg", "image/png", "image/webp"].includes(file.mimeType)
+          )
+          .slice(0, 3)
+      : [];
+
+    if (safeImages.length) {
+      const finalUserTurn = contents[contents.length - 1];
+      for (const file of safeImages) {
+        finalUserTurn.parts.push({
+          inlineData: {
+            mimeType: file.mimeType,
+            data: file.data.replace(/^data:[^,]+,/, "")
+          }
+        });
+      }
+    }
+
     // Fast by default; use deeper reasoning for complex prompts or Think mode.
     const currentLower = currentMessage.toLowerCase();
     const complexitySignals = [
@@ -519,6 +543,9 @@ app.post("/chat", async (req, res) => {
           console.warn("Gemini quota cooldown enabled for 5 minutes.");
         }
 
+        if (safeImages.length) {
+          throw new Error("Image understanding is temporarily unavailable because Gemini could not respond. Please try again later.");
+        }
         if (!GROQ_API_KEY) throw geminiError;
 
         reply = await callGroq(contents);
@@ -535,6 +562,9 @@ app.post("/chat", async (req, res) => {
           ? "Gemini quota cooldown active; using Groq backup directly."
           : "Gemini key missing; using Groq backup directly."
       );
+      if (safeImages.length) {
+        throw new Error("Image understanding needs Gemini, which is temporarily unavailable. Please try again later.");
+      }
       reply = await callGroq(contents);
       providerUsed = "Groq (backup)";
       console.log("Groq backup reply generated successfully.");

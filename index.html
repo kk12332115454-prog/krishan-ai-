@@ -1257,7 +1257,7 @@ textarea::placeholder{color:#AAB5D6}
   </div>
 
   <div class="krishna-tools" aria-label="AI tools">
-   <input id="krishnaFileInput" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,application/pdf,text/plain,text/csv,.md,.json">
+   <input id="krishnaFileInput" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/csv,.docx,.md,.json">
    <button type="button" onclick="document.getElementById('krishnaFileInput').click()">＋ Attach</button>
    <button type="button" id="krishnaResearchBtn" onclick="krishnaToggleResearch()">⌕ Research</button>
    <button type="button" onclick="krishnaPreviewCode()">▣ Code Preview</button>
@@ -2544,6 +2544,16 @@ async function krishnaLoadPdfJs(){
  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
  return window.pdfjsLib;
 }
+async function krishnaLoadMammoth(){
+ if(window.mammoth)return window.mammoth;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";
+  script.onload=resolve;script.onerror=()=>reject(new Error("DOCX reader library could not load."));
+  document.head.appendChild(script);
+ });
+ return window.mammoth;
+}
 async function krishnaImageData(file){
  let dataUrl=await new Promise((resolve,reject)=>{
   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
@@ -2599,6 +2609,10 @@ async function krishnaHandleFiles(files){
     const data=await krishnaImageData(file);
     krishnaPendingImages.push({name:file.name,mimeType:data.startsWith("data:image/jpeg")?"image/jpeg":file.type,data});
     contexts.push("Image attached: "+file.name+". Please inspect this image and answer the user's question.");
+   }else if(file.name.toLowerCase().endsWith(".docx")||file.type==="application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
+    const mammoth=await krishnaLoadMammoth();
+    const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+    contexts.push("Word document "+file.name+":\\n"+(result.value||"").slice(0,30000));
    }else if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
     const pdfjs=await krishnaLoadPdfJs();
     const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;

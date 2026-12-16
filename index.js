@@ -415,77 +415,60 @@ async function prepareImagePrompt(input) {
   return translated;
 }
 
+async function runCloudflareImageGeneration(prompt) {
+  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+    const error = new Error("Cloudflare image generation is not configured. Check the Render Environment settings.");
+    error.status = 503;
+    throw error;
+  }
+  const imagePrompt = await prepareImagePrompt(prompt);
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt: imagePrompt, steps: 4 }),
+      signal: AbortSignal.timeout(90000)
+    }
+  );
+  const result = await response.json();
+  if (!response.ok || !result.success || !result.result?.image) {
+    console.error("Cloudflare image generation failed:", response.status, result.errors?.[0]?.message || "No image returned");
+    const error = new Error(
+      response.status === 429
+        ? "Cloudflare image limit reached or service is busy. Please try again later."
+        : response.status === 401 || response.status === 403
+          ? "Cloudflare token is invalid or missing Workers AI permissions. Check Render Environment."
+          : "Cloudflare could not generate this image. Please try again."
+    );
+    error.status = response.status || 502;
+    throw error;
+  }
+  return `data:image/jpeg;base64,${result.result.image}`;
+}
+
 app.post("/api/image-generation", async (req, res) => {
   try {
-    if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-      return res.status(503).json({
-        success: false,
-        error: "Cloudflare image generation is not configured yet. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Render Environment."
-      });
-    }
-
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
-    if (!prompt) {
-      return res.status(400).json({ success: false, error: "Please enter an image description." });
-    }
-    if (prompt.length > 1800) {
-      return res.status(413).json({ success: false, error: "Image description is too long (maximum 1800 characters)." });
-    }
-
-    // Small per-IP cooldown to reduce accidental repeated requests.
+    if (!prompt) return res.status(400).json({ success: false, error: "Please enter an image description." });
+    if (prompt.length > 1800) return res.status(413).json({ success: false, error: "Image description is too long (maximum 1800 characters)." });
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
     const now = Date.now();
     const previous = imageRequestTimes.get(ip) || 0;
-    if (now - previous < 15000) {
-      return res.status(429).json({ success: false, error: "Please wait 15 seconds before generating another image." });
-    }
+    if (now - previous < 15000) return res.status(429).json({ success: false, error: "Please wait 15 seconds before generating another image." });
     imageRequestTimes.set(ip, now);
     if (imageRequestTimes.size > 2000) {
-      for (const [key, time] of imageRequestTimes) {
-        if (now - time > 60 * 60 * 1000) imageRequestTimes.delete(key);
-      }
+      for (const [key, time] of imageRequestTimes) if (now - time > 60 * 60 * 1000) imageRequestTimes.delete(key);
     }
-
-    const imagePrompt = await prepareImagePrompt(prompt);
-    const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ prompt: imagePrompt, steps: 4 }),
-        signal: AbortSignal.timeout(90000)
-      }
-    );
-    const result = await response.json();
-
-    if (!response.ok || !result.success || !result.result?.image) {
-      console.error("Cloudflare image generation failed:", response.status, result.errors?.[0]?.message || "No image returned");
-      const error = new Error(
-        response.status === 429
-          ? "Cloudflare image limit reached or service is busy. Please try again later."
-          : response.status === 401 || response.status === 403
-            ? "Cloudflare token is invalid or missing Workers AI permissions. Check Render Environment."
-            : "Cloudflare could not generate this image. Please try again."
-      );
-      error.status = response.status || 502;
-      throw error;
-    }
-
-    return res.json({
-      success: true,
-      image: `data:image/jpeg;base64,${result.result.image}`,
-      provider: "Cloudflare Workers AI · FLUX.1 schnell"
-    });
+    const image = await runCloudflareImageGeneration(prompt);
+    return res.json({ success: true, image, provider: "Cloudflare Workers AI · FLUX.1 schnell" });
   } catch (error) {
     console.error("Cloudflare image route error:", error.message);
     const status = error.status === 429 ? 429 : error.status === 503 ? 503 : 502;
-    return res.status(status).json({
-      success: false,
-      error: error.message || "Image generation failed. Please try again."
-    });
+    return res.status(status).json({ success: false, error: error.message || "Image generation failed. Please try again." });
   }
 });
 
@@ -562,6 +545,22 @@ app.post("/chat", async (req, res) => {
     }
 
     const currentMessage = message.trim();
+
+    // Route direct image-creation requests to Cloudflare FLUX instead of returning code or instructions.
+    const asksForImage = /\b(make|create|generate|draw|paint|produce)\b.{0,70}\b(image|picture|photo|illustration|wallpaper|artwork|portrait)\b|\b(image|picture|photo|illustration|wallpaper|artwork)\b.{0,50}\b(banao|bnao|bana do|generate|create|make)\b|\b(tasveer|तस्वीर|चित्र|फोटो|इमेज)\b.{0,45}\b(banao|bnao|बनाओ|बना दो|बनाइए|बना)\b/i.test(currentMessage);
+    const isImageHowTo = /\b(how to|how do i|code|html|css|prompt for|write a prompt|explain)\b/i.test(currentMessage);
+    if (asksForImage && !isImageHowTo && !safeImages.length) {
+      const image = await runCloudflareImageGeneration(currentMessage);
+      return res.json({
+        success: true,
+        reply: "Your image is ready! ✨",
+        generatedImage: image,
+        provider: "Cloudflare Workers AI · FLUX.1 schnell",
+        sources: [],
+        searchSuggestions: [],
+        webSearchUsed: false
+      });
+    }
     const lastContent = contents[contents.length - 1];
 
     if (lastContent && lastContent.role === "user") {

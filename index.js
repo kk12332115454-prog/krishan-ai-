@@ -546,6 +546,18 @@ app.post("/chat", async (req, res) => {
 
     const currentMessage = message.trim();
 
+    // Accept a small number of user-selected images for Gemini vision.
+    const safeImages = Array.isArray(attachments)
+      ? attachments
+          .filter(file =>
+            file &&
+            typeof file.data === "string" &&
+            file.data.length <= 5000000 &&
+            ["image/jpeg", "image/png", "image/webp"].includes(file.mimeType)
+          )
+          .slice(0, 3)
+      : [];
+
     // Route direct image-creation requests to Cloudflare FLUX instead of returning code or instructions.
     const asksForImage = /\b(make|create|generate|draw|paint|produce)\b.{0,70}\b(image|picture|photo|illustration|wallpaper|artwork|portrait)\b|\b(image|picture|photo|illustration|wallpaper|artwork)\b.{0,50}\b(banao|bnao|bana do|generate|create|make)\b|\b(tasveer|तस्वीर|चित्र|फोटो|इमेज)\b.{0,45}\b(banao|bnao|बनाओ|बना दो|बनाइए|बना)\b/i.test(currentMessage);
     const isImageHowTo = /\b(how to|how do i|code|html|css|prompt for|write a prompt|explain)\b/i.test(currentMessage);
@@ -571,18 +583,6 @@ app.post("/chat", async (req, res) => {
         parts: [{ text: currentMessage }]
       });
     }
-
-    // Accept a small number of user-selected images for Gemini vision.
-    const safeImages = Array.isArray(attachments)
-      ? attachments
-          .filter(file =>
-            file &&
-            typeof file.data === "string" &&
-            file.data.length <= 5000000 &&
-            ["image/jpeg", "image/png", "image/webp"].includes(file.mimeType)
-          )
-          .slice(0, 3)
-      : [];
 
     if (safeImages.length) {
       const finalUserTurn = contents[contents.length - 1];

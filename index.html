@@ -1266,6 +1266,7 @@ textarea::placeholder{color:#AAB5D6}
    <button type="button" onclick="krishnaSearchChats()">⌕ Search chats</button>
    <button type="button" onclick="krishnaExportChat()">⇩ Export chat</button>
    <button type="button" onclick="krishnaOpenImageStudio()">✧ Image Studio</button>
+   <button type="button" onclick="krishnaOpenPhotoEditor()">✎ Photo Editor</button>
    <button type="button" onclick="krishnaOpenVideoMaker()">▶ Video Maker</button>
    <button type="button" onclick="krishnaOpenQuickTools()">⌘ Quick Tools</button>
   </div>
@@ -2818,6 +2819,37 @@ function krishnaSearchChats(){
   <div class="tool-row" id="krishnaImageActions" hidden><button onclick="krishnaDownloadGeneratedImage()">Download image</button><button onclick="krishnaUseGeneratedImage()">Attach to chat</button></div>
  </div>
 </div>
+<div class="krishna-modal" id="krishnaPhotoEditorModal" role="dialog" aria-modal="true" aria-label="Photo Editor">
+ <div class="krishna-modal-card">
+  <div class="krishna-modal-head"><h2>✎ Krishna AI Photo Editor</h2><button onclick="krishnaCloseModal('krishnaPhotoEditorModal')">Close ✕</button></div>
+  <p class="krishna-tool-note">Upload a photo, adjust it, add text, and download. Editing happens locally in your browser.</p>
+  <label for="krishnaEditorFile">Choose a photo</label>
+  <input id="krishnaEditorFile" type="file" accept="image/jpeg,image/png,image/webp">
+  <canvas id="krishnaEditorCanvas" class="krishna-generated-image" width="800" height="500" aria-label="Edited photo preview"></canvas>
+  <div class="tool-row">
+   <div><label for="krishnaEditorBrightness">Brightness</label><input id="krishnaEditorBrightness" type="range" min="0" max="200" value="100"></div>
+   <div><label for="krishnaEditorContrast">Contrast</label><input id="krishnaEditorContrast" type="range" min="0" max="200" value="100"></div>
+  </div>
+  <div class="tool-row">
+   <div><label for="krishnaEditorSaturation">Saturation</label><input id="krishnaEditorSaturation" type="range" min="0" max="200" value="100"></div>
+   <div><label for="krishnaEditorBlur">Soft blur</label><input id="krishnaEditorBlur" type="range" min="0" max="8" value="0"></div>
+  </div>
+  <div class="tool-row">
+   <div><label for="krishnaEditorFilter">Filter</label><select id="krishnaEditorFilter"><option value="none">Original</option><option value="grayscale(1)">Black &amp; white</option><option value="sepia(1)">Warm vintage</option><option value="saturate(1.35) contrast(1.08)">Vivid</option></select></div>
+   <div><label for="krishnaEditorCrop">Crop</label><select id="krishnaEditorCrop"><option value="free">Original shape</option><option value="square">Square crop</option></select></div>
+  </div>
+  <div class="tool-row">
+   <button type="button" onclick="krishnaEditorRotate(-90)">↶ Rotate left</button>
+   <button type="button" onclick="krishnaEditorRotate(90)">↷ Rotate right</button>
+   <button type="button" onclick="krishnaEditorFlip()">⇋ Flip</button>
+   <button type="button" onclick="krishnaEditorReset()">Reset</button>
+  </div>
+  <label for="krishnaEditorText">Add text (optional)</label>
+  <input id="krishnaEditorText" maxlength="80" placeholder="Write text for your photo">
+  <div class="tool-row"><button class="primary" type="button" onclick="krishnaEditorDownload()">Download edited photo</button></div>
+  <div id="krishnaEditorStatus" class="krishna-tool-note" aria-live="polite">Choose a JPG, PNG or WebP photo to begin.</div>
+ </div>
+</div>
 <div class="krishna-modal" id="krishnaVideoModal" role="dialog" aria-modal="true" aria-label="Video Maker">
  <div class="krishna-modal-card">
   <div class="krishna-modal-head"><h2>▶ Free Video Maker</h2><button onclick="krishnaCloseModal('krishnaVideoModal')">Close ✕</button></div>
@@ -2847,6 +2879,79 @@ function krishnaSearchChats(){
 
 <script>
 let krishnaGeneratedImageUrl="";
+let krishnaEditorSource=null;
+let krishnaEditorRotation=0;
+let krishnaEditorFlipped=false;
+function krishnaOpenPhotoEditor(){document.getElementById("krishnaPhotoEditorModal").classList.add("open");}
+function krishnaEditorStatus(message){document.getElementById("krishnaEditorStatus").textContent=message;}
+function krishnaEditorReset(){
+ ["Brightness","Contrast","Saturation"].forEach(id=>document.getElementById("krishnaEditor"+id).value=100);
+ document.getElementById("krishnaEditorBlur").value=0;
+ document.getElementById("krishnaEditorFilter").value="none";
+ document.getElementById("krishnaEditorCrop").value="free";
+ document.getElementById("krishnaEditorText").value="";
+ krishnaEditorRotation=0;krishnaEditorFlipped=false;
+ krishnaEditorRender();
+}
+function krishnaEditorRotate(degrees){if(!krishnaEditorSource)return;krishnaEditorRotation=(krishnaEditorRotation+degrees+360)%360;krishnaEditorRender();}
+function krishnaEditorFlip(){if(!krishnaEditorSource)return;krishnaEditorFlipped=!krishnaEditorFlipped;krishnaEditorRender();}
+function krishnaEditorRender(){
+ if(!krishnaEditorSource)return;
+ const canvas=document.getElementById("krishnaEditorCanvas"),ctx=canvas.getContext("2d");
+ const img=krishnaEditorSource;
+ let sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;
+ if(document.getElementById("krishnaEditorCrop").value==="square"){
+  const side=Math.min(sw,sh);sx=(sw-side)/2;sy=(sh-side)/2;sw=side;sh=side;
+ }
+ const scale=Math.min(1,1400/Math.max(sw,sh));
+ const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+ const sideways=krishnaEditorRotation%180!==0;
+ canvas.width=sideways?h:w;canvas.height=sideways?w:h;
+ ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(krishnaEditorRotation*Math.PI/180);
+ ctx.scale(krishnaEditorFlipped?-1:1,1);
+ const brightness=Number(document.getElementById("krishnaEditorBrightness").value);
+ const contrast=Number(document.getElementById("krishnaEditorContrast").value);
+ const saturation=Number(document.getElementById("krishnaEditorSaturation").value);
+ const blur=Number(document.getElementById("krishnaEditorBlur").value);
+ const filter=document.getElementById("krishnaEditorFilter").value;
+ ctx.filter="brightness("+brightness+"%) contrast("+contrast+"%) saturate("+saturation+"%) blur("+blur+"px) "+(filter==="none"?"":filter);
+ ctx.drawImage(img,sx,sy,sw,sh,-w/2,-h/2,w,h);ctx.restore();ctx.filter="none";
+ const overlay=document.getElementById("krishnaEditorText").value.trim();
+ if(overlay){
+  const fontSize=Math.max(22,Math.round(canvas.width*.055));
+  ctx.save();ctx.font="bold "+fontSize+"px Arial";ctx.textAlign="center";ctx.textBaseline="bottom";
+  ctx.lineWidth=Math.max(2,fontSize*.12);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle="#fff";
+  ctx.strokeText(overlay,canvas.width/2,canvas.height-24,canvas.width-40);
+  ctx.fillText(overlay,canvas.width/2,canvas.height-24,canvas.width-40);ctx.restore();
+ }
+ krishnaEditorStatus("Preview updated. Your original file stays unchanged.");
+}
+document.getElementById("krishnaEditorFile")?.addEventListener("change",event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){krishnaEditorStatus("Please choose a JPG, PNG or WebP photo.");return;}
+ if(file.size>12*1024*1024){krishnaEditorStatus("Photo is larger than 12 MB. Please choose a smaller image.");return;}
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{if(krishnaEditorSource)URL.revokeObjectURL(krishnaEditorSource.src);krishnaEditorSource=img;krishnaEditorRotation=0;krishnaEditorFlipped=false;krishnaEditorReset();URL.revokeObjectURL(url);};
+ img.onerror=()=>{URL.revokeObjectURL(url);krishnaEditorStatus("Could not open this photo.");};
+ img.src=url;
+});
+["Brightness","Contrast","Saturation","Blur","Filter","Crop","Text"].forEach(name=>{
+ const el=document.getElementById("krishnaEditor"+name);
+ el?.addEventListener(name==="Text"?"input":"input",krishnaEditorRender);
+ el?.addEventListener("change",krishnaEditorRender);
+});
+function krishnaEditorDownload(){
+ if(!krishnaEditorSource){krishnaEditorStatus("Please choose a photo first.");return;}
+ const canvas=document.getElementById("krishnaEditorCanvas");
+ canvas.toBlob(blob=>{
+  if(!blob){krishnaEditorStatus("Could not export this photo.");return;}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="krishna-ai-edited-photo.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  krishnaEditorStatus("Edited photo downloaded.");
+ },"image/png");
+}
+
 function krishnaOpenImageStudio(){document.getElementById("krishnaImageModal").classList.add("open");}
 function krishnaOpenVideoMaker(){document.getElementById("krishnaVideoModal").classList.add("open");}
 function krishnaOpenQuickTools(){document.getElementById("krishnaQuickModal").classList.add("open");}

@@ -2998,3 +2998,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 
 </body>
 </html>
+
+
+<style id="fix-meteor-title-overlap">
+/* Keep the ambient stars and meteors, but remove the duplicate pulsing title
+   that was appearing over the welcome heading and subtitle. */
+.ambient-effects .meteor-name-pulse{display:none!important;opacity:0!important;animation:none!important}
+</style>

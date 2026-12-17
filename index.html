@@ -1157,6 +1157,11 @@ textarea::placeholder{color:#AAB5D6}
  .splash-letters span{animation:none!important;opacity:0}
 }
 </style>
+<style id="youtube-support-button-style">
+.youtube-support-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border-radius:10px;border:1px solid rgba(255,75,75,.48);background:linear-gradient(135deg,#ff3434,#b90035);color:#fff;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 5px 22px rgba(255,30,65,.2);white-space:nowrap;transition:transform .18s ease,box-shadow .18s ease}
+.youtube-support-btn:hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(255,30,65,.34)}
+@media(max-width:600px){.topbar{padding-left:10px;padding-right:10px}.top-actions{gap:6px}.youtube-support-btn{padding:9px 10px;font-size:11px}.install-app-btn{padding:9px 10px;font-size:11px}}
+</style>
 </head>
 
 <body>
@@ -1234,6 +1239,7 @@ textarea::placeholder{color:#AAB5D6}
  </div>
  <div class="top-actions">
   <button class="install-app-btn" id="installAppBtn" type="button" onclick="installKrishnaApp()" aria-label="Install Krishna AI app">↓ Install App</button>
+  <a class="youtube-support-btn" id="youtubeSupportBtn" href="https://www.youtube.com/@VORTEX_AIM_SWORD?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to VORTEX AIM SWORD on YouTube">▶ Subscribe</a>
   <button class="login" id="loginBtn" onclick="startGoogle()">Sign in with Google</button>
   <div class="profile" id="profile">
    <img id="avatar" alt="Profile">

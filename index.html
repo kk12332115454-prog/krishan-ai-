@@ -1257,6 +1257,7 @@ textarea::placeholder{color:#AAB5D6}
   <button class="side-link" onclick="showFeatureNotice('Library')"><span>▤</span> Library</button>
   <button class="side-link" onclick="showFeatureNotice('Plugins')"><span>◉</span> Plugins</button>
   <button class="side-link" onclick="showFeatureNotice('More')"><span>✣</span> More</button>
+  <button class="side-link ultra-pro-link" onclick="openUltraPro();closeDrawer()"><span>✦</span> Ultra Pro <small>PREMIUM</small></button>
  </nav>
 
  <div class="recent-title">RECENTS</div>
@@ -1274,6 +1275,22 @@ textarea::placeholder{color:#AAB5D6}
   </div>
  </div>
 </aside>
+
+<div class="krishna-modal ultra-pro-modal" id="ultraProModal" role="dialog" aria-modal="true" aria-labelledby="ultraProTitle">
+ <div class="krishna-modal-card ultra-pro-card">
+  <div class="krishna-modal-head"><h2 id="ultraProTitle">✦ Krishna AI Ultra Pro</h2><button onclick="closeUltraPro()">Close ✕</button></div>
+  <div class="ultra-pro-hero"><span class="ultra-pro-orb">✦</span><div><div class="ultra-pro-eyebrow">PREMIUM MEMBERSHIP</div><h3>Go beyond ordinary AI.</h3><p>More powerful tools, a smoother workflow and premium capabilities in one Krishna AI experience.</p></div></div>
+  <div class="ultra-pro-grid">
+   <div class="ultra-pro-feature"><b>✧ Advanced AI</b><span>Premium AI modes and smarter workflows.</span></div>
+   <div class="ultra-pro-feature"><b>▧ Creative Studio</b><span>Enhanced image and creative tools.</span></div>
+   <div class="ultra-pro-feature"><b>⌘ Pro Workspace</b><span>More room for projects, files and productivity.</span></div>
+   <div class="ultra-pro-feature"><b>⚡ Priority experience</b><span>Designed for a faster, focused workflow.</span></div>
+  </div>
+  <div class="ultra-pro-plan"><div><strong>Ultra Pro subscription</strong><span>Paid plan · Monthly billing</span></div><strong class="ultra-pro-price">Price to be announced</strong></div>
+  <p class="ultra-pro-note">Premium checkout is not connected yet. No payment will be taken from this screen. Subscription price and payment verification will be added after the payment account is configured.</p>
+  <button class="ultra-pro-cta" onclick="alert('Ultra Pro checkout is not active yet. Payment setup is still required.')">Ultra Pro — Coming soon</button>
+ </div>
+</div>
 
 <main class="main">
  <div id="messages">
@@ -1464,6 +1481,14 @@ function toggleDrawer(){
 function closeDrawer(){
  document.getElementById("drawer").classList.remove("open");
  document.getElementById("overlay").classList.remove("show");
+}
+function openUltraPro(){
+ const modal=document.getElementById("ultraProModal");
+ if(modal)modal.classList.add("open");
+}
+function closeUltraPro(){
+ const modal=document.getElementById("ultraProModal");
+ if(modal)modal.classList.remove("open");
 }
 function showFeatureNotice(feature){
  closeDrawer();
@@ -3403,6 +3428,40 @@ if("serviceWorker" in navigator){
  #krishnaSplash .krishna-feature{margin-bottom:8px!important}
  #krishnaSplash .krishna-credits{margin-top:8px!important;margin-bottom:8px!important}
 }
+</style>
+
+
+<style id="krishna-ultra-pro-sidebar">
+.ultra-pro-link{
+ margin-top:7px!important;
+ background:linear-gradient(100deg,#f1e6ff,#e8f8ff)!important;
+ border:1px solid #cfc2ff!important;
+ color:#5542b8!important;
+ box-shadow:0 5px 18px #8c7bdf18;
+ font-weight:700!important;
+}
+.ultra-pro-link span{color:#8b62e9!important}
+.ultra-pro-link small{
+ margin-left:auto;padding:3px 6px;border-radius:6px;
+ background:linear-gradient(100deg,#8b5cf6,#38bdf8);
+ color:white;font-size:8px;letter-spacing:.5px;font-weight:800;
+}
+.ultra-pro-modal{z-index:100000}
+.ultra-pro-card{width:min(620px,calc(100vw - 28px));max-height:min(88vh,760px);overflow:auto}
+.ultra-pro-hero{display:flex;align-items:center;gap:18px;padding:17px;border-radius:17px;background:linear-gradient(120deg,#eee8ff,#e8f8ff);border:1px solid #dcd9fa}
+.ultra-pro-orb{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#8b5cf6,#35bde7);color:white;font-size:29px;box-shadow:0 8px 24px #8b5cf655}
+.ultra-pro-eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#7664c8}
+.ultra-pro-hero h3{margin:5px 0;color:#25304c;font-size:21px}
+.ultra-pro-hero p{margin:0;color:#69748e;font-size:12px;line-height:1.55}
+.ultra-pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.ultra-pro-feature{display:flex;flex-direction:column;gap:6px;padding:13px;border-radius:13px;background:#f7f8fd;border:1px solid #e4e8f4;color:#36415e}
+.ultra-pro-feature b{font-size:12px}.ultra-pro-feature span{font-size:11px;line-height:1.45;color:#7a849b}
+.ultra-pro-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #d9d8f3;border-radius:13px;background:#f2f0ff;color:#303b59}
+.ultra-pro-plan div{display:flex;flex-direction:column;gap:4px}.ultra-pro-plan div strong{font-size:13px}.ultra-pro-plan div span{font-size:11px;color:#7b849b}
+.ultra-pro-price{font-size:13px;color:#6b58c9;text-align:right}
+.ultra-pro-note{font-size:11px;line-height:1.55;color:#818ba0}
+.ultra-pro-cta{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(100deg,#8264e9,#40b9e8);color:white;font-weight:800;cursor:pointer}
+@media(max-width:480px){.ultra-pro-hero{align-items:flex-start;padding:13px}.ultra-pro-orb{width:45px;height:45px;flex-basis:45px;font-size:23px}.ultra-pro-hero h3{font-size:18px}.ultra-pro-grid{gap:7px}.ultra-pro-feature{padding:10px}.ultra-pro-plan{align-items:flex-start;flex-direction:column}.ultra-pro-price{text-align:left}}
 </style>
 
 </body>

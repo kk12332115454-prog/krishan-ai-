@@ -1277,7 +1277,8 @@ textarea::placeholder{color:#AAB5D6}
 </aside>
 
 <div id="emberUltraScreen" aria-label="Krishna AI Ultra Pro chat workspace">
-<div class="ember-meteor-shower" aria-hidden="true">
+<div id="ember-meteor-layer" class="ember-meteor-shower" aria-hidden="true"><i class="ember-meteor m1"></i><i class="ember-meteor m2"></i><i class="ember-meteor m3"></i><i class="ember-meteor m4"></i><i class="ember-meteor m5"></i><i class="ember-meteor m6"></i><i class="ember-meteor m7"></i><i class="ember-meteor m8"></i><i class="ember-meteor m9"></i><i class="ember-meteor m10"></i></div>
+ <div class="ember-meteor-shower" aria-hidden="true">
   <i class="ember-meteor m1"></i><i class="ember-meteor m2"></i><i class="ember-meteor m3"></i><i class="ember-meteor m4"></i><i class="ember-meteor m5"></i>
   <i class="ember-meteor m6"></i><i class="ember-meteor m7"></i><i class="ember-meteor m8"></i><i class="ember-meteor m9"></i><i class="ember-meteor m10"></i>
  </div>
@@ -3612,7 +3613,23 @@ body.ember-ultra-active .input-area .send{background:linear-gradient(135deg,#ff9
 @keyframes emberMeteorFall{0%{opacity:0;transform:translate3d(0,-15vh,0) rotate(32deg)}7%{opacity:.95}65%{opacity:.75}100%{opacity:0;transform:translate3d(-32vw,125vh,0) rotate(32deg)}}
 @media(prefers-reduced-motion:reduce){.ember-meteor{animation:none;display:none}}
 </style>
-</body>
+<style id="krishna-ember-meteor-layer">
+.ember-meteor-shower{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.ember-meteor{position:absolute;top:-24%;left:var(--mx);width:2px;height:var(--ml);opacity:0;transform:rotate(32deg);border-radius:99px;filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);animation:emberMeteorFall var(--md) linear var(--delay) infinite}
+.ember-meteor:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,currentColor 65%,#fff8df 100%);border-radius:inherit}
+.ember-meteor.m1{--mx:8%;--ml:135px;--md:5.8s;--delay:.3s;color:#ff4d2d}
+.ember-meteor.m2{--mx:21%;--ml:95px;--md:7s;--delay:2.2s;color:#ffd45d}
+.ember-meteor.m3{--mx:34%;--ml:160px;--md:6.4s;--delay:1.1s;color:#ff6234}
+.ember-meteor.m4{--mx:47%;--ml:110px;--md:7.6s;--delay:3.4s;color:#ffe078}
+.ember-meteor.m5{--mx:62%;--ml:145px;--md:5.9s;--delay:1.8s;color:#ff4928}
+.ember-meteor.m6{--mx:76%;--ml:120px;--md:6.8s;--delay:4.2s;color:#ffd15b}
+.ember-meteor.m7{--mx:91%;--ml:165px;--md:7.4s;--delay:.8s;color:#ff5b31}
+.ember-meteor.m8{--mx:15%;--ml:80px;--md:8s;--delay:5.1s;color:#ffca4c}
+.ember-meteor.m9{--mx:55%;--ml:90px;--md:6.2s;--delay:4.6s;color:#ff5b32}
+.ember-meteor.m10{--mx:84%;--ml:100px;--md:8.4s;--delay:2.9s;color:#ffe17a}
+@keyframes emberMeteorFall{0%{opacity:0;transform:translate3d(0,-15vh,0) rotate(32deg)}7%{opacity:.95}65%{opacity:.75}100%{opacity:0;transform:translate3d(-32vw,125vh,0) rotate(32deg)}}
+@media(prefers-reduced-motion:reduce){.ember-meteor{animation:none;display:none}}
+</style></body>
 </html>
 
 

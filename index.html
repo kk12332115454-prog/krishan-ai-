@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#090511">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<title>Krishna AI</title>
+<title>Krishna AI Ultra Pro 10.0</title>
 <meta name="google-site-verification" content="-cLIDLA3wcQIOjbPr4-S8ph0iu0TTPq6xawLXYjdu-o">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -1283,15 +1283,11 @@ textarea::placeholder{color:#AAB5D6}
   <i class="ember-meteor m6"></i><i class="ember-meteor m7"></i><i class="ember-meteor m8"></i><i class="ember-meteor m9"></i><i class="ember-meteor m10"></i>
  </div>
  <header class="ember-topbar">
-  <div class="ember-brand">KRISHNA <span>AI</span><small>ULTRA PRO</small></div>
-  <button id="ultraCodeModeBtn" type="button" aria-pressed="false" onclick="toggleUltraCodeMode()">⌘ CODE MODE</button>
-  <div class="ember-page">01 — CHAT</div>
+  <div class="ember-brand">KRISHNA AI ULTRA PRO 10.0</div>
  </header>
  <section class="ember-chat-stage">
-  <div id="ultraCodeModeStatus" class="ember-code-status">GEMINI · GENERAL CHAT</div>
   <div id="emberMessagesHost"></div>
   <div id="emberComposerHost"></div>
-  <div class="ember-footnote">KRISHNA AI ULTRA PRO · INTELLIGENCE AT YOUR COMMAND</div>
  </section>
 </div>
 
@@ -1528,7 +1524,7 @@ function openUltraPro(){
  const welcome=document.getElementById("welcome");
  if(welcome){
   const heading=welcome.querySelector("h1");if(heading)heading.textContent="I'm Krishna AI.";
-  const subtitle=welcome.querySelector(".welcome-subtitle");if(subtitle)subtitle.textContent="Ultra Pro intelligence is active. What shall we explore?";
+  const subtitle=welcome.querySelector(".welcome-subtitle");if(subtitle)subtitle.textContent="Tell me what you want. I’ll understand and help you build it.";
  }
  requestAnimationFrame(()=>{if(prompt)prompt.focus();});
 }
@@ -1864,6 +1860,8 @@ async function sendMessage(){
  document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
  let requestMessage=message;
+ const codingIntent=/\b(build|write|create|generate|debug|fix|refactor|review|explain|optimize|compile|program|code|website|web app|app|script|function|class|api|backend|frontend|algorithm)\b|\b(c\+\+|c\+|python|javascript|typescript|java|html|css|react|node\.js|sql|coding|code likho|website banao|app banao|error fix)\b/i.test(message);
+ if(codingIntent){requestMessage="Act as Krishna AI Ultra Pro 10.0, a highly capable Gemini-powered coding assistant. Understand the task from the user’s natural-language request without requiring a mode or tool selection. For coding tasks, provide complete, runnable solutions; explain assumptions briefly; include all required files and setup steps when a project is requested; debug supplied errors directly; never claim to execute code or edit files unless an available tool actually did so. Prefer C++ when the user explicitly asks for C++. Preserve the user’s requested language and framework. Follow safety rules.\\n\\nUser request:\\n"+requestMessage;}
  const outgoingImages=krishnaPendingImages.slice();
  if(krishnaPendingContext){requestMessage+="\n\nATTACHED FILE CONTENT:\n"+krishnaPendingContext;}
  krishnaPendingImages=[];krishnaPendingContext="";
@@ -3655,4 +3653,24 @@ body.ember-ultra-active #ultraCodeModeStatus{display:block}
 /* Keep the ambient stars and meteors, but remove the duplicate pulsing title
    that was appearing over the welcome heading and subtitle. */
 .ambient-effects .meteor-name-pulse{display:none!important;opacity:0!important;animation:none!important}
+</style>
+
+<style id="krishna-ultra-pro-10-clean-header">
+/* Ultra Pro 10.0: clean, distraction-free header */
+body.ember-ultra-active .ember-topbar{justify-content:flex-start!important}
+body.ember-ultra-active .ember-brand{
+ font-size:clamp(12px,1.6vw,15px)!important;
+ letter-spacing:2.4px!important;
+ color:#fff1e8!important;
+ background:none!important;
+ -webkit-text-fill-color:initial!important;
+ text-shadow:0 0 18px #ff743955;
+}
+body.ember-ultra-active .ember-topbar #ultraCodeModeBtn,
+body.ember-ultra-active .ember-page,
+body.ember-ultra-active #ultraCodeModeStatus,
+body.ember-ultra-active .ember-footnote{display:none!important}
+@media(max-width:600px){
+ body.ember-ultra-active .ember-brand{font-size:11px!important;letter-spacing:1.6px!important}
+}
 </style>

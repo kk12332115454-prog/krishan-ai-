@@ -3464,6 +3464,30 @@ if("serviceWorker" in navigator){
 @media(max-width:480px){.ultra-pro-hero{align-items:flex-start;padding:13px}.ultra-pro-orb{width:45px;height:45px;flex-basis:45px;font-size:23px}.ultra-pro-hero h3{font-size:18px}.ultra-pro-grid{gap:7px}.ultra-pro-feature{padding:10px}.ultra-pro-plan{align-items:flex-start;flex-direction:column}.ultra-pro-price{text-align:left}}
 </style>
 
+<style id="krishna-desktop-sidebar-click-fix">
+/* Keep the desktop drawer above page effects and make every sidebar control clickable. */
+@media (min-width: 601px) {
+  #drawer.drawer {
+    z-index: 99990 !important;
+    pointer-events: auto !important;
+    isolation: isolate;
+  }
+  #drawer.drawer.open { transform: translateX(0) !important; }
+  #drawer .side-nav,
+  #drawer .side-link,
+  #drawer #recents,
+  #drawer #showMoreBtn,
+  #drawer .drawer-head,
+  #drawer .drawer-head button {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto !important;
+  }
+  #overlay { z-index: 99980 !important; }
+  #overlay:not(.show) { pointer-events: none !important; }
+}
+#drawer .side-link { touch-action: manipulation; }
+</style>
 </body>
 </html>
 

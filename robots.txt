@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://krishan-ai.pages.dev/sitemap.xml

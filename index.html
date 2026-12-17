@@ -3801,7 +3801,37 @@ body.ember-ultra-active .input-area .send{background:linear-gradient(135deg,#ff9
 .ember-code-status{display:none;align-self:flex-start;margin:5px 0 0 4px;padding:5px 9px;border:1px solid #85432666;border-radius:20px;color:#e8a17c;background:#1a100dcc;font-size:8px;letter-spacing:1.4px}
 body.ember-ultra-active #ultraCodeModeStatus{display:block}
 @media(max-width:600px){#ultraCodeModeBtn{font-size:8px;padding:8px 10px}.ember-brand small{display:none}}
-</style></body>
+</style>
+<style id="krishna-mobile-sidebar-final-fix">
+/* Final override: keep the drawer fixed and above all page layers on phones. */
+#drawer.drawer{
+ position:fixed!important;inset:0 auto 0 0!important;
+ width:min(320px,88vw)!important;height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;
+ z-index:2147483001!important;display:flex!important;flex-direction:column!important;
+ transform:translate3d(-110%,0,0)!important;visibility:hidden!important;
+ pointer-events:none!important;box-sizing:border-box!important;
+ transition:transform .25s ease,visibility .25s ease!important;
+}
+#drawer.drawer.open{
+ transform:translate3d(0,0,0)!important;visibility:visible!important;
+ pointer-events:auto!important;
+}
+#overlay.overlay{
+ position:fixed!important;inset:0!important;z-index:2147483000!important;
+ display:block!important;visibility:hidden!important;opacity:0!important;
+ pointer-events:none!important;
+}
+#overlay.overlay.show{
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+.topbar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147482999!important}
+#drawer .drawer-head,#drawer .side-nav,#drawer .side-link,#drawer #recents,
+#drawer #showMoreBtn,#drawer .sidebar-account,#drawer .drawer-head button{
+ position:relative!important;z-index:1!important;pointer-events:auto!important;
+}
+</style>
+</body>
 </html>
 
 

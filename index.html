@@ -1201,12 +1201,26 @@ textarea::placeholder{color:#AAB5D6}
  <section class="krishna-logo-panel" aria-label="Krishna AI neon logo">
   <div class="key-brand-mark splash-mark-stage" aria-hidden="true">
    <div class="google-badge krishna-symbol-badge" aria-label="Krishna AI symbol">
-    <svg class="krishna-symbol" viewBox="0 0 520 220" role="img" aria-label="Krishna AI neon symbol">
-     <path class="neon-part neon-left" d="M76 20 C88 20 98 27 105 40 L164 137 C180 164 159 190 132 185 C112 181 99 176 79 181 C48 189 23 176 24 151 C24 141 28 132 34 122 L59 42 C63 29 68 20 76 20Z"/>
-     <path class="neon-part neon-middle" d="M190 20 C210 20 224 35 224 55 L224 164 C224 184 210 199 190 199 C170 199 156 184 156 164 L156 55 C156 35 170 20 190 20Z"/>
-     <path class="neon-part neon-right-top" d="M265 22 H383 C405 22 411 44 391 55 L292 105 C270 116 246 100 246 77 V43 C246 31 254 22 265 22Z"/>
-     <path class="neon-part neon-right-bottom" d="M292 119 L391 69 C411 59 430 78 420 99 L399 163 C394 177 383 188 366 188 H265 C242 188 237 164 257 153Z"/>
-    </svg>
+    <svg class="krishna-symbol" viewBox="0 0 900 380" role="img" aria-label="Krishna AI neon KAI logo">
+ <defs>
+  <linearGradient id="krishnaNeonSpectrum" x1="70" y1="0" x2="850" y2="0" gradientUnits="userSpaceOnUse">
+   <stop offset="0" stop-color="#00eaff"/><stop offset=".19" stop-color="#087bff"/>
+   <stop offset=".36" stop-color="#7b19ff"/><stop offset=".53" stop-color="#ff00a8"/>
+   <stop offset=".69" stop-color="#ff3c28"/><stop offset=".82" stop-color="#ffe600"/>
+   <stop offset=".92" stop-color="#53ff35"/><stop offset="1" stop-color="#00eaff"/>
+  </linearGradient>
+  <filter id="krishnaNeonGlow" x="-60%" y="-70%" width="220%" height="240%">
+   <feGaussianBlur stdDeviation="8" result="blur1"/>
+   <feGaussianBlur in="SourceGraphic" stdDeviation="19" result="blur2"/>
+   <feMerge><feMergeNode in="blur2"/><feMergeNode in="blur1"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+ </defs>
+ <g class="neon-kai-shapes" fill="#000" stroke="url(#krishnaNeonSpectrum)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" filter="url(#krishnaNeonGlow)">
+  <path class="neon-part neon-k" d="M105 82 V298 M105 190 L286 72 M105 190 L276 307"/>
+  <path class="neon-part neon-a" d="M365 286 C389 310 422 306 456 286 C511 252 558 252 613 286 C648 307 682 309 704 284 L592 78 C571 39 534 39 512 78 L374 267 C365 279 363 284 365 286 Z"/>
+  <path class="neon-part neon-i" d="M785 83 V297"/>
+ </g>
+</svg>
    </div>
   </div>
   <div class="krishna-logo-caption">KRISHNA AI</div>
@@ -3277,6 +3291,24 @@ if("serviceWorker" in navigator){
 @media(prefers-reduced-motion:reduce){
  .krishna-logo-panel,.krishna-logo-panel .google-badge.krishna-symbol-badge,.krishna-logo-panel .neon-part,.krishna-welcome-panel,.krishna-logo-caption,.krishna-get-started{animation:none!important;opacity:1!important;transform:none!important}
 }
+</style>
+
+
+<style id="krishna-kai-logo-exact-shape">
+.krishna-logo-panel .key-brand-mark.splash-mark-stage{width:min(100%,650px)!important;height:auto!important;aspect-ratio:900/380}
+.krishna-logo-panel .google-badge.krishna-symbol-badge{width:100%!important;height:100%!important}
+.krishna-logo-panel .krishna-symbol{display:block;width:100%!important;height:auto!important;overflow:visible;filter:none!important}
+.krishna-logo-panel .neon-kai-shapes{stroke:url(#krishnaNeonSpectrum);stroke-width:21;fill:#000;stroke-linecap:round;stroke-linejoin:round;filter:url(#krishnaNeonGlow)}
+.krishna-logo-panel .neon-part{opacity:0;stroke-dasharray:1;stroke-dashoffset:1;animation:krishnaKaiDraw .9s ease-out forwards!important}
+.krishna-logo-panel .neon-k{animation-delay:3.65s!important}
+.krishna-logo-panel .neon-a{animation-delay:4.15s!important}
+.krishna-logo-panel .neon-i{animation-delay:4.65s!important}
+@keyframes krishnaKaiDraw{0%{opacity:0;stroke-dashoffset:1;filter:blur(8px)}55%{opacity:1}100%{opacity:1;stroke-dashoffset:0;filter:blur(0)}}
+.krishna-logo-panel .krishna-logo-caption{margin-top:4px}
+@media(max-width:760px){
+ .krishna-logo-panel .key-brand-mark.splash-mark-stage{width:min(100%,390px)!important;height:auto!important;aspect-ratio:900/380}
+}
+@media(prefers-reduced-motion:reduce){.krishna-logo-panel .neon-part{opacity:1!important;animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}}
 </style>
 
 </body>

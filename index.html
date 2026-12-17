@@ -1196,6 +1196,13 @@ textarea::placeholder{color:#AAB5D6}
 .youtube-support-btn:hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(255,30,65,.34)}
 @media(max-width:600px){.topbar{padding-left:10px;padding-right:10px}.top-actions{gap:6px}.youtube-support-btn{padding:9px 10px;font-size:11px}.install-app-btn{padding:9px 10px;font-size:11px}}
 </style>
+<style id="krishna-ultra-voice-call">
+.ultra-voice-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+#ultraVoiceStatus{font-size:8px;letter-spacing:1.2px;color:#c6a08d}
+#ultraVoiceCallBtn{border:1px solid #9d452b;background:linear-gradient(120deg,#25130e,#3a1a10);color:#ffb27d;border-radius:999px;padding:10px 15px;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer;white-space:nowrap;box-shadow:0 0 15px #ff713322}
+#ultraVoiceCallBtn:hover,#ultraVoiceCallBtn.calling{background:linear-gradient(120deg,#a9361c,#e35a26);color:white;border-color:#ff9b65;box-shadow:0 0 22px #ff633d66}
+@media(max-width:600px){.ultra-voice-actions{gap:6px}#ultraVoiceStatus{display:none}#ultraVoiceCallBtn{padding:9px 10px;font-size:8px}.ember-topbar{gap:8px}}
+</style>
 </head>
 
 <body>
@@ -1324,6 +1331,7 @@ textarea::placeholder{color:#AAB5D6}
  </div>
  <header class="ember-topbar">
   <div class="ember-brand">KRISHNA AI ULTRA PRO 10.0</div>
+  <div class="ultra-voice-actions"><span id="ultraVoiceStatus">VOICE READY</span><button id="ultraVoiceCallBtn" type="button" onclick="toggleUltraVoiceCall()">☎ START VOICE CALL</button></div>
  </header>
  <section class="ember-chat-stage">
   <div id="emberMessagesHost"></div>
@@ -1472,7 +1480,35 @@ function speakReply(reply){
  const utterance=new SpeechSynthesisUtterance(clean);
  utterance.lang=/[\u0900-\u097F]/.test(clean)?"hi-IN":"en-IN";
  utterance.rate=1;
+ utterance.onend=()=>{if(ultraVoiceCallActive){ultraVoiceCallBusy=false;listenForUltraVoiceCall();}};
  window.speechSynthesis.speak(utterance);
+}
+let ultraVoiceCallActive=false,ultraVoiceCallBusy=false;
+function toggleUltraVoiceCall(){
+ if(ultraVoiceCallActive){stopUltraVoiceCall();return;}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR||!("speechSynthesis" in window)){alert("Voice Call ke liye updated Chrome aur microphone permission chahiye.");return;}
+ ultraVoiceCallActive=true;ultraVoiceCallBusy=false;voiceReplies=true;
+ const b=document.getElementById("ultraVoiceCallBtn"),st=document.getElementById("ultraVoiceStatus");
+ if(b){b.textContent="■ END VOICE CALL";b.classList.add("calling");}if(st)st.textContent="CONNECTING · ALLOW MICROPHONE";
+ listenForUltraVoiceCall();
+}
+function stopUltraVoiceCall(){
+ ultraVoiceCallActive=false;ultraVoiceCallBusy=false;
+ if(activeRecognition){try{activeRecognition.onend=null;activeRecognition.stop();}catch(e){}activeRecognition=null;}
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ const b=document.getElementById("ultraVoiceCallBtn"),st=document.getElementById("ultraVoiceStatus");
+ if(b){b.textContent="☎ START VOICE CALL";b.classList.remove("calling");}if(st)st.textContent="VOICE READY";
+}
+function listenForUltraVoiceCall(){
+ if(!ultraVoiceCallActive||ultraVoiceCallBusy||activeRecognition||window.speechSynthesis?.speaking)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){stopUltraVoiceCall();return;}
+ const rec=new SR();activeRecognition=rec;rec.lang="hi-IN";rec.interimResults=false;rec.maxAlternatives=1;
+ const st=document.getElementById("ultraVoiceStatus");if(st)st.textContent="LISTENING · SPEAK NOW";
+ rec.onresult=e=>{const said=e.results?.[0]?.[0]?.transcript||"";if(!said.trim())return;ultraVoiceCallBusy=true;if(st)st.textContent="KRISHNA IS THINKING…";const box=document.getElementById("prompt");box.value=said;box.dispatchEvent(new Event("input"));sendMessage();};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){stopUltraVoiceCall();alert("Microphone permission allow karke Voice Call dobara start karein.");}};
+ rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;if(ultraVoiceCallActive&&!ultraVoiceCallBusy&&!window.speechSynthesis?.speaking){if(st)st.textContent="RECONNECTING…";setTimeout(listenForUltraVoiceCall,450);}};
+ try{rec.start();}catch(e){activeRecognition=null;if(ultraVoiceCallActive)setTimeout(listenForUltraVoiceCall,800);}
 }
 function startVoiceInput(){
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1945,6 +1981,7 @@ async function sendMessage(){
   document.querySelector(".orb")?.classList.remove("thinking");
   history.pop();
   addMessage("Error: "+error.message,"bot");
+  if(ultraVoiceCallActive){ultraVoiceCallBusy=false;setTimeout(listenForUltraVoiceCall,500);}
  }
 }
 const promptBox=document.getElementById("prompt");

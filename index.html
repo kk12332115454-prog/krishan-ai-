@@ -1201,9 +1201,11 @@ textarea::placeholder{color:#AAB5D6}
  <section class="krishna-logo-panel" aria-label="Krishna AI neon logo">
   <div class="key-brand-mark splash-mark-stage" aria-hidden="true">
    <div class="google-badge krishna-symbol-badge" aria-label="Krishna AI symbol">
-    <svg class="krishna-symbol" viewBox="0 0 96 80" role="img" aria-label="Krishna AI logo">
-     <path d="M18 9H78Q86 9 81 17L73 29Q71 33 65 33H13Q5 33 10 25L16 13Q17 9 18 9Z"/>
-     <path d="M14 43H75Q84 43 79 51L72 64Q70 69 63 69H10Q2 69 7 60L12 47Q13 43 14 43Z"/>
+    <svg class="krishna-symbol" viewBox="0 0 520 220" role="img" aria-label="Krishna AI neon symbol">
+     <path class="neon-part neon-left" d="M76 20 C88 20 98 27 105 40 L164 137 C180 164 159 190 132 185 C112 181 99 176 79 181 C48 189 23 176 24 151 C24 141 28 132 34 122 L59 42 C63 29 68 20 76 20Z"/>
+     <path class="neon-part neon-middle" d="M190 20 C210 20 224 35 224 55 L224 164 C224 184 210 199 190 199 C170 199 156 184 156 164 L156 55 C156 35 170 20 190 20Z"/>
+     <path class="neon-part neon-right-top" d="M265 22 H383 C405 22 411 44 391 55 L292 105 C270 116 246 100 246 77 V43 C246 31 254 22 265 22Z"/>
+     <path class="neon-part neon-right-bottom" d="M292 119 L391 69 C411 59 430 78 420 99 L399 163 C394 177 383 188 366 188 H265 C242 188 237 164 257 153Z"/>
     </svg>
    </div>
   </div>
@@ -3230,6 +3232,50 @@ if("serviceWorker" in navigator){
  .krishna-feature{margin-bottom:12px}
  .krishna-credits{margin-top:12px;margin-bottom:10px}
  .krishna-logo-panel .key-brand-mark.splash-mark-stage{height:220px}
+}
+</style>
+
+
+<style id="krishna-neon-reference-animation">
+/* Reference-matched sequence: neon pieces form at centre, then slide right as the welcome panel appears. */
+#krishnaSplash{background:#171717!important;overflow:hidden}
+.krishna-logo-panel{transform:translateX(-20vw);animation:krishnaLogoSlideRight 1.05s 5.65s cubic-bezier(.2,.78,.2,1) forwards}
+.krishna-logo-panel .key-brand-mark.splash-mark-stage{height:250px;width:min(100%,550px)}
+.krishna-logo-panel .google-badge.krishna-symbol-badge{
+ animation:krishnaLogoForm 1.1s 3.45s ease-out both!important;
+}
+.krishna-logo-panel .krishna-symbol{width:min(100%,530px);fill:#101010;overflow:visible}
+.krishna-logo-panel .neon-part{
+ fill:#090909;filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor) drop-shadow(0 0 22px currentColor);
+}
+.krishna-logo-panel .neon-left{color:#4285ff;opacity:0;transform:translateX(-48px) scale(.88);transform-origin:center;animation:krishnaLeftReveal .85s 5.15s cubic-bezier(.2,.8,.2,1) forwards}
+.krishna-logo-panel .neon-middle{color:#e75b9c;opacity:0;animation:krishnaPartReveal .75s 4.25s ease-out forwards}
+.krishna-logo-panel .neon-right-top{color:#39d6ad;opacity:0;animation:krishnaPartReveal .75s 3.65s ease-out forwards}
+.krishna-logo-panel .neon-right-bottom{color:#f3c43c;opacity:0;animation:krishnaPartReveal .75s 4.05s ease-out forwards}
+@keyframes krishnaPartReveal{
+ 0%{opacity:0;filter:blur(12px) drop-shadow(0 0 0 transparent);transform:scale(.94)}
+ 65%{opacity:1;filter:blur(0) drop-shadow(0 0 22px currentColor);transform:scale(1.025)}
+ 100%{opacity:1;filter:blur(0) drop-shadow(0 0 15px currentColor);transform:scale(1)}
+}
+@keyframes krishnaLeftReveal{
+ 0%{opacity:0;transform:translateX(-48px) scale(.88);filter:blur(12px)}
+ 70%{opacity:1;transform:translateX(5px) scale(1.04);filter:blur(0)}
+ 100%{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}
+}
+@keyframes krishnaLogoForm{0%{opacity:0;transform:scale(.9);filter:blur(10px)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes krishnaLogoSlideRight{0%{transform:translateX(-20vw)}100%{transform:translateX(0)}}
+.krishna-welcome-panel{opacity:0;transform:translateX(-24px);animation:krishnaWelcomeIn .8s 6.15s cubic-bezier(.2,.8,.2,1) forwards}
+.krishna-logo-caption{opacity:0;animation:krishnaCaptionIn .55s 6.55s ease-out forwards}
+.krishna-get-started{opacity:0;animation:krishnaCaptionIn .55s 6.45s ease-out forwards}
+@keyframes krishnaWelcomeIn{to{opacity:1;transform:translateX(0)}}
+@keyframes krishnaCaptionIn{to{opacity:1}}
+@media(max-width:760px){
+ .krishna-logo-panel{transform:translateY(0);animation:none}
+ .krishna-welcome-panel{animation:krishnaWelcomeIn .8s 6.15s ease-out forwards}
+ .krishna-logo-panel .neon-left{animation:krishnaLeftReveal .85s 5.15s ease-out forwards}
+}
+@media(prefers-reduced-motion:reduce){
+ .krishna-logo-panel,.krishna-logo-panel .google-badge.krishna-symbol-badge,.krishna-logo-panel .neon-part,.krishna-welcome-panel,.krishna-logo-caption,.krishna-get-started{animation:none!important;opacity:1!important;transform:none!important}
 }
 </style>
 

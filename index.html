@@ -3319,6 +3319,92 @@ if("serviceWorker" in navigator){
 @keyframes krishnaKaiFade{0%{opacity:0;filter:blur(9px)}65%{opacity:1;filter:blur(1px)}100%{opacity:1;filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.krishna-logo-panel .neon-part{opacity:1!important;animation:none!important}}
 </style>
+
+<style id="krishna-intro-mobile-final">
+@media(max-width:760px){
+ #krishnaSplash{
+  box-sizing:border-box!important;
+  min-height:100vh;min-height:100svh;
+  height:100vh;height:100svh;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-content:center!important;
+  justify-items:center!important;
+  gap:clamp(12px,2.8vh,22px)!important;
+  padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+ }
+ #krishnaSplash .splash-stars{position:absolute;inset:0}
+ #krishnaSplash .krishna-logo-panel{
+  grid-row:1!important;grid-column:1!important;
+  width:100%;min-width:0;justify-self:center;
+  transform:none!important;animation:none!important;
+  margin:0!important;
+ }
+ #krishnaSplash .krishna-logo-panel .key-brand-mark.splash-mark-stage{
+  width:min(88vw,390px)!important;max-width:100%;
+  height:auto!important;aspect-ratio:900/380!important;
+  margin:0 auto!important;
+ }
+ #krishnaSplash .krishna-logo-panel .google-badge.krishna-symbol-badge{
+  width:100%!important;height:100%!important;
+ }
+ #krishnaSplash .krishna-logo-panel .krishna-symbol{width:100%!important;height:auto!important}
+ #krishnaSplash .krishna-logo-panel .krishna-logo-caption{
+  margin:0!important;font-size:9px;letter-spacing:.3em;
+ }
+ #krishnaSplash .krishna-welcome-panel{
+  grid-row:2!important;grid-column:1!important;
+  width:min(100%,480px)!important;max-width:480px;
+  justify-self:center!important;
+  margin:0!important;padding:0!important;
+  opacity:0;transform:translateY(12px);
+  animation:krishnaWelcomeIn .65s 2.05s ease-out forwards!important;
+ }
+ #krishnaSplash .krishna-welcome-panel h1{
+  font-size:clamp(20px,5.6vw,25px)!important;
+  margin:0 0 6px!important;
+ }
+ #krishnaSplash .krishna-welcome-subtitle{
+  font-size:12px!important;margin:0 0 15px!important;
+ }
+ #krishnaSplash .krishna-feature{
+  gap:10px!important;margin:0 0 12px!important;
+ }
+ #krishnaSplash .krishna-feature-icon{
+  width:32px!important;height:32px!important;flex-basis:32px!important;font-size:15px!important;
+ }
+ #krishnaSplash .krishna-feature strong{font-size:12px!important;margin:0 0 2px!important}
+ #krishnaSplash .krishna-feature p{font-size:11px!important;line-height:1.35!important}
+ #krishnaSplash .krishna-credits{
+  margin:13px 0 12px 42px!important;font-size:9px!important;line-height:1.65!important;
+ }
+ #krishnaSplash .krishna-get-started{
+  width:100%!important;height:42px!important;font-size:13px!important;
+  margin:0!important;
+ }
+ #krishnaSplash .neon-k{animation-delay:.25s!important}
+ #krishnaSplash .neon-a{animation-delay:.65s!important}
+ #krishnaSplash .neon-i{animation-delay:1.05s!important}
+ #krishnaSplash .krishna-logo-caption{animation-delay:1.25s!important}
+}
+@media(max-width:380px){
+ #krishnaSplash{gap:10px!important;padding-left:16px!important;padding-right:16px!important}
+ #krishnaSplash .krishna-logo-panel .key-brand-mark.splash-mark-stage{width:min(84vw,330px)!important}
+ #krishnaSplash .krishna-welcome-subtitle{margin-bottom:11px!important}
+ #krishnaSplash .krishna-feature{margin-bottom:9px!important}
+ #krishnaSplash .krishna-feature p{font-size:10.5px!important}
+ #krishnaSplash .krishna-credits{margin-top:10px!important;margin-bottom:10px!important}
+}
+@media(max-height:700px) and (max-width:760px){
+ #krishnaSplash{align-content:start!important;gap:8px!important;padding-top:12px!important;padding-bottom:12px!important}
+ #krishnaSplash .krishna-logo-panel .key-brand-mark.splash-mark-stage{width:min(66vw,260px)!important}
+ #krishnaSplash .krishna-welcome-subtitle{margin-bottom:9px!important}
+ #krishnaSplash .krishna-feature{margin-bottom:8px!important}
+ #krishnaSplash .krishna-credits{margin-top:8px!important;margin-bottom:8px!important}
+}
+</style>
+
 </body>
 </html>
 

@@ -6,6 +6,19 @@ const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
 
+const allowedPagesOrigin = /^https:\/\/([a-z0-9-]+\.)?(krishan-ai|krishna-ai)\.pages\.dev$/i;
+app.use((req, res, next) => {
+  const origin = req.headers.origin || "";
+  if (allowedPagesOrigin.test(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static(__dirname));
 

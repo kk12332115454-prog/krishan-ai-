@@ -1174,21 +1174,41 @@ textarea::placeholder{color:#AAB5D6}
   <i class="meteor meteor-nine"></i><i class="meteor meteor-ten"></i>
  </div>
 </div>
-<div id="krishnaSplash" aria-label="Krishna AI loading screen">
+<div id="krishnaSplash" aria-label="Krishna AI welcome screen">
  <div class="splash-stars"></div>
- <div class="key-brand-mark splash-mark-stage" aria-hidden="true">
-  <div class="google-badge krishna-symbol-badge" aria-label="Krishna AI symbol">
-   <svg class="krishna-symbol" viewBox="0 0 96 80" role="img" aria-label="White double-slash symbol">
-    <path d="M18 9H78Q86 9 81 17L73 29Q71 33 65 33H13Q5 33 10 25L16 13Q17 9 18 9Z"/>
-    <path d="M14 43H75Q84 43 79 51L72 64Q70 69 63 69H10Q2 69 7 60L12 47Q13 43 14 43Z"/>
-   </svg>
+ <section class="krishna-welcome-panel">
+  <h1>Welcome to Krishna AI</h1>
+  <p class="krishna-welcome-subtitle">Your creative AI assistant</p>
+  <div class="krishna-feature">
+   <span class="krishna-feature-icon">✦</span>
+   <div><strong>Meet Krishna AI Neon 5.0</strong><p>Smart reasoning that moves fast, with image and voice tools to try.</p></div>
   </div>
- </div>
- <div class="splash-title splash-letters" aria-label="KRISHNA"><span>K</span><span>R</span><span>I</span><span>S</span><span>H</span><span>N</span><span>A</span></div>
- <div class="splash-subtitle">KRISHNA AI</div>
- <div class="splash-loader"><i></i></div>
- <div class="splash-founder"><div>Founder: <strong>Krishna Kumar</strong></div><div>Owner: <strong>Krishna Kumar</strong></div><div class="copyright-line">© 2026 Krishna AI. All Rights Reserved.</div></div>
- <button class="splash-skip" type="button" onclick="closeKrishnaSplash()">Skip</button>
+  <div class="krishna-feature">
+   <span class="krishna-feature-icon">♧</span>
+   <div><strong>Turn ideas into apps</strong><p>Describe an idea and build websites, apps and projects with AI.</p></div>
+  </div>
+  <div class="krishna-feature">
+   <span class="krishna-feature-icon">‹ ›</span>
+   <div><strong>Create with Krishna AI</strong><p>Ask questions, write, code and explore new ideas.</p></div>
+  </div>
+  <div class="krishna-credits">
+   <div>Founder: <strong>Krishna Kumar</strong></div>
+   <div>Owner: <strong>Krishna Kumar</strong></div>
+   <div>© 2026 Krishna AI. All Rights Reserved.</div>
+  </div>
+  <button class="krishna-get-started" type="button" onclick="closeKrishnaSplash()">Get started <span>→</span></button>
+ </section>
+ <section class="krishna-logo-panel" aria-label="Krishna AI neon logo">
+  <div class="key-brand-mark splash-mark-stage" aria-hidden="true">
+   <div class="google-badge krishna-symbol-badge" aria-label="Krishna AI symbol">
+    <svg class="krishna-symbol" viewBox="0 0 96 80" role="img" aria-label="Krishna AI logo">
+     <path d="M18 9H78Q86 9 81 17L73 29Q71 33 65 33H13Q5 33 10 25L16 13Q17 9 18 9Z"/>
+     <path d="M14 43H75Q84 43 79 51L72 64Q70 69 63 69H10Q2 69 7 60L12 47Q13 43 14 43Z"/>
+    </svg>
+   </div>
+  </div>
+  <div class="krishna-logo-caption">KRISHNA AI</div>
+ </section>
 </div>
 
 <header class="topbar">
@@ -3154,6 +3174,64 @@ if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(err=>console.warn("PWA service worker registration failed:",err)));
 }
 </script>
+
+
+<style id="krishna-ai-studio-style">
+#krishnaSplash{
+ position:fixed;inset:0;z-index:99999;display:grid;
+ grid-template-columns:minmax(420px, 1fr) minmax(420px, 1fr);
+ align-items:center;justify-items:stretch;gap:clamp(35px,6vw,110px);
+ padding:clamp(35px,7vw,110px) max(7vw,32px);
+ overflow:hidden;background:#171717;color:#f4f4f4;
+ opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease;
+}
+#krishnaSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#krishnaSplash .splash-stars{opacity:.08}
+.krishna-welcome-panel{position:relative;z-index:2;width:min(100%,500px);justify-self:end}
+.krishna-welcome-panel h1{margin:0 0 12px;font:600 clamp(22px,2vw,27px)/1.25 Arial,sans-serif;letter-spacing:-.5px;color:#f0f0f0}
+.krishna-welcome-subtitle{margin:0 0 30px;color:#aaa;font:14px/1.5 Arial,sans-serif}
+.krishna-feature{display:flex;align-items:flex-start;gap:13px;margin:0 0 20px;color:#eee}
+.krishna-feature-icon{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;background:#242424;color:#eee;font-size:18px;box-shadow:0 0 14px #ffffff12}
+.krishna-feature:first-of-type .krishna-feature-icon{box-shadow:0 0 13px #328cff66,0 0 22px #ff4e9b33,0 0 28px #ffe34b22}
+.krishna-feature strong{display:block;font:500 14px/1.45 Arial,sans-serif;color:#eee;margin:1px 0 4px}
+.krishna-feature p{margin:0;color:#999;font:14px/1.5 Arial,sans-serif;max-width:440px}
+.krishna-credits{margin:24px 0 17px 52px;color:#8e8e8e;font:11px/1.8 Arial,sans-serif}
+.krishna-credits strong{color:#c8c8c8;font-weight:600}
+.krishna-get-started{width:100%;height:43px;border:0;border-radius:24px;background:#f7f7f7;color:#151515;font:500 14px Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .2s,transform .2s}
+.krishna-get-started:hover{background:#fff;transform:translateY(-1px)}
+.krishna-get-started span{font-size:19px;line-height:1}
+.krishna-logo-panel{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.krishna-logo-panel .key-brand-mark.splash-mark-stage{width:min(100%,540px);height:270px;filter:none}
+.krishna-logo-panel .google-badge.krishna-symbol-badge{
+ width:100%;height:100%;inset:0;transform:none;opacity:1;
+ display:grid;place-items:center;background:transparent;border:0;border-radius:0;overflow:visible;
+ box-shadow:none;animation:krishnaNeonLogoReveal 1s .25s ease-out both!important;
+}
+.krishna-logo-panel .krishna-symbol{width:min(100%,510px);height:auto;overflow:visible;fill:#101010;filter:
+ drop-shadow(0 0 4px #388dff) drop-shadow(0 0 12px #388dff)
+ drop-shadow(0 0 20px #a65cff) drop-shadow(0 0 27px #ff4e80)
+ drop-shadow(0 0 34px #ffca36) drop-shadow(0 0 43px #35e9bd)}
+@keyframes krishnaNeonLogoReveal{0%{opacity:0;filter:blur(10px);transform:scale(.88)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+.krishna-logo-caption{margin-top:-5px;color:#bcbcbc;font:600 11px Arial,sans-serif;letter-spacing:.32em;text-shadow:0 0 12px #8a7cff55}
+#krishnaSplash .splash-title,#krishnaSplash .splash-subtitle,#krishnaSplash .splash-loader,#krishnaSplash .splash-founder,#krishnaSplash .splash-skip{display:none!important}
+@media(max-width:760px){
+ #krishnaSplash{grid-template-columns:1fr;grid-template-rows:auto auto;gap:22px;padding:34px 24px;align-content:center;overflow:auto}
+ .krishna-welcome-panel{justify-self:center;width:min(100%,500px);grid-row:2}
+ .krishna-logo-panel{grid-row:1}
+ .krishna-logo-panel .key-brand-mark.splash-mark-stage{height:150px;width:min(100%,360px)}
+ .krishna-logo-panel .krishna-symbol{width:min(100%,320px)}
+ .krishna-logo-caption{margin-top:-2px;font-size:9px}
+ .krishna-welcome-subtitle{margin-bottom:18px}
+ .krishna-feature{margin-bottom:13px}
+ .krishna-credits{margin:16px 0 13px 0}
+}
+@media(max-height:650px) and (min-width:761px){
+ #krishnaSplash{padding-top:22px;padding-bottom:22px}
+ .krishna-feature{margin-bottom:12px}
+ .krishna-credits{margin-top:12px;margin-bottom:10px}
+ .krishna-logo-panel .key-brand-mark.splash-mark-stage{height:220px}
+}
+</style>
 
 </body>
 </html>

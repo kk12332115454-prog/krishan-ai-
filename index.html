@@ -3311,6 +3311,14 @@ if("serviceWorker" in navigator){
 @media(prefers-reduced-motion:reduce){.krishna-logo-panel .neon-part{opacity:1!important;animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}}
 </style>
 
+<style id="krishna-kai-logo-reveal-fix">
+.krishna-logo-panel .neon-part{stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:0;animation:krishnaKaiFade .8s ease-out forwards!important}
+.krishna-logo-panel .neon-k{animation-delay:3.65s!important}
+.krishna-logo-panel .neon-a{animation-delay:4.15s!important}
+.krishna-logo-panel .neon-i{animation-delay:4.65s!important}
+@keyframes krishnaKaiFade{0%{opacity:0;filter:blur(9px)}65%{opacity:1;filter:blur(1px)}100%{opacity:1;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.krishna-logo-panel .neon-part{opacity:1!important;animation:none!important}}
+</style>
 </body>
 </html>
 

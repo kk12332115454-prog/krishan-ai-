@@ -1277,18 +1277,21 @@ textarea::placeholder{color:#AAB5D6}
 </aside>
 
 <div class="krishna-modal ultra-pro-modal" id="ultraProModal" role="dialog" aria-modal="true" aria-labelledby="ultraProTitle">
- <div class="krishna-modal-card ultra-pro-card">
-  <div class="krishna-modal-head"><h2 id="ultraProTitle">✦ Krishna AI Ultra Pro</h2><button onclick="closeUltraPro()">Close ✕</button></div>
-  <div class="ultra-pro-hero"><span class="ultra-pro-orb">✦</span><div><div class="ultra-pro-eyebrow">PREMIUM MEMBERSHIP</div><h3>Go beyond ordinary AI.</h3><p>More powerful tools, a smoother workflow and premium capabilities in one Krishna AI experience.</p></div></div>
-  <div class="ultra-pro-grid">
-   <div class="ultra-pro-feature"><b>✧ Advanced AI</b><span>Premium AI modes and smarter workflows.</span></div>
-   <div class="ultra-pro-feature"><b>▧ Creative Studio</b><span>Enhanced image and creative tools.</span></div>
-   <div class="ultra-pro-feature"><b>⌘ Pro Workspace</b><span>More room for projects, files and productivity.</span></div>
-   <div class="ultra-pro-feature"><b>⚡ Priority experience</b><span>Designed for a faster, focused workflow.</span></div>
+ <div class="krishna-modal-card ultra-pro-card ultra-workspace">
+  <div class="krishna-modal-head"><div><div class="ultra-pro-eyebrow">KRISHNA AI · PREMIUM WORKSPACE</div><h2 id="ultraProTitle">✦ Ultra Pro Studio</h2></div><button onclick="closeUltraPro()">Close ✕</button></div>
+  <section class="ultra-pro-welcome"><div><span class="ultra-pro-live">YOUR AI WORKSPACE</span><h3>Make something amazing.</h3><p>Launch your creative tools directly from this workspace.</p></div><div class="ultra-pro-orb">✦</div></section>
+  <div class="ultra-pro-section-title">CREATE WITH AI</div>
+  <div class="ultra-pro-launch-grid">
+   <button class="ultra-launch-card" onclick="launchUltraTool('chat')"><span>✧</span><b>AI Chat</b><small>Ask, write and brainstorm</small><em>Open chat →</em></button>
+   <button class="ultra-launch-card" onclick="launchUltraTool('image')"><span>▧</span><b>Image Studio</b><small>Generate images from prompts</small><em>Open studio →</em></button>
+   <button class="ultra-launch-card" onclick="launchUltraTool('photo')"><span>✎</span><b>Photo Editor</b><small>Edit and enhance your photos</small><em>Edit photo →</em></button>
+   <button class="ultra-launch-card" onclick="launchUltraTool('video')"><span>▶</span><b>Video Maker</b><small>Create slideshow videos</small><em>Make video →</em></button>
+   <button class="ultra-launch-card" onclick="launchUltraTool('research')"><span>⌕</span><b>Research</b><small>Explore topics with web research</small><em>Start research →</em></button>
+   <button class="ultra-launch-card" onclick="launchUltraTool('quick')"><span>⌘</span><b>Quick Tools</b><small>QR codes and calculator</small><em>Open tools →</em></button>
   </div>
-  <div class="ultra-pro-plan"><div><strong>Ultra Pro subscription</strong><span>Paid plan · Monthly billing</span></div><strong class="ultra-pro-price">Price to be announced</strong></div>
-  <p class="ultra-pro-note">Premium checkout is not connected yet. No payment will be taken from this screen. Subscription price and payment verification will be added after the payment account is configured.</p>
-  <button class="ultra-pro-cta" onclick="alert('Ultra Pro checkout is not active yet. Payment setup is still required.')">Ultra Pro — Coming soon</button>
+  <div class="ultra-pro-section-title">WORKSPACE STATUS</div>
+  <div class="ultra-pro-status-row"><span><i class="ultra-status-dot"></i> Existing Krishna AI tools connected</span><span>Ready to use</span></div>
+  <p class="ultra-pro-note">These launchers open the tools currently available in Krishna AI. Premium subscription checkout and additional paid-only models are not connected yet.</p>
  </div>
 </div>
 
@@ -1481,6 +1484,18 @@ function toggleDrawer(){
 function closeDrawer(){
  document.getElementById("drawer").classList.remove("open");
  document.getElementById("overlay").classList.remove("show");
+}
+function launchUltraTool(tool){
+ closeUltraPro();
+ const launch={
+  chat:()=>{const el=document.querySelector('#chatForm textarea, #messageForm textarea, textarea[placeholder*="anything"], textarea[placeholder*="Ask"]');if(el){el.focus();el.scrollIntoView({behavior:"smooth",block:"center"});}else{const box=document.querySelector('.composer, .chat-input, #chatForm');if(box)box.scrollIntoView({behavior:"smooth",block:"center"});}},
+  image:()=>{if(typeof krishnaOpenImageStudio==="function")krishnaOpenImageStudio();else alert("Image Studio abhi load nahi hua.");},
+  photo:()=>{if(typeof krishnaOpenPhotoEditor==="function")krishnaOpenPhotoEditor();else alert("Photo Editor abhi load nahi hua.");},
+  video:()=>{if(typeof krishnaOpenVideoMaker==="function")krishnaOpenVideoMaker();else alert("Video Maker abhi load nahi hua.");},
+  quick:()=>{if(typeof krishnaOpenQuickTools==="function")krishnaOpenQuickTools();else alert("Quick Tools abhi load nahi hue.");},
+  research:()=>{const btn=[...document.querySelectorAll("button")].find(b=>/research/i.test(b.textContent||""));if(btn){btn.click();}else alert("Research toggle composer toolbar mein available hai.");}
+ };
+ if(launch[tool])launch[tool]();
 }
 function openUltraPro(){
  const modal=document.getElementById("ultraProModal");
@@ -3487,6 +3502,27 @@ if("serviceWorker" in navigator){
   #overlay:not(.show) { pointer-events: none !important; }
 }
 #drawer .side-link { touch-action: manipulation; }
+</style>
+<style id="krishna-ultra-pro-workspace">
+.ultra-pro-card{width:min(760px,calc(100vw - 28px));max-height:min(90vh,850px);overflow:auto}
+.ultra-pro-card .krishna-modal-head{align-items:center}
+.ultra-pro-card .krishna-modal-head h2{margin:3px 0 0}
+.ultra-pro-welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px;border-radius:18px;background:radial-gradient(circle at 85% 20%,#6356bb88,transparent 38%),linear-gradient(120deg,#151c3c,#22204b 60%,#123b55);color:white;overflow:hidden}
+.ultra-pro-live{font-size:9px;letter-spacing:1.8px;color:#9deaff;font-weight:800}
+.ultra-pro-welcome h3{font-size:25px;margin:8px 0}
+.ultra-pro-welcome p{font-size:12px;color:#c4cce5;margin:0}
+.ultra-pro-orb{width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center;border-radius:50%;font-size:30px;color:white;background:linear-gradient(135deg,#8d71ff,#43c9ef);box-shadow:0 0 35px #8d71ff99}
+.ultra-pro-section-title{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#929bb4;margin:19px 0 10px}
+.ultra-pro-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ultra-launch-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:132px;padding:15px;border-radius:14px;border:1px solid #dfe3f0;background:linear-gradient(145deg,#fff,#f4f5ff);color:#27304b;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.ultra-launch-card:hover{transform:translateY(-3px);border-color:#a99ae9;box-shadow:0 9px 24px #5143a322}
+.ultra-launch-card>span{font-size:21px;color:#8065dc}
+.ultra-launch-card b{font-size:13px}.ultra-launch-card small{font-size:10px;color:#78829a;line-height:1.4}.ultra-launch-card em{font-size:10px;font-style:normal;font-weight:800;color:#6c58c6;margin-top:auto}
+.ultra-pro-status-row{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#f3f5fb;color:#47516b;font-size:11px}
+.ultra-status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#25b98b;margin-right:7px;box-shadow:0 0 8px #25b98b88}
+.ultra-pro-note{font-size:10px;line-height:1.5;color:#8790a5;margin:12px 0 0}
+@media(max-width:600px){.ultra-pro-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ultra-pro-welcome{padding:16px}.ultra-pro-welcome h3{font-size:20px}.ultra-launch-card{min-height:125px;padding:12px}}
+@media(max-width:360px){.ultra-pro-launch-grid{grid-template-columns:1fr}}
 </style>
 </body>
 </html>

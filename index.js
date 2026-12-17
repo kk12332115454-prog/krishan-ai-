@@ -428,13 +428,20 @@ async function prepareImagePrompt(input) {
   return translated;
 }
 
+function addUltraPhotorealism(prompt) {
+  // Preserve explicitly requested art styles; otherwise favor lifelike photographic output.
+  const stylized = /\b(anime|manga|cartoon|illustration|vector art|pixel art|comic|watercolor|oil painting|3d render|low poly|claymation|sketch|line art|storybook|chibi)\b/i.test(prompt);
+  if (stylized) return prompt;
+  return prompt + ", ultra-photorealistic professional photography, lifelike natural details, realistic material textures, physically accurate lighting, natural shadows, true-to-life colors, crisp fine detail, high dynamic range, realistic camera optics, sharp subject focus";
+}
 async function runCloudflareImageGeneration(prompt) {
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
     const error = new Error("Cloudflare image generation is not configured. Check the Render Environment settings.");
     error.status = 503;
     throw error;
   }
-  const imagePrompt = await prepareImagePrompt(prompt);
+  const translatedPrompt = await prepareImagePrompt(prompt);
+  const imagePrompt = addUltraPhotorealism(translatedPrompt);
   const response = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(CLOUDFLARE_ACCOUNT_ID)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
     {

@@ -1284,9 +1284,11 @@ textarea::placeholder{color:#AAB5D6}
  </div>
  <header class="ember-topbar">
   <div class="ember-brand">KRISHNA <span>AI</span><small>ULTRA PRO</small></div>
+  <button id="ultraCodeModeBtn" type="button" aria-pressed="false" onclick="toggleUltraCodeMode()">⌘ CODE MODE</button>
   <div class="ember-page">01 — CHAT</div>
  </header>
  <section class="ember-chat-stage">
+  <div id="ultraCodeModeStatus" class="ember-code-status">GEMINI · GENERAL CHAT</div>
   <div id="emberMessagesHost"></div>
   <div id="emberComposerHost"></div>
   <div class="ember-footnote">KRISHNA AI ULTRA PRO · INTELLIGENCE AT YOUR COMMAND</div>
@@ -1496,6 +1498,16 @@ function launchUltraTool(tool){
  if(launch[tool])launch[tool]();
 }
 let ultraProNodes=null;
+let ultraCodeModeEnabled=false;
+function toggleUltraCodeMode(){
+ ultraCodeModeEnabled=!ultraCodeModeEnabled;
+ const btn=document.getElementById("ultraCodeModeBtn");
+ if(btn){btn.classList.toggle("active",ultraCodeModeEnabled);btn.setAttribute("aria-pressed",String(ultraCodeModeEnabled));btn.textContent=ultraCodeModeEnabled?"⌘ CODING AGENT ON":"⌘ CODE MODE";}
+ const prompt=document.getElementById("prompt");
+ if(prompt)prompt.placeholder=ultraCodeModeEnabled?"Ask Ultra Pro to build, debug or review code...":"Message Krishna AI Ultra Pro...";
+ const status=document.getElementById("ultraCodeModeStatus");
+ if(status)status.textContent=ultraCodeModeEnabled?"GEMINI · CODING AGENT":"GEMINI · GENERAL CHAT";
+}
 function openUltraPro(){
  const screen=document.getElementById("emberUltraScreen");
  const messages=document.getElementById("messages");
@@ -1869,7 +1881,7 @@ async function sendMessage(){
   const response=await fetch(KRISHNA_API_BASE+"/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode,webMode,attachments:outgoingImages})
+   body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode,webMode,codingMode:document.body.classList.contains("ember-ultra-active")&&ultraCodeModeEnabled,attachments:outgoingImages})
   });
   const data=await response.json();
   cleanupImageSnake?.();
@@ -3629,6 +3641,12 @@ body.ember-ultra-active .input-area .send{background:linear-gradient(135deg,#ff9
 .ember-meteor.m10{--mx:84%;--ml:100px;--md:8.4s;--delay:2.9s;color:#ffe17a}
 @keyframes emberMeteorFall{0%{opacity:0;transform:translate3d(0,-15vh,0) rotate(32deg)}7%{opacity:.95}65%{opacity:.75}100%{opacity:0;transform:translate3d(-32vw,125vh,0) rotate(32deg)}}
 @media(prefers-reduced-motion:reduce){.ember-meteor{animation:none;display:none}}
+</style><style id="krishna-ultra-coding-agent-ui">
+#ultraCodeModeBtn{border:1px solid #8d4c2e;border-radius:999px;background:#1a100d;color:#ffbd8c;padding:9px 14px;font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.2s}
+#ultraCodeModeBtn:hover,#ultraCodeModeBtn.active{background:linear-gradient(120deg,#a43b1d,#e46a2d);border-color:#ff9c65;color:#fff;box-shadow:0 0 22px #e95a2b55}
+.ember-code-status{display:none;align-self:flex-start;margin:5px 0 0 4px;padding:5px 9px;border:1px solid #85432666;border-radius:20px;color:#e8a17c;background:#1a100dcc;font-size:8px;letter-spacing:1.4px}
+body.ember-ultra-active #ultraCodeModeStatus{display:block}
+@media(max-width:600px){#ultraCodeModeBtn{font-size:8px;padding:8px 10px}.ember-brand small{display:none}}
 </style></body>
 </html>
 

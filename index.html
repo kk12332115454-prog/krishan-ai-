@@ -10,6 +10,9 @@
 <title>Krishna AI</title>
 <meta name="google-site-verification" content="-cLIDLA3wcQIOjbPr4-S8ph0iu0TTPq6xawLXYjdu-o">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const KRISHNA_API_BASE = /\.pages\.dev$/i.test(location.hostname) ? "https://krishan-ai-oq7z.onrender.com" : "";
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
@@ -1761,7 +1764,7 @@ async function sendMessage(){
    "\n\nCurrent message: "+requestMessage;
  }
  try{
-  const response=await fetch("/chat",{
+  const response=await fetch(KRISHNA_API_BASE+"/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({message:requestMessage,history:oldHistory,thinkMode,webMode,attachments:outgoingImages})
@@ -1817,7 +1820,7 @@ function startGoogle(){
 }
 async function handleGoogle(response){
  try{
-  const result=await fetch("/auth/google",{
+  const result=await fetch(KRISHNA_API_BASE+"/auth/google",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({credential:response.credential})
@@ -2977,7 +2980,7 @@ async function krishnaGenerateImage(){
  status.textContent="Cloudflare FLUX image bana raha hai… / तस्वीर बन रही है, कृपया इंतज़ार करें…";
  btn.disabled=true;btn.textContent="Generating…";
  try{
-  const response=await fetch("/api/image-generation",{
+  const response=await fetch(KRISHNA_API_BASE+"/api/image-generation",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({prompt:fullPrompt})

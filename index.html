@@ -1276,23 +1276,17 @@ textarea::placeholder{color:#AAB5D6}
  </div>
 </aside>
 
-<div class="krishna-modal ultra-pro-modal" id="ultraProModal" role="dialog" aria-modal="true" aria-labelledby="ultraProTitle">
- <div class="krishna-modal-card ultra-pro-card ultra-workspace">
-  <div class="krishna-modal-head"><div><div class="ultra-pro-eyebrow">KRISHNA AI · PREMIUM WORKSPACE</div><h2 id="ultraProTitle">✦ Ultra Pro Studio</h2></div><button onclick="closeUltraPro()">Close ✕</button></div>
-  <section class="ultra-pro-welcome"><div><span class="ultra-pro-live">YOUR AI WORKSPACE</span><h3>Make something amazing.</h3><p>Launch your creative tools directly from this workspace.</p></div><div class="ultra-pro-orb">✦</div></section>
-  <div class="ultra-pro-section-title">CREATE WITH AI</div>
-  <div class="ultra-pro-launch-grid">
-   <button class="ultra-launch-card" onclick="launchUltraTool('chat')"><span>✧</span><b>AI Chat</b><small>Ask, write and brainstorm</small><em>Open chat →</em></button>
-   <button class="ultra-launch-card" onclick="launchUltraTool('image')"><span>▧</span><b>Image Studio</b><small>Generate images from prompts</small><em>Open studio →</em></button>
-   <button class="ultra-launch-card" onclick="launchUltraTool('photo')"><span>✎</span><b>Photo Editor</b><small>Edit and enhance your photos</small><em>Edit photo →</em></button>
-   <button class="ultra-launch-card" onclick="launchUltraTool('video')"><span>▶</span><b>Video Maker</b><small>Create slideshow videos</small><em>Make video →</em></button>
-   <button class="ultra-launch-card" onclick="launchUltraTool('research')"><span>⌕</span><b>Research</b><small>Explore topics with web research</small><em>Start research →</em></button>
-   <button class="ultra-launch-card" onclick="launchUltraTool('quick')"><span>⌘</span><b>Quick Tools</b><small>QR codes and calculator</small><em>Open tools →</em></button>
-  </div>
-  <div class="ultra-pro-section-title">WORKSPACE STATUS</div>
-  <div class="ultra-pro-status-row"><span><i class="ultra-status-dot"></i> Existing Krishna AI tools connected</span><span>Ready to use</span></div>
-  <p class="ultra-pro-note">These launchers open the tools currently available in Krishna AI. Premium subscription checkout and additional paid-only models are not connected yet.</p>
- </div>
+<div id="emberUltraScreen" aria-label="Krishna AI Ultra Pro chat workspace">
+ <header class="ember-topbar">
+  <div class="ember-brand">KRISHNA <span>AI</span><small>ULTRA PRO</small></div>
+  <div class="ember-page">01 — CHAT</div>
+ </header>
+ <section class="ember-chat-stage">
+  <div class="ember-chat-heading"><span class="ember-live-dot"></span> KRISHNA AI · ACTIVE</div>
+  <div id="emberMessagesHost"></div>
+  <div id="emberComposerHost"></div>
+  <div class="ember-footnote">KRISHNA AI ULTRA PRO · INTELLIGENCE AT YOUR COMMAND</div>
+ </section>
 </div>
 
 <main class="main">
@@ -1497,13 +1491,41 @@ function launchUltraTool(tool){
  };
  if(launch[tool])launch[tool]();
 }
+let ultraProNodes=null;
 function openUltraPro(){
- const modal=document.getElementById("ultraProModal");
- if(modal)modal.classList.add("open");
+ const screen=document.getElementById("emberUltraScreen");
+ const messages=document.getElementById("messages");
+ const inputArea=document.querySelector("main.main .input-area");
+ if(!screen||!messages||!inputArea)return;
+ if(!ultraProNodes){
+  const messagesMarker=document.createComment("Ultra Pro messages return point");
+  const composerMarker=document.createComment("Ultra Pro composer return point");
+  messages.parentNode.insertBefore(messagesMarker,messages);
+  inputArea.parentNode.insertBefore(composerMarker,inputArea);
+  ultraProNodes={messages,inputArea,messagesMarker,composerMarker};
+ }
+ document.getElementById("emberMessagesHost").appendChild(messages);
+ document.getElementById("emberComposerHost").appendChild(inputArea);
+ document.body.classList.add("ember-ultra-active");
+ const prompt=document.getElementById("prompt");
+ if(prompt)prompt.placeholder="Message Krishna AI Ultra Pro...";
+ const welcome=document.getElementById("welcome");
+ if(welcome){
+  const heading=welcome.querySelector("h1");if(heading)heading.textContent="I'm Krishna AI.";
+  const subtitle=welcome.querySelector(".welcome-subtitle");if(subtitle)subtitle.textContent="Ultra Pro intelligence is active. What shall we explore?";
+ }
+ requestAnimationFrame(()=>{if(prompt)prompt.focus();});
 }
 function closeUltraPro(){
- const modal=document.getElementById("ultraProModal");
- if(modal)modal.classList.remove("open");
+ if(!ultraProNodes)return;
+ const {messages,inputArea,messagesMarker,composerMarker}=ultraProNodes;
+ messagesMarker.parentNode?.insertBefore(messages,messagesMarker);
+ inputArea.parentNode?.insertBefore(inputArea,composerMarker);
+ messagesMarker.remove();composerMarker.remove();
+ ultraProNodes=null;
+ document.body.classList.remove("ember-ultra-active");
+ const prompt=document.getElementById("prompt");
+ if(prompt){prompt.placeholder="Ask me anything...";prompt.blur();}
 }
 function showFeatureNotice(feature){
  closeDrawer();
@@ -1875,6 +1897,7 @@ const promptBox=document.getElementById("prompt");
 promptBox.addEventListener("keydown",e=>{
  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
 });
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("ember-ultra-active"))closeUltraPro();});
 promptBox.addEventListener("input",()=>{
  promptBox.style.height="32px";
  promptBox.style.height=Math.min(promptBox.scrollHeight,100)+"px";
@@ -3523,6 +3546,50 @@ if("serviceWorker" in navigator){
 .ultra-pro-note{font-size:10px;line-height:1.5;color:#8790a5;margin:12px 0 0}
 @media(max-width:600px){.ultra-pro-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ultra-pro-welcome{padding:16px}.ultra-pro-welcome h3{font-size:20px}.ultra-launch-card{min-height:125px;padding:12px}}
 @media(max-width:360px){.ultra-pro-launch-grid{grid-template-columns:1fr}}
+</style>
+<style id="krishna-ember-ultra-interface">
+#emberUltraScreen{display:none}
+body.ember-ultra-active{background:#050505!important;animation:none!important}
+body.ember-ultra-active:before{opacity:.12;background-image:radial-gradient(2px 2px at 14% 25%,#fff 40%,transparent 65%),radial-gradient(1px 1px at 75% 60%,#ff7a35 45%,transparent 70%);background-size:420px 360px}
+body.ember-ultra-active .topbar,
+body.ember-ultra-active #drawer,
+body.ember-ultra-active #overlay,
+body.ember-ultra-active main.main{display:none!important}
+body.ember-ultra-active #emberUltraScreen{position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;overflow:hidden;color:#f8f4f1;background:radial-gradient(ellipse at 80% 78%,#7d1c0e44,transparent 42%),radial-gradient(ellipse at 12% 28%,#40150e33,transparent 40%),#050505;font-family:Arial,sans-serif}
+.ember-topbar{height:66px;flex:0 0 66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,70px);border-bottom:1px solid #ffffff13;position:relative;z-index:2}
+.ember-brand{font-size:13px;letter-spacing:3px;font-weight:900;color:#f4e9e2}
+.ember-brand span{color:#ff773b}.ember-brand small{font-size:8px;letter-spacing:2px;color:#ff9b65;margin-left:12px}
+.ember-page{font-size:9px;letter-spacing:2px;color:#81736d}
+.ember-chat-stage{width:min(100%,960px);margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;padding:20px clamp(14px,4vw,38px) 13px;position:relative;z-index:1}
+.ember-chat-heading{height:28px;flex:0 0 28px;font-size:9px;letter-spacing:2px;color:#d2a18a;display:flex;align-items:center;gap:9px}
+.ember-live-dot{width:7px;height:7px;border-radius:50%;background:#ff7436;box-shadow:0 0 12px #ff6b2e;display:inline-block}
+#emberMessagesHost{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.ember-ultra-active #messages{width:100%;max-width:none;flex:1;min-height:0;overflow:auto;padding:24px 3px 18px;gap:18px;scrollbar-color:#71301d transparent}
+body.ember-ultra-active .welcome{margin:auto;transform:none;gap:15px}
+body.ember-ultra-active .welcome .orb{width:86px;height:86px;filter:drop-shadow(0 0 20px #ff6b2e) drop-shadow(0 0 50px #8d210f88)}
+body.ember-ultra-active .welcome .orb-core{width:70px;height:70px;background:repeating-conic-gradient(#fff0e8 0deg,#ff9a53 9deg,#9e2b16 17deg,#ffd0a5 25deg,#682012 33deg);box-shadow:0 0 15px #ff9b5c,0 0 35px #d83c1c,inset 0 0 18px white}
+body.ember-ultra-active .welcome h1{background:linear-gradient(90deg,#fff5ec,#ffbd88,#ff6934);background-clip:text;-webkit-background-clip:text}
+body.ember-ultra-active .welcome-subtitle{color:#b9aaa2}
+body.ember-ultra-active .quick-cards{display:none!important}
+body.ember-ultra-active .message{max-width:min(82%,720px);border:1px solid #ffffff12;background:#171311;color:#f7eee9;box-shadow:0 8px 26px #0005}
+body.ember-ultra-active .message.user{align-self:flex-end;background:linear-gradient(120deg,#b43b16,#e45c21);border-color:#ff8b4c55;color:white}
+body.ember-ultra-active .message.bot{align-self:flex-start}
+#emberComposerHost{width:100%;flex:0 0 auto}
+body.ember-ultra-active .input-area{width:100%;max-width:none;margin:8px 0 0;padding:10px 12px;border:1px solid #9d452b66;border-radius:22px;background:#110d0bdc;box-shadow:0 0 34px #a32e1422;backdrop-filter:blur(20px)}
+body.ember-ultra-active .input-area .roles,
+body.ember-ultra-active .input-area .krishna-tools,
+body.ember-ultra-active .input-area .krishna-file-status,
+body.ember-ultra-active .input-area #memoryToggle,
+body.ember-ultra-active .input-area #speakToggle,
+body.ember-ultra-active .input-area #thinkToggle,
+body.ember-ultra-active .input-area .tool-attach{display:none!important}
+body.ember-ultra-active .input-area .composer{border:0;background:transparent;padding:3px 4px;gap:10px}
+body.ember-ultra-active .input-area #prompt{color:#fff4ed;font-size:14px}
+body.ember-ultra-active .input-area #prompt::placeholder{color:#927f75}
+body.ember-ultra-active .input-area #voiceToggle{display:inline-flex!important;color:#ff9b65;background:#28150f;border:1px solid #71351f;border-radius:50%;width:38px;height:38px;align-items:center;justify-content:center}
+body.ember-ultra-active .input-area .send{background:linear-gradient(135deg,#ff9a45,#d6421e);box-shadow:0 0 20px #e95a2b66;color:white}
+.ember-footnote{text-align:center;font-size:8px;letter-spacing:2px;color:#69554c;padding:10px 0 2px}
+@media(max-width:600px){.ember-topbar{height:54px;flex-basis:54px;padding:0 17px}.ember-brand{font-size:11px;letter-spacing:2px}.ember-chat-stage{padding:12px 12px 8px}body.ember-ultra-active .input-area{margin-top:5px;padding:8px;border-radius:18px}body.ember-ultra-active .message{max-width:90%}.ember-footnote{font-size:7px}}
 </style>
 </body>
 </html>

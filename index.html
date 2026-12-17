@@ -1196,6 +1196,29 @@ textarea::placeholder{color:#AAB5D6}
 .youtube-support-btn:hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(255,30,65,.34)}
 @media(max-width:600px){.topbar{padding-left:10px;padding-right:10px}.top-actions{gap:6px}.youtube-support-btn{padding:9px 10px;font-size:11px}.install-app-btn{padding:9px 10px;font-size:11px}}
 </style>
+
+<style id="krishna-gemini-live-style">
+#ultraLiveCall{display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 48%,#172b50 0,#080b16 38%,#030407 78%);align-items:center;justify-content:center;flex-direction:column;padding:24px;color:#fff;text-align:center}
+#ultraLiveCall.open{display:flex}
+.ulive-top{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;color:#c9d5ec;font-size:11px;letter-spacing:2px}
+.ulive-mark{font-weight:900;color:#f4f6ff}.ulive-mark span{color:#73baff}
+.ulive-stage{width:min(58vw,260px);aspect-ratio:1;display:grid;place-items:center;position:relative;margin-bottom:36px}
+.ulive-halo,.ulive-halo:before,.ulive-halo:after{position:absolute;content:"";inset:0;border-radius:50%;border:1px solid #6ebcff66;box-shadow:0 0 34px #258aff26,inset 0 0 30px #258aff20;animation:ulivePulse 3s ease-in-out infinite}
+.ulive-halo:before{inset:12%;border-color:#a2cfff88;animation-delay:.4s}.ulive-halo:after{inset:25%;border-color:#d2eaffaa;animation-delay:.8s}
+.ulive-orb{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#e9f7ff,#79c8ff 18%,#315fbd 48%,#101b43 75%);box-shadow:0 0 30px #65baff,0 0 85px #267aff99,inset -12px -15px 30px #07102c;animation:uliveFloat 4s ease-in-out infinite}
+#ultraLiveCall.listening .ulive-orb{animation:uliveListen 1.4s ease-in-out infinite}
+#ultraLiveCall.speaking .ulive-orb{animation:uliveSpeak .65s ease-in-out infinite alternate}
+@keyframes ulivePulse{50%{transform:scale(1.08);opacity:.45}}
+@keyframes uliveFloat{50%{transform:translateY(-9px)}}
+@keyframes uliveListen{50%{transform:scale(1.12);box-shadow:0 0 55px #65baff,0 0 120px #267aff}}
+@keyframes uliveSpeak{to{transform:scale(1.2);filter:brightness(1.35)}}
+.ulive-title{font-size:clamp(23px,5vw,32px);font-weight:700;letter-spacing:.3px;margin:0 0 10px}.ulive-sub{font-size:13px;color:#9cacc9;min-height:20px}
+.ulive-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:34px}
+.ulive-control{width:62px;height:62px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff12;color:white;font-size:23px;cursor:pointer;backdrop-filter:blur(12px)}
+.ulive-control.end{background:linear-gradient(135deg,#ff554d,#c51d35);border:0;box-shadow:0 0 25px #ed344866}
+.ulive-control small{display:block;font-size:9px;letter-spacing:.6px;margin-top:4px}
+@media(max-width:600px){.ulive-stage{width:min(65vw,230px)}.ulive-control{width:58px;height:58px}.ulive-controls{gap:30px}}
+</style>
 <style id="krishna-ultra-voice-call">
 .ultra-voice-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
 #ultraVoiceStatus{font-size:8px;letter-spacing:1.2px;color:#c6a08d}
@@ -1323,7 +1346,13 @@ textarea::placeholder{color:#AAB5D6}
  </div>
 </aside>
 
-<div id="emberUltraScreen" aria-label="Krishna AI Ultra Pro chat workspace">
+<div id="emberUltraScreen" aria-label="Krishna AI Ultra Pro chat workspace">\n<div id="ultraLiveCall" aria-label="Krishna AI live voice chat" aria-hidden="true">
+ <div class="ulive-top"><div class="ulive-mark">KRISHNA AI <span>LIVE</span></div><div>ULTRA PREMIUM VOICE</div></div>
+ <div class="ulive-stage"><div class="ulive-halo"></div><div class="ulive-orb"></div></div>
+ <h2 class="ulive-title">Talk with Krishna AI</h2><div class="ulive-sub" id="uliveSubtitle">Connecting to microphone…</div>
+ <div class="ulive-controls"><button class="ulive-control" id="ulivePauseBtn" type="button" onclick="toggleUltraVoicePause()">Ⅱ<small>PAUSE</small></button><button class="ulive-control end" type="button" onclick="stopUltraVoiceCall()">■<small>END</small></button></div>
+</div>
+
 <div id="ember-meteor-layer" class="ember-meteor-shower" aria-hidden="true"><i class="ember-meteor m1"></i><i class="ember-meteor m2"></i><i class="ember-meteor m3"></i><i class="ember-meteor m4"></i><i class="ember-meteor m5"></i><i class="ember-meteor m6"></i><i class="ember-meteor m7"></i><i class="ember-meteor m8"></i><i class="ember-meteor m9"></i><i class="ember-meteor m10"></i></div>
  <div class="ember-meteor-shower" aria-hidden="true">
   <i class="ember-meteor m1"></i><i class="ember-meteor m2"></i><i class="ember-meteor m3"></i><i class="ember-meteor m4"></i><i class="ember-meteor m5"></i>
@@ -1480,32 +1509,43 @@ function speakReply(reply){
  const utterance=new SpeechSynthesisUtterance(clean);
  utterance.lang=/[\u0900-\u097F]/.test(clean)?"hi-IN":"en-IN";
  utterance.rate=1;
- utterance.onend=()=>{if(ultraVoiceCallActive){ultraVoiceCallBusy=false;listenForUltraVoiceCall();}};
+ utterance.onstart=()=>{if(ultraVoiceCallActive){const live=document.getElementById("ultraLiveCall"),sub=document.getElementById("uliveSubtitle"),st=document.getElementById("ultraVoiceStatus");if(live)live.classList.add("speaking");if(sub)sub.textContent="Krishna is speaking…";if(st)st.textContent="SPEAKING";}};\n utterance.onend=()=>{if(ultraVoiceCallActive){const live=document.getElementById("ultraLiveCall"),sub=document.getElementById("uliveSubtitle"),st=document.getElementById("ultraVoiceStatus");if(live)live.classList.remove("speaking");if(sub)sub.textContent="Listening… speak naturally";if(st)st.textContent="LISTENING";ultraVoiceCallBusy=false;if(!ultraVoiceCallPaused)listenForUltraVoiceCall();}};
  window.speechSynthesis.speak(utterance);
 }
-let ultraVoiceCallActive=false,ultraVoiceCallBusy=false;
+let ultraVoiceCallActive=false,ultraVoiceCallBusy=false,ultraVoiceCallPaused=false;
 function toggleUltraVoiceCall(){
  if(ultraVoiceCallActive){stopUltraVoiceCall();return;}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR||!("speechSynthesis" in window)){alert("Voice Call ke liye updated Chrome aur microphone permission chahiye.");return;}
- ultraVoiceCallActive=true;ultraVoiceCallBusy=false;voiceReplies=true;
+ ultraVoiceCallActive=true;ultraVoiceCallBusy=false;ultraVoiceCallPaused=false;voiceReplies=true;\n const live=document.getElementById("ultraLiveCall");if(live){live.classList.add("open","listening");live.setAttribute("aria-hidden","false");}\n const pauseBtn=document.getElementById("ulivePauseBtn");if(pauseBtn)pauseBtn.innerHTML="Ⅱ<small>PAUSE</small>";
  const b=document.getElementById("ultraVoiceCallBtn"),st=document.getElementById("ultraVoiceStatus");
  if(b){b.textContent="■ END VOICE CALL";b.classList.add("calling");}if(st)st.textContent="CONNECTING · ALLOW MICROPHONE";
  listenForUltraVoiceCall();
 }
 function stopUltraVoiceCall(){
- ultraVoiceCallActive=false;ultraVoiceCallBusy=false;
+ ultraVoiceCallActive=false;ultraVoiceCallBusy=false;ultraVoiceCallPaused=false;\n const live=document.getElementById("ultraLiveCall");if(live){live.classList.remove("open","listening","speaking");live.setAttribute("aria-hidden","true");}\n const pauseBtn=document.getElementById("ulivePauseBtn");if(pauseBtn)pauseBtn.innerHTML="Ⅱ<small>PAUSE</small>";
  if(activeRecognition){try{activeRecognition.onend=null;activeRecognition.stop();}catch(e){}activeRecognition=null;}
  if(window.speechSynthesis)window.speechSynthesis.cancel();
  const b=document.getElementById("ultraVoiceCallBtn"),st=document.getElementById("ultraVoiceStatus");
  if(b){b.textContent="☎ START VOICE CALL";b.classList.remove("calling");}if(st)st.textContent="VOICE READY";
 }
+
+function toggleUltraVoicePause(){
+ if(!ultraVoiceCallActive)return;
+ ultraVoiceCallPaused=!ultraVoiceCallPaused;
+ const live=document.getElementById("ultraLiveCall"),btn=document.getElementById("ulivePauseBtn"),sub=document.getElementById("uliveSubtitle"),st=document.getElementById("ultraVoiceStatus");
+ if(ultraVoiceCallPaused){
+  if(activeRecognition){try{activeRecognition.onend=null;activeRecognition.stop();}catch(e){}activeRecognition=null;}
+  if(window.speechSynthesis)window.speechSynthesis.cancel();ultraVoiceCallBusy=false;
+  if(live)live.classList.remove("listening","speaking");if(sub)sub.textContent="Voice chat paused";if(st)st.textContent="PAUSED";if(btn)btn.innerHTML="▶<small>RESUME</small>";
+ }else{if(sub)sub.textContent="Listening… speak naturally";if(st)st.textContent="LISTENING";if(btn)btn.innerHTML="Ⅱ<small>PAUSE</small>";listenForUltraVoiceCall();}
+}
 function listenForUltraVoiceCall(){
  if(!ultraVoiceCallActive||ultraVoiceCallBusy||activeRecognition||window.speechSynthesis?.speaking)return;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){stopUltraVoiceCall();return;}
  const rec=new SR();activeRecognition=rec;rec.lang="hi-IN";rec.interimResults=false;rec.maxAlternatives=1;
- const st=document.getElementById("ultraVoiceStatus");if(st)st.textContent="LISTENING · SPEAK NOW";
- rec.onresult=e=>{const said=e.results?.[0]?.[0]?.transcript||"";if(!said.trim())return;ultraVoiceCallBusy=true;if(st)st.textContent="KRISHNA IS THINKING…";const box=document.getElementById("prompt");box.value=said;box.dispatchEvent(new Event("input"));sendMessage();};
+ const st=document.getElementById("ultraVoiceStatus");if(st)st.textContent="LISTENING · SPEAK NOW";\n const sub=document.getElementById("uliveSubtitle"),live=document.getElementById("ultraLiveCall");if(sub)sub.textContent="Listening… speak naturally";if(live)live.classList.add("listening");
+ rec.onresult=e=>{const said=e.results?.[0]?.[0]?.transcript||"";if(!said.trim())return;ultraVoiceCallBusy=true;if(st)st.textContent="KRISHNA IS THINKING…";const sub=document.getElementById("uliveSubtitle"),live=document.getElementById("ultraLiveCall");if(sub)sub.textContent="Krishna is thinking…";if(live)live.classList.remove("listening","speaking");const box=document.getElementById("prompt");box.value=said;box.dispatchEvent(new Event("input"));sendMessage();};
  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){stopUltraVoiceCall();alert("Microphone permission allow karke Voice Call dobara start karein.");}};
  rec.onend=()=>{if(activeRecognition===rec)activeRecognition=null;if(ultraVoiceCallActive&&!ultraVoiceCallBusy&&!window.speechSynthesis?.speaking){if(st)st.textContent="RECONNECTING…";setTimeout(listenForUltraVoiceCall,450);}};
  try{rec.start();}catch(e){activeRecognition=null;if(ultraVoiceCallActive)setTimeout(listenForUltraVoiceCall,800);}

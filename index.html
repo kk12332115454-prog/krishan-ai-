@@ -1226,6 +1226,39 @@ textarea::placeholder{color:#AAB5D6}
 #ultraVoiceCallBtn:hover,#ultraVoiceCallBtn.calling{background:linear-gradient(120deg,#a9361c,#e35a26);color:white;border-color:#ff9b65;box-shadow:0 0 22px #ff633d66}
 @media(max-width:600px){.ultra-voice-actions{gap:6px}#ultraVoiceStatus{display:none}#ultraVoiceCallBtn{padding:9px 10px;font-size:8px}.ember-topbar{gap:8px}}
 </style>
+
+<style id="krishna-mobile-sidebar-repair">
+/* Repair: a later layout rule accidentally changed the drawer from fixed to relative. */
+#drawer.drawer{
+ position:fixed!important;top:0!important;left:0!important;bottom:0!important;
+ width:min(310px,88vw)!important;height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+ z-index:100002!important;transform:translate3d(-110%,0,0)!important;
+ visibility:hidden!important;pointer-events:none!important;
+ display:flex!important;flex-direction:column!important;
+ padding-top:calc(14px + env(safe-area-inset-top))!important;
+ padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
+ transition:transform .25s ease,visibility .25s ease!important;
+ isolation:isolate!important;box-sizing:border-box!important;
+}
+#drawer.drawer.open{
+ transform:translate3d(0,0,0)!important;visibility:visible!important;
+ pointer-events:auto!important;
+}
+#overlay.overlay{
+ position:fixed!important;inset:0!important;z-index:100001!important;
+ display:block!important;visibility:hidden!important;opacity:0!important;
+ pointer-events:none!important;transition:opacity .2s ease,visibility .2s ease!important;
+}
+#overlay.overlay.show{
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ background:rgba(5,8,24,.58)!important;backdrop-filter:blur(2px);
+}
+#drawer .drawer-head,#drawer .side-nav,#drawer .side-link,#drawer #recents,
+#drawer #showMoreBtn,#drawer .sidebar-account{position:relative!important;z-index:1!important;pointer-events:auto!important}
+.topbar{position:relative!important;z-index:100000!important}
+@media(max-width:600px){#drawer.drawer{width:min(310px,88vw)!important}}
+</style>
 </head>
 
 <body>
@@ -1590,12 +1623,18 @@ function useSuggestion(value){
  input.dispatchEvent(new Event("input"));
 }
 function toggleDrawer(){
- document.getElementById("drawer").classList.toggle("open");
- document.getElementById("overlay").classList.toggle("show");
+ const drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay");
+ if(!drawer||!overlay)return;
+ const opening=!drawer.classList.contains("open");
+ drawer.classList.toggle("open",opening);overlay.classList.toggle("show",opening);
+ drawer.setAttribute("aria-hidden",String(!opening));
+ document.body.classList.toggle("drawer-open",opening);
 }
 function closeDrawer(){
- document.getElementById("drawer").classList.remove("open");
- document.getElementById("overlay").classList.remove("show");
+ const drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay");
+ if(drawer){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true");}
+ if(overlay)overlay.classList.remove("show");
+ document.body.classList.remove("drawer-open");
 }
 function launchUltraTool(tool){
  closeUltraPro();

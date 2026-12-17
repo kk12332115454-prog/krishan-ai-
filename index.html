@@ -1187,7 +1187,7 @@ textarea::placeholder{color:#AAB5D6}
  <div class="splash-title splash-letters" aria-label="KRISHNA"><span>K</span><span>R</span><span>I</span><span>S</span><span>H</span><span>N</span><span>A</span></div>
  <div class="splash-subtitle">YOUR CREATIVE AI ASSISTANT</div>
  <div class="splash-loader"><i></i></div>
- <div class="splash-founder">Founder: <strong>Krishna</strong></div>
+ <div class="splash-founder"><div>Founder: <strong>Krishna Kumar</strong></div><div>Owner: <strong>Krishna Kumar</strong></div><div class="copyright-line">© 2026 Krishna AI. All Rights Reserved.</div></div>
  <button class="splash-skip" type="button" onclick="closeKrishnaSplash()">Skip</button>
 </div>
 
@@ -2226,17 +2226,19 @@ window.addEventListener("load",()=>setTimeout(closeKrishnaSplash,7000),{once:tru
 
 
 <style>
-/* Founder credit at the bottom, revealed after the final logo */
+/* Founder, owner and copyright credits at the bottom of the splash */
 .splash-founder{
- position:absolute;left:50%;bottom:34px;transform:translateX(-50%) translateY(8px);
- z-index:9;white-space:nowrap;color:#aeb9e8;
- font:500 12px/1.4 Inter,Arial,sans-serif;letter-spacing:2px;
+ position:absolute;left:50%;bottom:27px;transform:translateX(-50%) translateY(8px);
+ z-index:9;display:flex;flex-direction:column;align-items:center;gap:5px;
+ white-space:nowrap;text-align:center;color:#aeb9e8;
+ font:500 11px/1.35 Inter,Arial,sans-serif;letter-spacing:1.5px;
  opacity:0;animation:founderCreditIn .7s 5.85s ease-out forwards;
  text-shadow:0 0 14px #65dfff66;
 }
 .splash-founder strong{color:#fff;font-weight:800}
+.splash-founder .copyright-line{color:#8793b7;font-size:10px;letter-spacing:1px}
 @keyframes founderCreditIn{to{opacity:1;transform:translateX(-50%) translateY(0)}}
-@media(max-width:600px){.splash-founder{bottom:28px;font-size:11px}}
+@media(max-width:600px){.splash-founder{bottom:22px;font-size:10px}.splash-founder .copyright-line{font-size:9px}}
 </style>
 
 

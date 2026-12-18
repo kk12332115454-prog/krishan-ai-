@@ -1267,6 +1267,18 @@ textarea::placeholder{color:#AAB5D6}
  <div class="ambient-stars ambient-stars-two"></div>
  <div class="ambient-glow ambient-glow-one"></div>
  <div class="ambient-glow ambient-glow-two"></div>
+ <div class="universe-scene" aria-hidden="true">
+  <div class="universe-nebula nebula-one"></div><div class="universe-nebula nebula-two"></div>
+  <div class="black-hole-system">
+   <div class="black-hole-disk disk-outer"></div><div class="black-hole-disk disk-inner"></div>
+   <div class="black-hole-core"></div><div class="black-hole-lens"></div>
+  </div>
+  <i class="space-planet planet-mercury"></i><i class="space-planet planet-venus"></i>
+  <i class="space-planet planet-earth"></i><i class="space-planet planet-mars"></i>
+  <i class="space-planet planet-jupiter"></i><i class="space-planet planet-saturn"></i>
+  <i class="space-planet planet-neptune"></i><i class="space-planet planet-ice"></i>
+  <div class="planet-orbit orbit-a"></div><div class="planet-orbit orbit-b"></div>
+ </div>
  <div class="meteor-name-pulse" aria-hidden="true"><span>KRISHNA AI</span></div>
  <div class="meteor-field">
   <i class="meteor meteor-one"></i><i class="meteor meteor-two"></i>
@@ -3868,6 +3880,46 @@ body .welcome .orb .orb-core:before,body .welcome .orb .orb-core:after{display:n
 (function(){function initKrishnaEyes(){const core=document.querySelector(".welcome .orb .orb-core");if(!core||core.dataset.eyesReady)return;core.dataset.eyesReady="1";core.innerHTML='<span class="krishna-eye"><i class="krishna-pupil"></i></span><span class="krishna-eye"><i class="krishna-pupil"></i></span>';const pupils=[...core.querySelectorAll(".krishna-pupil")];function lookAt(x,y){const r=core.getBoundingClientRect();const dx=Math.max(-1,Math.min(1,(x-(r.left+r.width/2))/(r.width*.55)));const dy=Math.max(-1,Math.min(1,(y-(r.top+r.height/2))/(r.height*.55)));pupils.forEach(p=>{p.style.transform="translate("+(dx*5)+"px,"+(dy*6)+"px)"})}window.addEventListener("pointermove",e=>lookAt(e.clientX,e.clientY),{passive:true});window.addEventListener("pointerleave",()=>pupils.forEach(p=>p.style.transform="translate(0,0)"))}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initKrishnaEyes);else initKrishnaEyes()})();
 </script>
 
+
+<style id="ultra-pro-living-universe">
+/* Ultra Pro only: deep-space scene with a gravitational black hole */
+.ambient-effects{background:radial-gradient(ellipse at 72% 48%,#140d25 0%,#080611 55%,#03030a 100%)}
+.universe-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+.universe-nebula{position:absolute;width:70vw;height:58vw;border-radius:50%;filter:blur(65px);opacity:.16;mix-blend-mode:screen}
+.nebula-one{left:-20%;top:8%;background:radial-gradient(ellipse,#55317f 0%,#263c78 30%,transparent 70%);animation:nebulaDrift 32s ease-in-out infinite alternate}
+.nebula-two{right:-24%;bottom:-30%;background:radial-gradient(ellipse,#6b3268 0%,#263c78 35%,transparent 70%);animation:nebulaDrift 39s ease-in-out infinite alternate-reverse}
+.black-hole-system{position:absolute;left:72%;top:48%;width:clamp(190px,30vw,430px);aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 34px #9b62ff55);opacity:.86}
+.black-hole-disk{position:absolute;left:50%;top:50%;width:100%;height:42%;border-radius:50%;transform:translate(-50%,-50%) rotate(-19deg);background:conic-gradient(from 20deg,transparent 0 8%,#6b3bff 12%,#f4c77c 19%,#fff0c8 22%,#d66cff 29%,#713bdb 37%,transparent 47% 57%,#e9a95d 67%,#a64bff 74%,transparent 86%);filter:blur(3px);animation:diskSpin 15s linear infinite}
+.disk-inner{width:78%;height:29%;opacity:.95;filter:blur(1px);animation:diskSpin 9s linear infinite reverse}
+.black-hole-core{position:absolute;left:50%;top:50%;width:35%;height:35%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#000 0 56%,#020108 67%,#160d29 74%,transparent 77%);box-shadow:0 0 28px 15px #05030b,0 0 60px 24px #090511}
+.black-hole-lens{position:absolute;left:50%;top:50%;width:53%;height:53%;border:2px solid #e7b8ff66;border-left-color:transparent;border-right-color:#ffc87599;border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg);box-shadow:0 0 24px #a95cff88,inset 0 0 18px #a95cff55;animation:lensPulse 4s ease-in-out infinite}
+.space-planet{position:absolute;display:block;border-radius:50%;box-shadow:inset -9px -7px 13px #0009,0 0 16px #9f8cff33;animation:planetDrift 18s ease-in-out infinite alternate}
+.planet-mercury{width:13px;height:13px;left:12%;top:26%;background:radial-gradient(circle at 30% 28%,#d8c6ad,#756b66 65%,#302a32)}
+.planet-venus{width:25px;height:25px;left:39%;top:17%;background:radial-gradient(circle at 35% 28%,#ffe4a6,#c17c47 62%,#4a2a27);animation-delay:-4s}
+.planet-earth{width:34px;height:34px;left:83%;top:20%;background:radial-gradient(circle at 34% 28%,#d7f6ff 0 9%,#268bd0 26%,#2c9b70 48%,#102b69 72%);box-shadow:0 0 22px #56aaff66,inset -10px -8px 14px #0009;animation-delay:-8s}
+.planet-mars{width:19px;height:19px;left:17%;top:72%;background:radial-gradient(circle at 32% 28%,#ffc08b,#b84e36 60%,#4a1c20);animation-delay:-6s}
+.planet-jupiter{width:58px;height:58px;left:47%;top:78%;background:repeating-linear-gradient(0deg,#b87954 0 5px,#e5c19a 6px 10px,#87513f 11px 14px);box-shadow:inset -15px -9px 20px #000a,0 0 24px #d9a77b33;animation-delay:-11s}
+.planet-saturn{width:38px;height:38px;left:88%;top:72%;background:radial-gradient(circle at 32% 27%,#f5dfaa,#ad8856 65%,#43372f);animation-delay:-3s}
+.planet-saturn:after{content:"";position:absolute;left:-14px;top:12px;width:66px;height:16px;border:3px solid #dfc28caa;border-left-color:#f3d9a8;border-right-color:#8d6b58;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 9px #d8b77a55}
+.planet-neptune{width:22px;height:22px;left:7%;top:49%;background:radial-gradient(circle at 32% 25%,#a8eaff,#3267d1 65%,#101b4a);animation-delay:-9s}
+.planet-ice{width:10px;height:10px;left:63%;top:12%;background:radial-gradient(circle at 30% 25%,#fff,#9adfff 55%,#4267a5);animation-delay:-2s}
+.planet-orbit{position:absolute;left:72%;top:48%;width:clamp(260px,42vw,600px);height:clamp(110px,18vw,250px);border:1px solid #b88cff22;border-radius:50%;transform:translate(-50%,-50%) rotate(-19deg)}
+.orbit-b{width:clamp(340px,53vw,760px);height:clamp(150px,23vw,330px);border-color:#f3c87a18;transform:translate(-50%,-50%) rotate(22deg)}
+@keyframes diskSpin{to{transform:translate(-50%,-50%) rotate(341deg)}}
+@keyframes lensPulse{0%,100%{opacity:.5;scale:.96}50%{opacity:1;scale:1.05}}
+@keyframes planetDrift{0%{translate:0 0}100%{translate:10px -15px}}
+@keyframes nebulaDrift{0%{transform:translate3d(-2%,0,0) scale(.95)}100%{transform:translate3d(4%,-3%,0) scale(1.08)}}
+@media(max-width:650px){
+ .black-hole-system{left:76%;top:42%;width:clamp(150px,48vw,260px);opacity:.68}
+ .planet-jupiter{width:37px;height:37px}.planet-earth{width:25px;height:25px}
+ .planet-saturn{width:29px;height:29px}.planet-saturn:after{width:51px;left:-11px;top:9px}
+ .planet-orbit{left:76%;top:42%;width:68vw;height:30vw}
+ .orbit-b{width:85vw;height:38vw}
+}
+@media(prefers-reduced-motion:reduce){
+ .nebula-one,.nebula-two,.black-hole-disk,.black-hole-lens,.space-planet{animation:none!important}
+}
+</style>
 </body>
 </html>
 

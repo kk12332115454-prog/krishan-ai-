@@ -3095,7 +3095,8 @@ function krishnaSearchChats(){
   <div class="krishna-modal-head"><h2>✧ Krishna AI Image Studio</h2><button onclick="krishnaCloseModal('krishnaImageModal')">Close ✕</button></div>
   <label for="krishnaImagePrompt">Describe the image / तस्वीर का वर्णन करें</label>
   <textarea id="krishnaImagePrompt" rows="3" placeholder="A dreamy purple galaxy... / एक प्यारी बिल्ली बगीचे में खेल रही है..."></textarea>
-  <div class="tool-row"><div><label>Image size</label><div class="krishna-tool-note">Cloudflare FLUX default size</div></div><div><label for="krishnaImageStyle">Style</label><select id="krishnaImageStyle"><option value="">Auto</option><option value="cinematic, highly detailed">Cinematic</option><option value="anime illustration">Anime</option><option value="3D render">3D</option><option value="watercolor illustration">Watercolor</option><option value="minimal vector art">Vector</option></select></div></div>
+  <div class="tool-row"><div><label for="krishnaImageModel">AI image model</label><select id="krishnaImageModel"><option value="flux">FLUX.1 schnell</option><option value="nano-banana">🍌 Nano Banana (Gemini)</option></select></div><div><label for="krishnaImageReference">Edit a photo (optional)</label><input id="krishnaImageReference" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
+  <div class="tool-row"><div><label>Image size</label><div class="krishna-tool-note">Default model output</div></div><div><label for="krishnaImageStyle">Style</label><select id="krishnaImageStyle"><option value="">Auto</option><option value="cinematic, highly detailed">Cinematic</option><option value="anime illustration">Anime</option><option value="3D render">3D</option><option value="watercolor illustration">Watercolor</option><option value="minimal vector art">Vector</option></select></div></div>
   <div class="tool-row"><button class="primary" id="krishnaGenerateImageBtn" onclick="krishnaGenerateImage()">Generate Image / तस्वीर बनाएं</button><button onclick="krishnaClearGeneratedImage()">Clear</button></div>
   <p class="krishna-tool-note">English, हिंदी और Hinglish prompts supported. Hindi requests are converted into an image prompt before generation. / English, Hindi aur Hinglish mein likhein. Public Cloudflare service ki limits apply ho sakti hain; private information na likhein.</p>
   <div id="krishnaImageStatus" class="krishna-tool-note" aria-live="polite"></div>
@@ -3249,26 +3250,35 @@ async function krishnaGenerateImage(){
  const promptText=document.getElementById("krishnaImagePrompt").value.trim();
  if(!promptText){alert("Pehle image ka description likhein.");return;}
  const style=document.getElementById("krishnaImageStyle").value;
+ const model=document.getElementById("krishnaImageModel").value;
+ const referenceFile=document.getElementById("krishnaImageReference").files?.[0];
  const fullPrompt=[promptText,style].filter(Boolean).join(", ");
  const img=document.getElementById("krishnaGeneratedImage");
  const status=document.getElementById("krishnaImageStatus");
  const btn=document.getElementById("krishnaGenerateImageBtn");
  img.hidden=true;document.getElementById("krishnaImageActions").hidden=true;
- status.textContent="Cloudflare FLUX image bana raha hai… / तस्वीर बन रही है, कृपया इंतज़ार करें…";
+ status.textContent=model==="nano-banana"?"Nano Banana image bana raha hai… / तस्वीर बन रही है…":"Cloudflare FLUX image bana raha hai… / तस्वीर बन रही है, कृपया इंतज़ार करें…";
  btn.disabled=true;btn.textContent="Generating…";
  try{
+  let imageData="",mimeType="";
+  if(referenceFile){
+   if(referenceFile.size>7*1024*1024)throw new Error("Reference image 7 MB se chhoti honi chahiye.");
+   if(!["image/png","image/jpeg","image/webp"].includes(referenceFile.type))throw new Error("PNG, JPG ya WebP image select karein.");
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Photo read nahi ho payi."));reader.readAsDataURL(referenceFile);});
+   imageData=String(dataUrl).split(",")[1]||"";mimeType=referenceFile.type;
+  }
   const response=await fetch(KRISHNA_API_BASE+"/api/image-generation",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({prompt:fullPrompt})
+   body:JSON.stringify({prompt:fullPrompt,model,imageData,mimeType})
   });
   const result=await response.json();
   if(!response.ok||!result.success||!result.image)throw new Error(result.error||"Image generation failed.");
   img.src=result.image;img.hidden=false;krishnaGeneratedImageUrl=result.image;
-  status.textContent="Image ready · "+(result.provider||"Cloudflare Workers AI")+". You can download it or attach it to your chat.";
+  status.textContent="Image ready · "+(result.provider||"AI image model")+". You can download it or attach it to your chat.";
   document.getElementById("krishnaImageActions").hidden=false;
  }catch(error){
-  status.textContent=error.message||"Cloudflare image service did not respond. Please try again.";
+  status.textContent=error.message||"Image service did not respond. Please try again.";
  }finally{
   btn.disabled=false;btn.textContent="Generate Image / तस्वीर बनाएं";
  }

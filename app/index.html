@@ -3851,6 +3851,23 @@ body.ember-ultra-active #ultraCodeModeStatus{display:block}
  position:relative!important;z-index:1!important;pointer-events:auto!important;
 }
 </style>
+
+<style id="krishna-gold-cursor-following-eyes">
+body .welcome .orb{width:142px!important;height:142px!important;min-width:142px!important;border-radius:50%!important;padding:9px!important;background:radial-gradient(circle at 32% 25%,#fff1c9 0%,#d9a64e 23%,#70451d 72%,#211407 100%)!important;border:2px solid #f4d28d!important;box-shadow:0 0 0 6px #d7a65318,0 0 32px #d6a04a66,inset 0 2px 8px #fff5d988,inset 0 -12px 22px #0009!important;overflow:visible!important;filter:drop-shadow(0 0 18px #d5a14a55)!important}
+body .welcome .orb:before{inset:-9px!important;border-radius:50%!important;border:1px solid #e8c27a88!important;transform:none!important;box-shadow:0 0 20px #d5a14a44!important}
+body .welcome .orb:after{display:none!important}
+body .welcome .orb .orb-core{width:116px!important;height:116px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#fff0c9,#d9ad65 52%,#98652e 100%)!important;border:1px solid #fff0c988!important;box-shadow:inset 0 3px 10px #fff8,inset 0 -9px 18px #6b431c88,0 0 18px #f4d28d55!important;animation:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:13px!important;overflow:hidden!important}
+body .welcome .orb .orb-core:before,body .welcome .orb .orb-core:after{display:none!important;content:none!important}
+.krishna-eye{width:29px;height:38px;border-radius:50%;background:linear-gradient(160deg,#fff,#fff8e9);border:1px solid #70471e;box-shadow:0 2px 5px #5a351b55;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.krishna-pupil{width:13px;height:17px;border-radius:50%;background:#24170e;position:relative;transform:translate(0,0);box-shadow:inset 0 1px 2px #000,0 0 3px #3b2818}
+.krishna-pupil:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:white;top:3px;left:3px}
+@media(max-width:600px){body .welcome .orb{width:120px!important;height:120px!important;min-width:120px!important}body .welcome .orb .orb-core{width:98px!important;height:98px!important;gap:10px!important}.krishna-eye{width:25px;height:33px}.krishna-pupil{width:12px;height:15px}}
+@media(prefers-reduced-motion:reduce){body .welcome .orb{animation:none!important}}
+</style>
+<script id="krishna-eye-pointer-tracking">
+(function(){function initKrishnaEyes(){const core=document.querySelector(".welcome .orb .orb-core");if(!core||core.dataset.eyesReady)return;core.dataset.eyesReady="1";core.innerHTML='<span class="krishna-eye"><i class="krishna-pupil"></i></span><span class="krishna-eye"><i class="krishna-pupil"></i></span>';const pupils=[...core.querySelectorAll(".krishna-pupil")];function lookAt(x,y){const r=core.getBoundingClientRect();const dx=Math.max(-1,Math.min(1,(x-(r.left+r.width/2))/(r.width*.55)));const dy=Math.max(-1,Math.min(1,(y-(r.top+r.height/2))/(r.height*.55)));pupils.forEach(p=>{p.style.transform="translate("+(dx*5)+"px,"+(dy*6)+"px)"})}window.addEventListener("pointermove",e=>lookAt(e.clientX,e.clientY),{passive:true});window.addEventListener("pointerleave",()=>pupils.forEach(p=>p.style.transform="translate(0,0)"))}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initKrishnaEyes);else initKrishnaEyes()})();
+</script>
+
 </body>
 </html>
 

@@ -32,6 +32,7 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 // ========================================
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = "openai/gpt-oss-120b";
@@ -439,15 +440,54 @@ async function runNanoBananaImageGeneration(prompt, imageData = "", mimeType = "
   return { image: `data:${outputMime};base64,${inline.data}`, provider: "Google Gemini · Nano Banana" };
 }
 
+
+async function runOpenAIImageGeneration(prompt, imageData = "", mimeType = "") {
+  if (!OPENAI_API_KEY) {
+    const error = new Error("ChatGPT Images abhi configure nahi hai. Render Environment mein OPENAI_API_KEY add karna hoga. OpenAI API billing ChatGPT Plus se alag hoti hai.");
+    error.status = 503;
+    throw error;
+  }
+  if (imageData) {
+    const error = new Error("OpenAI image editing is not enabled in this Image Studio version. Reference photo editing ke liye Nano Banana select karein.");
+    error.status = 400;
+    throw error;
+  }
+  const translatedPrompt = await prepareImagePrompt(prompt);
+  const response = await fetch("https://api.openai.com/v1/images/generations", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${OPENAI_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: "gpt-image-2.6-sunburst",
+      prompt: translatedPrompt,
+      size: "1024x1024",
+      quality: "high"
+    }),
+    signal: AbortSignal.timeout(120000)
+  });
+  const result = await response.json();
+  const encoded = result.data?.[0]?.b64_json;
+  if (!response.ok || !encoded) {
+    const error = new Error(result.error?.message || "OpenAI Images could not generate the image.");
+    error.status = response.status || 502;
+    throw error;
+  }
+  return { image: `data:image/png;base64,${encoded}`, provider: "OpenAI · GPT Image" };
+}
+
 app.post("/api/image-generation", async (req, res) => {
   try {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
-    const model = req.body?.model === "nano-banana" ? "nano-banana" : "flux";
+    const requestedModel = req.body?.model;
+    const model = ["nano-banana", "openai-image"].includes(requestedModel) ? requestedModel : "flux";
     const imageData = typeof req.body?.imageData === "string" ? req.body.imageData : "";
     const mimeType = typeof req.body?.mimeType === "string" ? req.body.mimeType : "";
     if (!prompt) return res.status(400).json({ success: false, error: "Please enter an image description." });
     if (prompt.length > 1800) return res.status(413).json({ success: false, error: "Image description is too long (maximum 1800 characters)." });
     if (model === "flux" && imageData) return res.status(400).json({ success: false, error: "Photo editing with a reference image is supported by Nano Banana. Select that model." });
+    if (model === "openai-image" && imageData) return res.status(400).json({ success: false, error: "OpenAI photo editing is not enabled here. Select Nano Banana to edit a reference photo." });
     if (imageData && (imageData.length > 9500000 || !["image/png", "image/jpeg", "image/webp"].includes(mimeType))) {
       return res.status(413).json({ success: false, error: "Reference image is too large or has an unsupported format." });
     }
@@ -461,6 +501,10 @@ app.post("/api/image-generation", async (req, res) => {
     }
     if (model === "nano-banana") {
       const result = await runNanoBananaImageGeneration(prompt, imageData, mimeType);
+      return res.json({ success: true, image: result.image, provider: result.provider });
+    }
+    if (model === "openai-image") {
+      const result = await runOpenAIImageGeneration(prompt, imageData, mimeType);
       return res.json({ success: true, image: result.image, provider: result.provider });
     }
     const image = await runCloudflareImageGeneration(prompt);

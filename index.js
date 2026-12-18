@@ -35,6 +35,11 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
+const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
+const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || "deepseek-flash";
+const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-4-5";
 const GROQ_MODEL = "openai/gpt-oss-120b";
 
 // ========================================
@@ -212,13 +217,13 @@ async function callGemini(contents, useDeepThinking = false, useWebSearch = fals
 // GROQ BACKUP AI
 // ========================================
 
-async function callGroq(contents) {
+async function callGroq(contents, systemPrompt = SYSTEM_PROMPT) {
   if (!GROQ_API_KEY) {
     throw new Error("GROQ_API_KEY is not configured.");
   }
 
   const messages = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: systemPrompt },
     ...contents.map(item => ({
       role: item.role === "model" ? "assistant" : "user",
       content: (item.parts || []).map(part => part.text || "").join("\n")
@@ -251,6 +256,162 @@ async function callGroq(contents) {
   const reply = result.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new Error("Groq returned an empty response.");
   return reply;
+}
+
+
+// ========================================
+// OPTIONAL AI PROVIDERS: DEEPSEEK, CLAUDE, PERPLEXITY
+// ========================================
+function toTextMessages(contents, systemPrompt = SYSTEM_PROMPT) {
+  return [
+    { role: "system", content: systemPrompt },
+    ...contents.map(item => ({
+      role: item.role === "model" ? "assistant" : "user",
+      content: (item.parts || []).map(part => part.text || "").join("\\n")
+    }))
+  ];
+}
+
+async function callDeepSeek(contents, systemPrompt = SYSTEM_PROMPT) {
+  if (!DEEPSEEK_API_KEY) throw new Error("DeepSeek is not configured.");
+  const response = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${DEEPSEEK_API_KEY}` },
+    body: JSON.stringify({
+      model: DEEPSEEK_MODEL,
+      messages: toTextMessages(contents, systemPrompt),
+      temperature: 0.6,
+      max_tokens: 4096
+    }),
+    signal: AbortSignal.timeout(45000)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "DeepSeek API request failed.");
+  const reply = result.choices?.[0]?.message?.content?.trim();
+  if (!reply) throw new Error("DeepSeek returned an empty response.");
+  return reply;
+}
+
+async function callClaude(contents, systemPrompt = SYSTEM_PROMPT) {
+  if (!ANTHROPIC_API_KEY) throw new Error("Claude is not configured.");
+  const messages = contents
+    .filter(item => ["user", "model"].includes(item.role))
+    .map(item => ({
+      role: item.role === "model" ? "assistant" : "user",
+      content: (item.parts || []).map(part => part.text || "").join("\\n")
+    }))
+    .filter(item => item.content.trim());
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01"
+    },
+    body: JSON.stringify({
+      model: CLAUDE_MODEL,
+      max_tokens: 4096,
+      system: systemPrompt,
+      messages
+    }),
+    signal: AbortSignal.timeout(45000)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "Claude API request failed.");
+  const reply = (result.content || []).filter(part => part.type === "text").map(part => part.text).join("\\n").trim();
+  if (!reply) throw new Error("Claude returned an empty response.");
+  return reply;
+}
+
+async function callPerplexity(contents, systemPrompt = SYSTEM_PROMPT) {
+  if (!PERPLEXITY_API_KEY) throw new Error("Perplexity is not configured.");
+  const userText = [
+    systemPrompt,
+    ...contents.map(item => (item.parts || []).map(part => part.text || "").join("\\n"))
+  ].filter(Boolean).join("\\n\\n");
+  const response = await fetch("https://api.perplexity.ai/v1/agent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${PERPLEXITY_API_KEY}` },
+    body: JSON.stringify({ input: userText, effort: "fast" }),
+    signal: AbortSignal.timeout(60000)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "Perplexity API request failed.");
+  const output = Array.isArray(result.output) ? result.output : [];
+  const reply = output
+    .filter(item => item.type === "message")
+    .flatMap(item => item.content || [])
+    .filter(part => part.type === "output_text" || part.type === "text")
+    .map(part => part.text || "")
+    .join("\\n")
+    .trim() || result.output_text || "";
+  const sources = output
+    .filter(item => item.type === "search_results")
+    .flatMap(item => item.results || [])
+    .filter(item => item.url)
+    .map(item => ({ title: item.title || item.url, url: item.url }))
+    .slice(0, 8);
+  if (!reply) throw new Error("Perplexity returned an empty response.");
+  return { reply, sources };
+}
+
+async function callAvailableFallback(contents, systemPrompt = SYSTEM_PROMPT) {
+  const providers = [
+    ["Groq", () => callGroq(contents, systemPrompt)],
+    ["DeepSeek", () => callDeepSeek(contents, systemPrompt)],
+    ["Claude", () => callClaude(contents, systemPrompt)],
+    ["Perplexity", () => callPerplexity(contents, systemPrompt)]
+  ];
+  for (const [name, call] of providers) {
+    try {
+      if ((name === "Groq" && !GROQ_API_KEY) ||
+          (name === "DeepSeek" && !DEEPSEEK_API_KEY) ||
+          (name === "Claude" && !ANTHROPIC_API_KEY) ||
+          (name === "Perplexity" && !PERPLEXITY_API_KEY)) continue;
+      const result = await call();
+      return typeof result === "string"
+        ? { reply: result, provider: name, sources: [] }
+        : { reply: result.reply, provider: name, sources: result.sources || [] };
+    } catch (error) {
+      console.error(name + " fallback failed:", error.message);
+    }
+  }
+  throw new Error("No configured backup AI provider is currently available.");
+}
+
+async function runAiCouncil(contents, systemPrompt = SYSTEM_PROMPT) {
+  const jobs = [];
+  if (GEMINI_API_KEY && Date.now() >= geminiQuotaCooldownUntil) {
+    jobs.push(["Gemini", async () => {
+      const result = await callGemini(contents, false, false, systemPrompt);
+      const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\\n").trim();
+      if (!reply) throw new Error("Gemini returned an empty response.");
+      return { reply, sources: [] };
+    }]);
+  }
+  if (GROQ_API_KEY) jobs.push(["Groq", async () => ({ reply: await callGroq(contents, systemPrompt), sources: [] })]);
+  if (DEEPSEEK_API_KEY) jobs.push(["DeepSeek", async () => ({ reply: await callDeepSeek(contents, systemPrompt), sources: [] })]);
+  if (ANTHROPIC_API_KEY) jobs.push(["Claude", async () => ({ reply: await callClaude(contents, systemPrompt), sources: [] })]);
+  if (PERPLEXITY_API_KEY) jobs.push(["Perplexity", async () => callPerplexity(contents, systemPrompt)]);
+  if (!jobs.length) throw new Error("AI Council has no configured providers. Add API keys in Render Environment.");
+  const results = await Promise.allSettled(jobs.map(([, call]) => call()));
+  const sections = [];
+  const sources = [];
+  results.forEach((result, index) => {
+    const name = jobs[index][0];
+    if (result.status === "fulfilled") {
+      sections.push("### " + name + "\\n" + result.value.reply);
+      sources.push(...(result.value.sources || []));
+    } else {
+      console.error("AI Council " + name + " failed:", result.reason?.message || result.reason);
+      sections.push("### " + name + "\\nTemporarily unavailable.");
+    }
+  });
+  return {
+    reply: "## Krishna AI Council — Combined responses\\n\\n" + sections.join("\\n\\n"),
+    provider: "AI Council (" + jobs.length + " providers)",
+    sources: sources.filter((item, index, all) => all.findIndex(x => x.url === item.url) === index).slice(0, 8)
+  };
 }
 
 // ========================================
@@ -672,7 +833,20 @@ app.post("/chat", async (req, res) => {
     console.log("Response mode:", thinkMode ? "Think button" : (isComplex ? "Auto deep" : "Fast"));
     console.log("Web search:", useWebSearch ? "Enabled" : "Off");
 
-    // Try Gemini first. If it is unavailable or its quota is exhausted, use Groq.
+    // Explicit AI Council requests run all configured text providers in parallel.
+    if (/^(?:ai\\s+)?council\\s*:/i.test(currentMessage)) {
+      const councilContents = contents.slice(0, -1).concat([{
+        role: "user",
+        parts: [{ text: currentMessage.replace(/^(?:ai\\s+)?council\\s*:/i, "").trim() || currentMessage }]
+      }]);
+      const council = await runAiCouncil(councilContents, codingMode ? CODING_SYSTEM_PROMPT : SYSTEM_PROMPT);
+      return res.json({
+        success: true, reply: council.reply, provider: council.provider,
+        sources: council.sources, searchSuggestions: [], webSearchUsed: council.sources.length > 0
+      });
+    }
+
+    // Try Gemini first. If it is unavailable or its quota is exhausted, use configured backups.
     let reply = "";
     let providerUsed = "";
     let sources = [];
@@ -718,31 +892,30 @@ app.post("/chat", async (req, res) => {
         if (codingMode) {
           throw new Error("Ultra Pro Coding Agent needs Gemini right now. Gemini is temporarily unavailable; please retry shortly.");
         }
-        if (!GROQ_API_KEY) throw geminiError;
-
-        reply = await callGroq(contents);
-        providerUsed = "Groq (backup)";
-        console.log("Groq backup reply generated successfully.");
+        const backup = await callAvailableFallback(contents, codingMode ? CODING_SYSTEM_PROMPT : SYSTEM_PROMPT);
+        reply = backup.reply;
+        providerUsed = backup.provider + " (backup)";
+        sources = backup.sources;
+        console.log(providerUsed + " reply generated successfully.");
 
         if (useDeepThinking) {
           reply += "\n\n*Note: Backup response used standard reasoning mode.*";
         }
       }
     } else {
-      if (codingMode) {
-        throw new Error("Ultra Pro Coding Agent needs Gemini. Gemini is temporarily unavailable; please retry shortly.");
-      }
       console.log(
         GEMINI_API_KEY
-          ? "Gemini quota cooldown active; using Groq backup directly."
-          : "Gemini key missing; using Groq backup directly."
+          ? "Gemini quota cooldown active; trying configured backup providers."
+          : "Gemini key missing; trying configured backup providers."
       );
       if (safeImages.length) {
         throw new Error("Image understanding needs Gemini, which is temporarily unavailable. Please try again later.");
       }
-      reply = await callGroq(contents);
-      providerUsed = "Groq (backup)";
-      console.log("Groq backup reply generated successfully.");
+      const backup = await callAvailableFallback(contents, codingMode ? CODING_SYSTEM_PROMPT : SYSTEM_PROMPT);
+      reply = backup.reply;
+      providerUsed = backup.provider + " (backup)";
+      sources = backup.sources;
+      console.log(providerUsed + " reply generated successfully.");
       if (useDeepThinking) {
         reply += "\n\n*Note: Backup response used standard reasoning mode.*";
       }
@@ -787,8 +960,9 @@ app.get("/health", (req, res) => {
     version: "3.3",
     model: GEMINI_MODEL,
     provider: "Google Gemini",
-    fallbackProvider: "Groq",
-    fallbackEnabled: Boolean(GROQ_API_KEY),
+    fallbackProvider: "Groq, DeepSeek, Claude, Perplexity",
+    configuredProviders: { gemini: Boolean(GEMINI_API_KEY), groq: Boolean(GROQ_API_KEY), deepseek: Boolean(DEEPSEEK_API_KEY), claude: Boolean(ANTHROPIC_API_KEY), perplexity: Boolean(PERPLEXITY_API_KEY) },
+    fallbackEnabled: Boolean(GROQ_API_KEY || DEEPSEEK_API_KEY || ANTHROPIC_API_KEY || PERPLEXITY_API_KEY),
     retrySystem: "Enabled",
     status: "Running"
   });

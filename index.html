@@ -2016,7 +2016,7 @@ async function sendMessage(){
   loading.innerHTML='<div style="font-weight:700">✨ Krishna is creating image…</div><div style="font-size:12px;opacity:.75;margin-top:4px">Please wait a moment.</div>';
   cleanupImageSnake=mountImageSnakeGame(loading);
  }else{
-  loading.textContent=thinkMode?"Krishna AI is thinking more deeply...":"Krishna AI is thinking...";
+  loading.innerHTML='<span class="thinking-dots" role="status" aria-label="Krishna AI is thinking"><i></i><i></i><i></i></span>';
  }
  document.querySelector(".orb")?.classList.add("thinking");
  document.getElementById("messages").appendChild(loading);
@@ -3874,5 +3874,35 @@ body.ember-ultra-active #ultraCodeModeStatus,
 body.ember-ultra-active .ember-footnote{display:none!important}
 @media(max-width:600px){
  body.ember-ultra-active .ember-brand{font-size:11px!important;letter-spacing:1.6px!important}
+}
+</style>
+
+<style id="krishna-three-dot-thinking-indicator">
+/* Minimal three-dot thinking bubble, matching the supplied reference. */
+#messages .message.thinking{
+  width:74px!important;min-width:74px!important;height:43px!important;
+  min-height:43px!important;padding:0!important;margin:5px 0 10px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:17px!important;
+  background:rgba(112,112,132,.22)!important;
+  border:1px solid rgba(190,190,215,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 18px rgba(0,0,0,.12)!important;
+  overflow:hidden!important;backdrop-filter:blur(14px)!important;
+}
+#messages .message.thinking:after{display:none!important;content:none!important}
+#messages .thinking-dots{display:flex;align-items:center;justify-content:center;gap:6px;height:100%;width:100%}
+#messages .thinking-dots i{
+  display:block;width:7px;height:7px;border-radius:50%;
+  background:#d8d8e5;opacity:.72;transform:translateY(0);
+  animation:krishnaDotPulse 1.15s ease-in-out infinite;
+}
+#messages .thinking-dots i:nth-child(2){animation-delay:.16s}
+#messages .thinking-dots i:nth-child(3){animation-delay:.32s}
+@keyframes krishnaDotPulse{
+  0%,60%,100%{opacity:.48;transform:translateY(0) scale(.88)}
+  30%{opacity:1;transform:translateY(-3px) scale(1.08)}
+}
+@media(prefers-reduced-motion:reduce){
+ #messages .thinking-dots i{animation:none!important;opacity:.85!important}
 }
 </style>

@@ -4163,3 +4163,40 @@ textarea::placeholder{color:#b8a78a!important}
 }
 </style>
 
+<style id="krishna-gold-logo-center-refinement">
+/* Replace the rough spinning orb with a clean KAI logo medallion. */
+body .welcome .orb{
+ width:132px!important;height:132px!important;min-width:132px!important;
+ border-radius:30px!important;margin:0 auto 12px!important;
+ display:grid!important;place-items:center!important;position:relative!important;
+ background:linear-gradient(145deg,#2a1d10,#100c08 72%)!important;
+ border:1px solid #e8c27a99!important;
+ box-shadow:0 0 0 6px #d7a65312,0 0 34px #d6a04a42,
+ inset 0 1px 0 #fff2d455,inset 0 -12px 24px #0009!important;
+ filter:none!important;animation:goldLogoHover 5s ease-in-out infinite!important;
+ overflow:visible!important;
+}
+body .welcome .orb:before{
+ content:""!important;position:absolute!important;inset:-9px!important;
+ border:1px solid #d8ad6a55!important;border-radius:36px!important;
+ transform:none!important;box-shadow:0 0 18px #d5a14a22!important;
+}
+body .welcome .orb:after{display:none!important;content:none!important}
+body .welcome .orb .orb-core{
+ width:104px!important;height:104px!important;border-radius:23px!important;
+ background:#090806 url("/icon.svg") center/contain no-repeat!important;
+ border:1px solid #e4bd7777!important;
+ box-shadow:0 0 20px #d5a14a33,inset 0 0 16px #d5a14a12!important;
+ position:relative!important;overflow:hidden!important;
+ animation:none!important;
+}
+body .welcome .orb .orb-core:before,
+body .welcome .orb .orb-core:after{display:none!important;content:none!important}
+@keyframes goldLogoHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:600px){
+ body .welcome .orb{width:112px!important;height:112px!important;min-width:112px!important;border-radius:26px!important}
+ body .welcome .orb .orb-core{width:88px!important;height:88px!important;border-radius:19px!important}
+}
+@media(prefers-reduced-motion:reduce){body .welcome .orb{animation:none!important}}
+</style>
+

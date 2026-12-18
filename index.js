@@ -330,9 +330,11 @@ async function prepareImagePrompt(input) {
               "If the user asks for a website image, create a polished complete website UI screenshot/mockup, not a photograph of a computer or a random building.",
               "If the user asks for a product, vehicle, person, room, poster, logo, map, or scene, choose a fitting professional visual presentation.",
               "Preserve the exact subject and any explicit details. Do not change names, numbers, requested text, language, or key objects.",
-              "For any map request, use a clean, flat, textbook-quality political or thematic atlas infographic by default: correct recognizable geographic outline, precise state/country boundaries, restrained pastel colors, crisp thin boundary lines, readable high-contrast labels, neat title and small legend only when useful. Avoid 3D clay, embossed paper, sculpted relief, melted shapes, decorative terrain, distorted coastlines, random symbols, fake place names, and misspelled labels.",
-              "For India political maps, show the correct outline of India, all 28 states and 8 union territories in their correct approximate positions, clean neighboring borders, pale distinct state fills, white/off-white background, clear dark labels, and a professional school-atlas layout similar to a printed political map. Include only labels requested or well-known official state/UT names; never invent text.",
-              "Map generation models can make factual label errors. When the user requests exact geography, prioritize a simple accurate-looking map over artistic effects and avoid unnecessary text if it cannot be rendered legibly.",
+              "MAP ACCURACY OVERRIDES ART STYLE: whenever the request is a map, create a flat 2D educational atlas map, never a globe, 3D relief, clay model, decorative fantasy map, or photorealistic landscape. Keep coastlines, country/state shapes, relative positions, borders, and scale visually consistent with real geography.",
+              "MAP LABEL SAFETY: never invent, approximate, garble, duplicate, or misspell place names. Use only labels explicitly requested by the user. If a label cannot be rendered exactly and legibly, leave that area unlabeled rather than writing fake text. Use large, sparse, high-contrast labels; do not fill the map with tiny text. Keep oceans and land clearly separated.",
+              "For world maps, use a standard recognizable world map projection with all continents in correct relative positions, country boundaries where requested, a clean white background, thin dark borders, and restrained pastel country fills. Do not omit, duplicate, relocate, or merge continents or countries. Do not place country names in the wrong country.",
+              "For India political maps, use a standard north-up outline of India with state and union-territory boundaries in their correct positions. Show all 28 states and 8 union territories only when the map can represent them clearly; otherwise prioritize accurate outlines and boundaries and leave small labels off. Never add neighboring territory as part of India or invent borders.",
+              "For any map, do not add unrelated country names, random abbreviations, decorative icons, fake legends, or extra captions. Accuracy and legibility are more important than visual richness.",
               "Prefer visually rich, polished, high-quality results with realistic textures and coherent details unless the user asks for a different art style.",
               "Do not add captions, watermarks, signatures, UI controls, or extra text unless requested.",
               "Return only the final English image prompt. No explanation, preamble, quotation marks, or markdown."
@@ -364,6 +366,8 @@ async function prepareImagePrompt(input) {
 }
 
 function addUltraPhotorealism(prompt) {
+  // Maps, diagrams, charts, and infographics must stay flat and precise.
+  if (/\b(map|atlas|cartograph|geograph|country borders|state borders|political map|world map|india map|infographic|diagram|chart)\b/i.test(prompt)) return prompt;
   // Preserve explicitly requested art styles; otherwise favor lifelike photographic output.
   const stylized = /\b(anime|manga|cartoon|illustration|vector art|pixel art|comic|watercolor|oil painting|3d render|low poly|claymation|sketch|line art|storybook|chibi)\b/i.test(prompt);
   if (stylized) return prompt;

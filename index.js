@@ -303,11 +303,12 @@ const imageRequestTimes = new Map();
 // Convert Hindi / Hinglish descriptions into a clear visual prompt for FLUX.
 // English prompts pass through unchanged to avoid an unnecessary Gemini request.
 async function prepareImagePrompt(input) {
-  const hasDevanagari = /[\\u0900-\\u097F]/.test(input);
-  const hasHinglish = /\\b(banao|bana|billi|ka|ki|ke|mein|me|ek|aur|wala|wali|dikhao|jaisa|jaisi|photo|tasveer|chahiye|karo|kar|sundar|achha|accha|ladki|ladka|ghar|ped|aasman|phool|paani|pani)\\b/i.test(input);
-  if (!hasDevanagari && !hasHinglish) return input;
+  const source = String(input || "").trim();
+  if (!source) throw new Error("Please describe the image you want.");
+
   if (!GEMINI_API_KEY) {
-    throw new Error("Hindi/Hinglish image prompts need GEMINI_API_KEY. Please add it in Render Environment.");
+    // Keep image generation usable if the prompt helper is temporarily unavailable.
+    return source;
   }
 
   const response = await fetch(
@@ -319,24 +320,44 @@ async function prepareImagePrompt(input) {
         "x-goog-api-key": GEMINI_API_KEY
       },
       body: JSON.stringify({
+        systemInstruction: {
+          parts: [{
+            text: [
+              "You are the prompt understanding and visual art director for Krishna AI Image Studio.",
+              "Turn the user's short, casual, incomplete, Hindi, Hinglish, or English request into one clear, detailed image-generation prompt.",
+              "Understand intent without making the user write technical details. Infer a suitable composition, camera angle, lighting, environment, color palette, materials, and visual style from the subject.",
+              "If the user asks for a website image, create a polished complete website UI screenshot/mockup, not a photograph of a computer or a random building.",
+              "If the user asks for a product, vehicle, person, room, poster, logo, map, or scene, choose a fitting professional visual presentation.",
+              "Preserve the exact subject and any explicit details. Do not change names, numbers, requested text, language, or key objects.",
+              "Do not invent labels, borders, place names, logos, or factual map details. For maps, prioritize correct geography and clean boundaries; if exact labels cannot be rendered reliably, leave labels out rather than writing nonsense.",
+              "Prefer visually rich, polished, high-quality results with realistic textures and coherent details unless the user asks for a different art style.",
+              "Do not add captions, watermarks, signatures, UI controls, or extra text unless requested.",
+              "Return only the final English image prompt. No explanation, preamble, quotation marks, or markdown."
+            ].join(" ")
+          }]
+        },
         contents: [{
           role: "user",
-          parts: [{
-            text: "Convert this Hindi, Hinglish, or mixed-language image request into one detailed, natural English prompt for an image-generation model. Preserve the user's exact requested subject, setting, mood, composition, and style. If the user asks for visible words or a sign, preserve those exact words and their requested language; otherwise do not add text. Return only the final English image prompt, with no explanation. Request: " + input
-          }]
+          parts: [{ text: source }]
         }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+        generationConfig: { temperature: 0.35, maxOutputTokens: 700 }
       }),
-      signal: AbortSignal.timeout(20000)
+      signal: AbortSignal.timeout(25000)
     }
   );
+
   const result = await response.json();
-  const translated = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-  if (!response.ok || !translated) {
-    console.error("Image prompt translation failed:", response.status, result.error?.message || "No prompt returned");
-    throw new Error("Hindi prompt samajhne mein dikkat hui. Please try again or write it in English.");
+  const expanded = result.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || "")
+    .join("")
+    .trim();
+
+  if (!response.ok || !expanded) {
+    console.error("Image prompt enhancement failed:", response.status, result.error?.message || "No prompt returned");
+    // Fall back to the user's original request instead of blocking image creation.
+    return source;
   }
-  return translated;
+  return expanded.slice(0, 3500);
 }
 
 function addUltraPhotorealism(prompt) {

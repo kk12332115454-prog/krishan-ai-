@@ -462,6 +462,92 @@ const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const imageRequestTimes = new Map();
 
+const INDIA_MAP_DATA = require("./data/india-states.geojson");
+
+function renderAccurateIndiaMapSvg() {
+  const features = [...INDIA_MAP_DATA.features].sort((a,b) => {
+    const at = a.properties.type === "State" ? 0 : 1;
+    const bt = b.properties.type === "State" ? 0 : 1;
+    return at - bt || a.properties.name.localeCompare(b.properties.name);
+  });
+  const allPoints = [];
+  const polygonsFor = geometry => geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  for (const feature of features) {
+    for (const polygon of polygonsFor(feature.geometry)) {
+      for (const ring of polygon) for (const point of ring) allPoints.push(point);
+    }
+  }
+  const lons = allPoints.map(p => p[0]);
+  const lats = allPoints.map(p => p[1]);
+  const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const cosLat = Math.cos(22 * Math.PI / 180);
+  const projectRaw = ([lon,lat]) => [(lon-minLon)*cosLat, maxLat-lat];
+  const projected = allPoints.map(projectRaw);
+  const minX = Math.min(...projected.map(p=>p[0])), maxX = Math.max(...projected.map(p=>p[0]));
+  const minY = Math.min(...projected.map(p=>p[1])), maxY = Math.max(...projected.map(p=>p[1]));
+  const mapBox = {x:48,y:132,w:650,h:800};
+  const scale = Math.min(mapBox.w/(maxX-minX), mapBox.h/(maxY-minY));
+  const usedW=(maxX-minX)*scale, usedH=(maxY-minY)*scale;
+  const offsetX=mapBox.x+(mapBox.w-usedW)/2, offsetY=mapBox.y+(mapBox.h-usedH)/2;
+  const project = point => {
+    const p=projectRaw(point);
+    return [offsetX+(p[0]-minX)*scale, offsetY+(p[1]-minY)*scale];
+  };
+  const pathForPolygon = polygon => polygon.map(ring => {
+    if (!ring.length) return "";
+    const pts=ring.map(project);
+    return "M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z";
+  }).join("");
+  const centroidForFeature = feature => {
+    let best=null;
+    for (const polygon of polygonsFor(feature.geometry)) {
+      const ring=polygon[0]||[];
+      const pts=ring.map(project);
+      if (pts.length<3) continue;
+      let area2=0,cx=0,cy=0;
+      for(let i=0;i<pts.length-1;i++){
+        const cross=pts[i][0]*pts[i+1][1]-pts[i+1][0]*pts[i][1];
+        area2+=cross;cx+=(pts[i][0]+pts[i+1][0])*cross;cy+=(pts[i][1]+pts[i+1][1])*cross;
+      }
+      const area=Math.abs(area2);
+      if(!best||area>best.area){
+        best=area>0?{area,x:cx/(3*area2),y:cy/(3*area2)}:{
+          area,x:pts.reduce((a,p)=>a+p[0],0)/pts.length,y:pts.reduce((a,p)=>a+p[1],0)/pts.length
+        };
+      }
+    }
+    return best||{x:mapBox.x+mapBox.w/2,y:mapBox.y+mapBox.h/2};
+  };
+  const esc = value => String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const palette=["#e8eefb","#f7e9d8","#e6f1e8","#eee8f8","#f7eeee","#e5f1f4"];
+  const mapPaths=features.map((feature,index)=>{
+    const d=pathForPolygon(polygonsFor(feature.geometry));
+    const fill=palette[index%palette.length];
+    return '<path d="'+d+'" fill="'+fill+'" stroke="#35435d" stroke-width="1.45" stroke-linejoin="round" fill-rule="evenodd"/>';
+  }).join("");
+  const markers=features.map((feature,index)=>{
+    const p=centroidForFeature(feature);
+    const x=Math.max(mapBox.x+7,Math.min(mapBox.x+mapBox.w-7,p.x));
+    const y=Math.max(mapBox.y+7,Math.min(mapBox.y+mapBox.h-7,p.y));
+    return '<g><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="#15233d" stroke="#fff" stroke-width="1.2"/><text x="'+x.toFixed(1)+'" y="'+(y+3).toFixed(1)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#fff">'+(index+1)+'</text></g>';
+  }).join("");
+  const legend=features.map((feature,index)=>{
+    const col=index<18?0:1,row=index%18;
+    const x=758+col*218,y=170+row*42;
+    const number=String(index+1).padStart(2,"0");
+    const name=esc(feature.properties.name);
+    const type=feature.properties.type==="State"?"State":"UT";
+    return '<g><text x="'+x+'" y="'+y+'" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#596985">'+number+'</text><text x="'+(x+27)+'" y="'+y+'" font-family="Arial,sans-serif" font-size="11" fill="#1e2c45">'+name+'</text><text x="'+(x+27)+'" y="'+(y+13)+'" font-family="Arial,sans-serif" font-size="8" fill="#71809a">'+type+'</text></g>';
+  }).join("");
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000"><rect width="1200" height="1000" fill="#fff"/><text x="48" y="55" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#17243c">INDIA</text><text x="48" y="83" font-family="Arial,sans-serif" font-size="14" fill="#62708a">28 States · 8 Union Territories</text><text x="758" y="105" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#17243c">State &amp; UT index</text><path d="M735 125V940" stroke="#dce2ec" stroke-width="1"/>'+mapPaths+markers+legend+'<text x="48" y="972" font-family="Arial,sans-serif" font-size="10" fill="#77839a">Educational reference map · Boundaries from community GeoJSON data; verify official sources for formal use.</text></svg>';
+}
+
+function isIndiaMapRequest(prompt) {
+  return /\b(india|indian|bharat)\b.{0,45}\b(map|states|state|political map|outline|atlas)\b|\b(map|outline|atlas)\b.{0,45}\b(india|indian|bharat)\b|भारत.{0,30}(नक्शा|मानचित्र|राज्य)/i.test(String(prompt||""));
+}
+
+
 // Convert Hindi / Hinglish descriptions into a clear visual prompt for FLUX.
 // English prompts pass through unchanged to avoid an unnecessary Gemini request.
 async function prepareImagePrompt(input) {
@@ -666,7 +752,7 @@ app.post("/api/image-generation", async (req, res) => {
     if (imageRequestTimes.size > 2000) {
       for (const [key, time] of imageRequestTimes) if (now - time > 60 * 60 * 1000) imageRequestTimes.delete(key);
     }
-    if (model === "nano-banana") {
+    if (!imageData && isIndiaMapRequest(prompt)) {\n      const svg = renderAccurateIndiaMapSvg();\n      const image = "data:image/svg+xml;base64," + Buffer.from(svg, "utf8").toString("base64");\n      return res.json({ success: true, image, provider: "Krishna AI · India map data renderer" });\n    }\n    if (model === "nano-banana") {
       const result = await runNanoBananaImageGeneration(prompt, imageData, mimeType);
       return res.json({ success: true, image: result.image, provider: result.provider });
     }

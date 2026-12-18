@@ -462,7 +462,7 @@ const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const imageRequestTimes = new Map();
 
-const INDIA_MAP_DATA = require("./data/india-states.geojson");
+const INDIA_MAP_DATA = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "data/india-states.geojson"), "utf8"));
 
 function renderAccurateIndiaMapSvg() {
   const features = [...INDIA_MAP_DATA.features].sort((a,b) => {

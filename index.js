@@ -494,11 +494,11 @@ function renderAccurateIndiaMapSvg() {
     const p=projectRaw(point);
     return [offsetX+(p[0]-minX)*scale, offsetY+(p[1]-minY)*scale];
   };
-  const pathForPolygon = polygon => polygon.map(ring => {
+  const pathForPolygon = polygons => polygons.map(polygon => polygon.map(ring => {
     if (!ring.length) return "";
     const pts=ring.map(project);
     return "M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z";
-  }).join("");
+  }).join("")).join("");
   const centroidForFeature = feature => {
     let best=null;
     for (const polygon of polygonsFor(feature.geometry)) {

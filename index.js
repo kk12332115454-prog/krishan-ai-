@@ -381,11 +381,53 @@ async function runCloudflareImageGeneration(prompt) {
   return `data:image/jpeg;base64,${result.result.image}`;
 }
 
+async function runNanoBananaImageGeneration(prompt, imageData = "", mimeType = "") {
+  if (!GEMINI_API_KEY) {
+    const error = new Error("Nano Banana ke liye Render Environment mein GEMINI_API_KEY configure hona chahiye.");
+    error.status = 503;
+    throw error;
+  }
+  const translatedPrompt = await prepareImagePrompt(prompt);
+  const parts = [{ text: translatedPrompt }];
+  if (imageData) parts.push({ inlineData: { mimeType, data: imageData } });
+  const response = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }],
+        generationConfig: { responseModalities: ["IMAGE"] }
+      }),
+      signal: AbortSignal.timeout(120000)
+    }
+  );
+  const result = await response.json();
+  const outputParts = result.candidates?.[0]?.content?.parts || [];
+  const imagePart = outputParts.find(part => part.inlineData?.data || part.inline_data?.data);
+  const inline = imagePart?.inlineData || imagePart?.inline_data;
+  if (!response.ok || !inline?.data) {
+    const message = result.error?.message || "Nano Banana did not return an image. Check Gemini API access and quota.";
+    const error = new Error(message);
+    error.status = response.status || 502;
+    throw error;
+  }
+  const outputMime = inline.mimeType || inline.mime_type || "image/png";
+  return { image: `data:${outputMime};base64,${inline.data}`, provider: "Google Gemini · Nano Banana" };
+}
+
 app.post("/api/image-generation", async (req, res) => {
   try {
     const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+    const model = req.body?.model === "nano-banana" ? "nano-banana" : "flux";
+    const imageData = typeof req.body?.imageData === "string" ? req.body.imageData : "";
+    const mimeType = typeof req.body?.mimeType === "string" ? req.body.mimeType : "";
     if (!prompt) return res.status(400).json({ success: false, error: "Please enter an image description." });
     if (prompt.length > 1800) return res.status(413).json({ success: false, error: "Image description is too long (maximum 1800 characters)." });
+    if (model === "flux" && imageData) return res.status(400).json({ success: false, error: "Photo editing with a reference image is supported by Nano Banana. Select that model." });
+    if (imageData && (imageData.length > 9500000 || !["image/png", "image/jpeg", "image/webp"].includes(mimeType))) {
+      return res.status(413).json({ success: false, error: "Reference image is too large or has an unsupported format." });
+    }
     const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
     const now = Date.now();
     const previous = imageRequestTimes.get(ip) || 0;
@@ -394,10 +436,14 @@ app.post("/api/image-generation", async (req, res) => {
     if (imageRequestTimes.size > 2000) {
       for (const [key, time] of imageRequestTimes) if (now - time > 60 * 60 * 1000) imageRequestTimes.delete(key);
     }
+    if (model === "nano-banana") {
+      const result = await runNanoBananaImageGeneration(prompt, imageData, mimeType);
+      return res.json({ success: true, image: result.image, provider: result.provider });
+    }
     const image = await runCloudflareImageGeneration(prompt);
     return res.json({ success: true, image, provider: "Cloudflare Workers AI · FLUX.1 schnell" });
   } catch (error) {
-    console.error("Cloudflare image route error:", error.message);
+    console.error("Image generation route error:", error.message);
     const status = error.status === 429 ? 429 : error.status === 503 ? 503 : 502;
     return res.status(status).json({ success: false, error: error.message || "Image generation failed. Please try again." });
   }

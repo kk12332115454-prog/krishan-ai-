@@ -752,7 +752,12 @@ app.post("/api/image-generation", async (req, res) => {
     if (imageRequestTimes.size > 2000) {
       for (const [key, time] of imageRequestTimes) if (now - time > 60 * 60 * 1000) imageRequestTimes.delete(key);
     }
-    if (!imageData && isIndiaMapRequest(prompt)) {\n      const svg = renderAccurateIndiaMapSvg();\n      const image = "data:image/svg+xml;base64," + Buffer.from(svg, "utf8").toString("base64");\n      return res.json({ success: true, image, provider: "Krishna AI · India map data renderer" });\n    }\n    if (model === "nano-banana") {
+    if (!imageData && isIndiaMapRequest(prompt)) {
+      const svg = renderAccurateIndiaMapSvg();
+      const image = "data:image/svg+xml;base64," + Buffer.from(svg, "utf8").toString("base64");
+      return res.json({ success: true, image, provider: "Krishna AI · India map data renderer" });
+    }
+    if (model === "nano-banana") {
       const result = await runNanoBananaImageGeneration(prompt, imageData, mimeType);
       return res.json({ success: true, image: result.image, provider: result.provider });
     }

@@ -267,7 +267,7 @@ function toTextMessages(contents, systemPrompt = SYSTEM_PROMPT) {
     { role: "system", content: systemPrompt },
     ...contents.map(item => ({
       role: item.role === "model" ? "assistant" : "user",
-      content: (item.parts || []).map(part => part.text || "").join("\\n")
+      content: (item.parts || []).map(part => part.text || "").join("\n")
     }))
   ];
 }
@@ -298,7 +298,7 @@ async function callClaude(contents, systemPrompt = SYSTEM_PROMPT) {
     .filter(item => ["user", "model"].includes(item.role))
     .map(item => ({
       role: item.role === "model" ? "assistant" : "user",
-      content: (item.parts || []).map(part => part.text || "").join("\\n")
+      content: (item.parts || []).map(part => part.text || "").join("\n")
     }))
     .filter(item => item.content.trim());
   const response = await fetch("https://api.anthropic.com/v1/messages", {
@@ -318,7 +318,7 @@ async function callClaude(contents, systemPrompt = SYSTEM_PROMPT) {
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error?.message || "Claude API request failed.");
-  const reply = (result.content || []).filter(part => part.type === "text").map(part => part.text).join("\\n").trim();
+  const reply = (result.content || []).filter(part => part.type === "text").map(part => part.text).join("\n").trim();
   if (!reply) throw new Error("Claude returned an empty response.");
   return reply;
 }
@@ -327,8 +327,8 @@ async function callPerplexity(contents, systemPrompt = SYSTEM_PROMPT) {
   if (!PERPLEXITY_API_KEY) throw new Error("Perplexity is not configured.");
   const userText = [
     systemPrompt,
-    ...contents.map(item => (item.parts || []).map(part => part.text || "").join("\\n"))
-  ].filter(Boolean).join("\\n\\n");
+    ...contents.map(item => (item.parts || []).map(part => part.text || "").join("\n"))
+  ].filter(Boolean).join("\n\n");
   const response = await fetch("https://api.perplexity.ai/v1/agent", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${PERPLEXITY_API_KEY}` },
@@ -343,7 +343,7 @@ async function callPerplexity(contents, systemPrompt = SYSTEM_PROMPT) {
     .flatMap(item => item.content || [])
     .filter(part => part.type === "output_text" || part.type === "text")
     .map(part => part.text || "")
-    .join("\\n")
+    .join("\n")
     .trim() || result.output_text || "";
   const sources = output
     .filter(item => item.type === "search_results")
@@ -384,7 +384,7 @@ async function runAiCouncil(contents, systemPrompt = SYSTEM_PROMPT) {
   if (GEMINI_API_KEY && Date.now() >= geminiQuotaCooldownUntil) {
     jobs.push(["Gemini", async () => {
       const result = await callGemini(contents, false, false, systemPrompt);
-      const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\\n").trim();
+      const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("\n").trim();
       if (!reply) throw new Error("Gemini returned an empty response.");
       return { reply, sources: [] };
     }]);
@@ -400,15 +400,15 @@ async function runAiCouncil(contents, systemPrompt = SYSTEM_PROMPT) {
   results.forEach((result, index) => {
     const name = jobs[index][0];
     if (result.status === "fulfilled") {
-      sections.push("### " + name + "\\n" + result.value.reply);
+      sections.push("### " + name + "\n" + result.value.reply);
       sources.push(...(result.value.sources || []));
     } else {
       console.error("AI Council " + name + " failed:", result.reason?.message || result.reason);
-      sections.push("### " + name + "\\nTemporarily unavailable.");
+      sections.push("### " + name + "\nTemporarily unavailable.");
     }
   });
   return {
-    reply: "## Krishna AI Council — Combined responses\\n\\n" + sections.join("\\n\\n"),
+    reply: "## Krishna AI Council — Combined responses\n\n" + sections.join("\n\n"),
     provider: "AI Council (" + jobs.length + " providers)",
     sources: sources.filter((item, index, all) => all.findIndex(x => x.url === item.url) === index).slice(0, 8)
   };
@@ -834,10 +834,10 @@ app.post("/chat", async (req, res) => {
     console.log("Web search:", useWebSearch ? "Enabled" : "Off");
 
     // Explicit AI Council requests run all configured text providers in parallel.
-    if (/^(?:ai\\s+)?council\\s*:/i.test(currentMessage)) {
+    if (/^(?:ai\s+)?council\s*:/i.test(currentMessage)) {
       const councilContents = contents.slice(0, -1).concat([{
         role: "user",
-        parts: [{ text: currentMessage.replace(/^(?:ai\\s+)?council\\s*:/i, "").trim() || currentMessage }]
+        parts: [{ text: currentMessage.replace(/^(?:ai\s+)?council\s*:/i, "").trim() || currentMessage }]
       }]);
       const council = await runAiCouncil(councilContents, codingMode ? CODING_SYSTEM_PROMPT : SYSTEM_PROMPT);
       return res.json({
@@ -888,9 +888,6 @@ app.post("/chat", async (req, res) => {
 
         if (safeImages.length) {
           throw new Error("Image understanding is temporarily unavailable because Gemini could not respond. Please try again later.");
-        }
-        if (codingMode) {
-          throw new Error("Ultra Pro Coding Agent needs Gemini right now. Gemini is temporarily unavailable; please retry shortly.");
         }
         const backup = await callAvailableFallback(contents, codingMode ? CODING_SYSTEM_PROMPT : SYSTEM_PROMPT);
         reply = backup.reply;
